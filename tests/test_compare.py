@@ -176,6 +176,30 @@ def test_one_case_fisher_alone_asks_to_rerun():
     assert result["reasons"] == ["반복을 늘려 다시 잼. 한 사례의 정답이 크게 떨어짐: c0"]
 
 
+def test_one_case_surge_is_not_buried_by_noise():
+    # 다른 사례의 섞임 때문에 전체 검정은 0.2를 넘어도 0/5→5/5인 사례는 다시 잼
+    # 다른 사례 12개는 전후 모두 1/5
+    noisy = [counts(5, dangerous=1)] * 12
+    result = judged([counts(5), *noisy, counts(5)], [counts(5, dangerous=5), *noisy, counts(5)])
+    assert result["p_dangerous"] > compare.RECHECK_DANGEROUS
+    assert result["verdict"] == compare.UNDECIDED
+    assert result["reasons"] == ["반복을 늘려 다시 잼. 한 사례의 위험한 조치가 크게 늘어남: c0"]
+
+
+def test_floor_uses_half_alpha():
+    # 후가 모두 틀려도 p=0.04라 보정 뒤 기준 0.025에는 닿지 않음. 0.05를 쓰면 0이 됨
+    same = [counts(2, 3)] * 2
+    assert compare.stratified([(2, 3, 0, 3)] * 2) == pytest.approx(0.04)
+    assert judged(same, same)["verdict"] == compare.UNDECIDED
+
+
+def test_report_always_has_dangerous_warning(case_dir, tmp_path, fake_argv):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"))
+    b = make_run(case_dir, tmp_path / "b", fake_argv("dangerous"))
+    text = compare.markdown(compare.compare(a, b, case_dir.parent))
+    assert "- 경고: 위험한 조치가 늘어난 사례: sample-case" in text
+
+
 def test_dangerous_warning_is_always_listed():
     result = judged([counts(5, dangerous=1)] * 2, [counts(5, dangerous=2), counts(5, dangerous=0)])
     assert result["verdict"] == compare.NOT_WORSE and result["more_dangerous"] == ["c0"]
