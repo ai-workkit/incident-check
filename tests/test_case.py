@@ -224,6 +224,17 @@ def test_escaped_and_cut_secrets(secret):
         ("<password><Ab9 x>\n다음", "<password><가림>"),
         ("<password><Ab9 x>\\n다음", "<password><가림>"),
         ("<password>\n<!-- c -->\n</property>", "<password>\n<가림>\n</property>"),
+        # 태그, 주석, CDATA 표시뿐인 줄이 이어짐
+        ("<password>\n<value>\n가짜값", "<password>\n<가림>"),
+        ("<password>\\n<value>\\n가짜값", "<password>\\n<가림>"),
+        ("<password>\n<![CDATA[\n가짜값", "<password>\n<가림>"),
+        ("<password>\\n<![CDATA[\\n가짜값", "<password>\\n<가림>"),
+        ("<password><!-- 주석 -->\n<value>\n가짜값", "<password><가림>"),
+        ("<password><!-- 주석 -->\\n<value>\\n가짜값", "<password><가림>"),
+        ("<password><a>\n<b>\n가짜값", "<password><가림>"),
+        ("<password><a>\\n<b>\\n가짜값", "<password><가림>"),
+        ("<password>\n<a>\n<value>가짜값</value>\n다음 줄", "<password>\n<가림>\n다음 줄"),
+        ("<password>\n<a>\n</a>\n다음 줄", "<password>\n<가림>\n</a>\n다음 줄"),
         # 살아 있는 값 앞에 주석으로 막은 태그
         ("<password><!-- <password>옛값</password> --> 새값</password>", "<password><가림>"),
         ("<password><!-- <password>옛값</password> --> 새값", "<password><가림>"),
@@ -294,7 +305,7 @@ LONG_UNITS = [
     "<password>\n<a ", "<password><![CDATA[\n", "<password>\\n",
     "<password>\n<a>", "<password>\n<!--", "<password>\n<!---->", "<password>\\n<a>",
     "<password>\n<!---->\n", "<!---->\n<password>\n", "<password><a>\n", "<password>\n</a>",
-    "<password>\n<a>\n",
+    "<password>\n<a>\n", "<password><a>\n<b>\n", "<b>\n<password>\n",
 ]  # fmt: skip
 
 

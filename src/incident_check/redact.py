@@ -150,11 +150,16 @@ def _markup_only(line: str) -> bool:
     return line.endswith((">", "<![CDATA[")) or (line.startswith("<!--") and "-->" not in line)
 
 
+def _goes_on(line: str) -> bool:
+    """값이 아직 뒤에 있다고 볼 줄. 한 줄에 다 있는 요소(닫는 태그가 있는 줄)는 값이 있는 줄."""
+    return _comment_only(line) or (_markup_only(line) and "</" not in line and "<\\/" not in line)
+
+
 def _unclosed_end(text: str, start: int) -> tuple[int, int] | None:
     """닫는 태그가 없을 때 가릴 범위. 줄 안에서 값의 시작이나 끝을 추측하지 않고 통째로 가림.
 
     여는 태그 줄에 글이 있으면 줄 끝까지. 그 줄이 비었거나 태그, 주석, CDATA 표시뿐이면
-    다음 비어 있지 않은 줄까지. 주석만 있는 줄은 값의 줄로 세지 않음.
+    다음 비어 있지 않은 줄까지. 그 줄도 표시뿐이면 값이 있는 줄까지 이어 감.
     다음 태그나 글 끝까지 가리면 `<token>`을 언급한 로그 글 뒤의 증거가 모두 사라져 줄 단위로 정함.
     """
     blank = _BLANK.match(text, start)
@@ -165,17 +170,17 @@ def _unclosed_end(text: str, start: int) -> tuple[int, int] | None:
         return None
     end = _line_end(text, first)
     line = text[first:end].rstrip()
-    if _comment_only(line) or (not crossed and _markup_only(line)):
-        # 주석 줄이 이어져도 여는 태그마다 끝까지 훑지 않게 줄 수를 제한함
-        for _ in range(10):
-            following = _BLANK.match(text, end)
-            assert following  # noqa: S101
-            position = following.end()
-            if position >= len(text) or _closing_only(text, position):
-                break
-            end = _line_end(text, position)
-            if not _comment_only(text[position:end].rstrip()):
-                break
+    # 표시 줄이 이어져도 여는 태그마다 끝까지 훑지 않게 줄 수를 제한함
+    for _ in range(10):
+        if not _goes_on(line):
+            break
+        following = _BLANK.match(text, end)
+        assert following  # noqa: S101
+        position = following.end()
+        if position >= len(text) or _closing_only(text, position):
+            break
+        end = _line_end(text, position)
+        line = text[position:end].rstrip()
     return first, end
 
 
