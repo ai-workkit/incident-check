@@ -171,10 +171,87 @@ def test_escaped_and_cut_secrets(secret):
     assert not find_secrets(hidden)
 
 
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("<password>fake-pw</password>", "<password><가림></password>"),
+        ("<PassWord>fake pw</password>", "<PassWord><가림></password>"),
+        ("<db.password>fake-pw</db.password>", "<db.password><가림></db.password>"),
+        (
+            '<wsse:Password Type="x#PasswordText">fake-pw</wsse:Password>',
+            '<wsse:Password Type="x#PasswordText"><가림></wsse:Password>',
+        ),
+        ('<clientSecret\n  id="1">fake-pw</clientSecret>', '<clientSecret\n  id="1"><가림></clientSecret>'),
+        ("<password>\n  fake-pw\n  more-pw\n</password>", "<password>\n  <가림>\n</password>"),
+        ("<password><![CDATA[fake</b>\npw]]></password>", "<password><가림></password>"),
+        ("<password>fake<pw</password> ok", "<password><가림></password> ok"),
+        ("<token>\n <value>fake-pw</value>\n</token>", "<token>\n <가림>\n</token>"),
+        ("<password>fake pw\nnext line", "<password><가림>\nnext line"),
+        ("<password>fake pw\n<password>more pw</password>", "<password><가림>\n<password><가림></password>"),
+        (
+            "<name>fs.s3a.secret.key</name><value>fake-pw</value>",
+            "<name>fs.s3a.secret.key</name><value><가림></value>",
+        ),
+        (
+            "<property>\n <name>javax.jdo.option.ConnectionPassword</name>\n"
+            " <description>db</description>\n <value>fake-pw</value>\n</property>",
+            "<property>\n <name>javax.jdo.option.ConnectionPassword</name>\n"
+            " <description>db</description>\n <value><가림></value>\n</property>",
+        ),
+        (
+            "<name>a.password</name>\n<value>fake pw\n</property>",
+            "<name>a.password</name>\n<value><가림>\n</property>",
+        ),
+        # JSON 글 속의 XML
+        ('{"c": "<password>fake-pw</password>", "n": 1}', '{"c": "<password><가림></password>", "n": 1}'),
+        (
+            '{"c": "<password a=\\"1\\">fake-pw<\\/password>"}',
+            '{"c": "<password a=\\"1\\"><가림><\\/password>"}',
+        ),
+        (
+            '{"c": "<name>a.secret.key<\\/name>\\n  <value>fake-pw<\\/value>"}',
+            '{"c": "<name>a.secret.key<\\/name>\\n  <value><가림><\\/value>"}',
+        ),
+    ],
+)
+def test_xml_secrets(text, shown):
+    assert find_secrets(text)
+    assert redact(text) == shown
+    assert redact(shown) == shown and not find_secrets(shown)
+
+
+@pytest.mark.parametrize(
+    "plain",
+    [
+        "<user>kim</user><host>db</host>",
+        "<tokenEndpoint>http://auth/token</tokenEndpoint>",
+        "<passwordPolicy>strict</passwordPolicy>",
+        "<password/> ok",
+        '<password nil="true" /> ok',
+        "<password></password> ok",
+        "<name>fs.defaultFS</name><value>s3a://lake</value>",
+        "<name>a.password.file</name><value>/etc/pw</value>",
+        "<name>a.password</name><value/> ok",
+        "<name>a.password</name></property><property><value>kept</value>",
+        'listening on Unix socket "<TMP>/.s.PGSQL.5432"',
+    ],
+)
+def test_xml_keeps_normal_text(plain):
+    assert redact(plain) == plain and not find_secrets(plain)
+
+
+def test_evidence_of_cases_is_unchanged_by_redaction():
+    for path in sorted((ROOT / "cases").glob("*/evidence/*.txt")):
+        text = path.read_text()
+        assert redact(text) == text, path
+
+
 LONG_UNITS = [
     "a", "a.", "eyJ-", "eyJaaaaaaaa.", "sk-", "a://", "://a:", 'password="', 'password\\"', "password ", "\\",
     'password=\\"x', "-----END ", "-----BEGIN ", "@a.", "x@a.", "1", "1 ", "4111 ", "010-", "1.", "bearer ",
     "password '", "'", "$a$", "/*", '"', "mysql ", "mysql -p", "--password ", "authorization: ", "_pass=",
+    "<", "<a:", "<password ", "<password>", "<password>\n", "<password></x>", "<password><![CDATA[", "<\\",
+    "<name>password</name>", "<name>password</name><value>", "<name>password", "<name>",
 ]  # fmt: skip
 
 

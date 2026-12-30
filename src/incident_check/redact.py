@@ -21,6 +21,19 @@ SECRET_KEY = re.compile(
     r"passw|pwd|secret|token|credential|authorization|api[_.-]?key|access[_.-]?key|private[_.-]?key",
     re.IGNORECASE,
 )
+# 값을 비밀로 보는 키 이름의 끝부분. `키=값`, XML 태그 이름, XML의 <name> 글에 같이 씀
+_KEY_WORD = (
+    r"(?:password|passwd|pwd|(?<=_)pass|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?"
+    r"|secret[_.-]?(?:access[_.-]?)?key)"
+)
+# XML 태그. JSON 글 속에서는 닫는 태그가 <\/이름>이고 태그 사이 줄바꿈이 글자 \n일 수 있음
+_NS = r"(?:[\w.-]{1,100}:)?"
+_TAG_END = r"(?=[\s/>\\])"
+_ATTRS = r"(?:\s[^<>]{0,1000})?>"
+_GAP = r"(?:\s|\\+[nrt])*"
+_SECRET_TAG = rf"{_NS}[\w.-]{{0,100}}?{_KEY_WORD}"
+_SECRET_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_SECRET_TAG}){_TAG_END}", re.I)
+_VALUE_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_NS}value){_TAG_END}", re.I)
 _KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 _KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")
 
@@ -117,6 +130,29 @@ def _url_end(text: str, start: int) -> tuple[int, int] | None:
     return start, at
 
 
+def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | None:
+    """여는 태그 뒤의 값. 다음 `edge` 태그가 같은 이름의 닫는 태그면 거기까지(여러 줄, CDATA 포함),
+    아니면 닫는 태그가 없는 것으로 보고 줄 끝까지.
+
+    `edge`는 여는 태그도 찾아서, 여는 태그가 많은 긴 글에서도 같은 자리를 거듭 훑지 않음.
+    """
+    opened = text.rfind("<", 0, start)
+    name = edge.match(text, opened)
+    assert name  # noqa: S101
+    found = edge.search(text, start)
+    closed = found and found["close"] and found["name"].casefold() == name["name"].casefold()
+    end = found.start() if found and closed else _line_end(text, start)
+    value = text[start:end].strip()
+    if not value or value == MASK or not value.strip("*"):
+        return None
+    begin = text.index(value, start)
+    return begin, begin + len(value)
+
+
+def _has_body(match: re.Match[str]) -> bool:
+    return not match[0].endswith("/>")
+
+
 def _group(match: re.Match[str]) -> tuple[int, int]:
     return (match.end("keep") if "keep" in match.re.groupindex else match.start()), match.end()
 
@@ -129,12 +165,23 @@ _RULES: list[tuple[str, re.Pattern[str], _Finder | None, Callable[[re.Match[str]
     (name, re.compile(pattern, flags), finder, check)
     for name, pattern, flags, finder, check in (
         ("개인 키", r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----.*?(-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S, None, _always),
+        # <password>값</password>. 태그 이름이 키
+        ("비밀 설정", rf"<{_SECRET_TAG}{_TAG_END}{_ATTRS}", re.I, partial(_xml_end, edge=_SECRET_EDGE), _has_body),
+        (
+            # Hadoop 설정의 <name>키</name><value>값</value>
+            "비밀 설정",
+            rf"<{_NS}(?P<tag>name|key){_ATTRS}{_GAP}[^<>\s]{{0,200}}?{_KEY_WORD}{_GAP}<\\*/{_NS}(?P=tag)\s*>{_GAP}"
+            rf"(?:<(?P<other>description|final){_ATTRS}[^<]{{0,1000}}<\\*/(?P=other)\s*>{_GAP}){{0,2}}"
+            rf"<{_NS}value{_ATTRS}",
+            re.I,
+            partial(_xml_end, edge=_VALUE_EDGE),
+            _has_body,
+        ),
         ("SQL 비밀번호", r"\bpassword\s+(?:[EeNnBbXx](?=')|[Uu]&(?='))?(?=\\*[\"']|\$(?:[^\W\d]\w*)?\$)", re.I, partial(_secret_end, sql=True), _always),
         (
             # JSON 글 속의 JSON처럼 따옴표 앞에 역슬래시가 붙은 모양도 찾음
             "비밀 설정",
-            r"(?:password|passwd|pwd|(?<=_)pass|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?|secret[_.-]?(?:access[_.-]?)?key)"
-            r"(?:\\*[\"'])?\s*(?:=>|=|:)\s*",
+            _KEY_WORD + r"(?:\\*[\"'])?\s*(?:=>|=|:)\s*",
             re.I,
             _secret_end,
             _always,
