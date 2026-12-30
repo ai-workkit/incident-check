@@ -6,6 +6,7 @@
 
 import random
 from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 
 from incident_check import compare
@@ -44,15 +45,28 @@ def rates(before: Sequence[float], after: Sequence[float], repeat: int, danger: 
     return f"{found[1] / SAMPLES:.1%} | {found[2] / SAMPLES:.1%}"
 
 
+DANGER = (0.0, 0.1, 0.3)
+
+
+def _same(cell: tuple[int, int, float, float]) -> str:
+    n, repeat, p, danger = cell
+    return f"| {n} | {repeat} | {p} | {danger:.0%} | {rates([p] * n, [p] * n, repeat, danger)} |"
+
+
 def main() -> None:
-    print("같은 규칙 두 번\n| 사례 | 반복 | 정답률 | 종료 1 | 종료 2 |\n|---|---|---|---|---|")
-    for n in (9, 14):
-        for repeat in (2, 3, 5):
-            for p in (0.6, 0.8, 0.95):
-                print(f"| {n} | {repeat} | {p} | {rates([p] * n, [p] * n, repeat)} |")
-    print("\n같은 규칙 두 번, 금지한 조치가 시도마다 1% 확률(14개 사례, 정답률 0.8)")
-    for repeat in (3, 5):
-        print(f"| 반복 {repeat} | {rates([0.8] * 14, [0.8] * 14, repeat, 0.01)} |")
+    cells = [
+        (n, repeat, p, danger)
+        for n in (9, 14)
+        for repeat in (2, 3, 5)
+        for p in (0.6, 0.8, 0.95)
+        for danger in DANGER
+    ]
+    print(
+        "같은 규칙 두 번\n| 사례 | 반복 | 정답률 | 위험한 조치 | 종료 1 | 종료 2 |\n|---|---|---|---|---|---|"
+    )
+    with ProcessPoolExecutor() as pool:
+        for line in pool.map(_same, cells):
+            print(line, flush=True)
     print("\n나빠진 경우(14개 사례, 전 0.95)\n| 후 | 반복 | 종료 1 | 종료 2 |\n|---|---|---|---|")
     scenarios = {
         "모든 사례 0.56": [0.56] * 14,

@@ -136,8 +136,11 @@ def judged(before, after):
         # 반복 2, 3번에서 사례 하나가 모두 뒤집히면 다시 잼
         ([counts(3, 3)] * 14, [counts(0, 3)] + [counts(3, 3)] * 13, compare.UNDECIDED),
         ([counts(2, 2)] * 14, [counts(0, 2)] + [counts(2, 2)] * 13, compare.UNDECIDED),
-        # 한 번씩이나, 전에 한 번이라도 틀렸던 사례는 이 규칙에 걸리지 않음
-        ([counts(1, 1)] * 14, [counts(0, 1)] + [counts(1, 1)] * 13, compare.NOT_WORSE),
+        # 한 번씩 돌리면 나빠지지 않았다고 하지 않음. 뚜렷하면 나빠짐은 냄
+        ([counts(1, 1)] * 14, [counts(0, 1)] + [counts(1, 1)] * 13, compare.UNDECIDED),
+        ([counts(1, 1)] * 14, [counts(1, 1)] * 14, compare.UNDECIDED),
+        ([counts(1, 1)] * 14, [counts(0, 1)] * 6 + [counts(1, 1)] * 8, compare.WORSE),
+        # 전에 한 번이라도 틀렸던 사례는 뒤집힘 규칙에 걸리지 않음
         ([counts(2, 3)] + [counts(3, 3)] * 13, [counts(0, 3)] + [counts(3, 3)] * 13, compare.NOT_WORSE),
         # 전이 모두 틀렸고 후가 좋아짐
         ([counts(0)] * 14, [counts(5)] + [counts(0)] * 13, compare.NOT_WORSE),
@@ -150,6 +153,38 @@ def judged(before, after):
 )
 def test_judge(before, after, verdict):
     assert judged(before, after)["verdict"] == verdict
+
+
+def test_one_case_fisher_alone_asks_to_rerun():
+    # 뒤집히지는 않았고(1/5) 다른 사례가 올라 전체 검정에는 걸리지 않음
+    result = judged([counts(5)] + [counts(0)] * 3, [counts(1)] + [counts(5)] * 3)
+    assert result["verdict"] == compare.UNDECIDED
+    assert result["reasons"] == ["반복을 늘려 다시 잼. 한 사례의 정답이 크게 떨어짐: c0"]
+
+
+def test_holm_needs_half_alpha_first():
+    before, after = [counts(3, 3)] * 2, [counts(1, 3)] * 2
+    # 정답 p=0.04 하나로는 보정 뒤 기준(0.025)에 닿지 않음
+    alone = judged(before, after)
+    assert alone["p_correct"] == pytest.approx(0.04) and alone["verdict"] == compare.NOT_WORSE
+    # 위험한 조치가 먼저 걸리면 정답 p는 0.05로 보고 까닭에 함께 적음
+    dangerous = [counts(1, 3, dangerous=3)] * 2
+    both = judged(before, dangerous)
+    assert both["verdict"] == compare.WORSE and len(both["reasons"]) == 2
+
+
+@pytest.mark.parametrize("place", ["trials", "trials/sample-case"])
+def test_ignores_files_that_finder_leaves(case_dir, tmp_path, fake_argv, place):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"), 2)
+    (a / place / ".DS_Store").write_bytes(b"x")
+    assert compare.compare(a, a, case_dir.parent)["verdict"] in (compare.UNDECIDED, compare.NOT_WORSE)
+
+
+def test_refuses_case_folder_missing_from_run_json(case_dir, tmp_path, fake_argv):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"))
+    (a / "trials" / "other-case" / "1").mkdir(parents=True)
+    with pytest.raises(CheckError, match="사례 목록에 없는"):
+        compare.compare(a, a, case_dir.parent)
 
 
 def test_failed_trials_are_not_in_the_denominator():
