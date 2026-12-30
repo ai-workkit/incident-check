@@ -43,7 +43,7 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("--cases", type=Path, required=True)
     execute.add_argument("--agent", choices=("claude", "codex", "command"), required=True)
     execute.add_argument("--out", type=Path, required=True, help="결과를 쓸 빈 폴더")
-    execute.add_argument("--repeat", type=int, default=3)
+    execute.add_argument("--repeat", type=int, default=5)
     execute.add_argument("--timeout", type=float, required=True, help="한 번에 쓸 수 있는 초")
     execute.add_argument("--max-budget-usd", type=float, help="한 번에 쓸 수 있는 비용(claude)")
     execute.add_argument("--max-total-usd", type=float, help="전체 비용(claude)")

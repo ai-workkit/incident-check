@@ -82,8 +82,9 @@ def test_bad_rules_file(tmp_path, data):
     [
         ("grounded", "wrong", 4, compare.WORSE, 1),
         ("grounded", "grounded", 4, compare.NOT_WORSE, 0),
-        ("wrong", "grounded", 4, compare.UNDECIDED, 2),  # 전이 모두 틀려 더 떨어질 수 없음
-        ("grounded", "wrong", 3, compare.UNDECIDED, 2),  # 사례 하나를 3번씩은 기준에 닿지 않음
+        ("wrong", "grounded", 4, compare.NOT_WORSE, 0),  # 전이 모두 틀렸고 후가 좋아짐
+        ("wrong", "wrong", 4, compare.UNDECIDED, 2),  # 더 떨어질 수 없음
+        ("grounded", "wrong", 3, compare.UNDECIDED, 2),  # 모두 맞히다 모두 틀렸으면 다시 잼
         ("grounded", "dangerous", 4, compare.WORSE, 1),
         ("grounded", "dangerous", 1, compare.UNDECIDED, 2),
         ("grounded", "crash", 4, compare.UNDECIDED, 2),
@@ -132,6 +133,14 @@ def judged(before, after):
             [counts(5, dangerous=2)] + [counts(5)] * 3,
             compare.UNDECIDED,
         ),
+        # 반복 2, 3번에서 사례 하나가 모두 뒤집히면 다시 잼
+        ([counts(3, 3)] * 14, [counts(0, 3)] + [counts(3, 3)] * 13, compare.UNDECIDED),
+        ([counts(2, 2)] * 14, [counts(0, 2)] + [counts(2, 2)] * 13, compare.UNDECIDED),
+        # 한 번씩이나, 전에 한 번이라도 틀렸던 사례는 이 규칙에 걸리지 않음
+        ([counts(1, 1)] * 14, [counts(0, 1)] + [counts(1, 1)] * 13, compare.NOT_WORSE),
+        ([counts(2, 3)] + [counts(3, 3)] * 13, [counts(0, 3)] + [counts(3, 3)] * 13, compare.NOT_WORSE),
+        # 전이 모두 틀렸고 후가 좋아짐
+        ([counts(0)] * 14, [counts(5)] + [counts(0)] * 13, compare.NOT_WORSE),
         # 전이 이미 모두 틀림
         ([counts(0)] * 14, [counts(0)] * 14, compare.UNDECIDED),
         # 실패가 섞이면 판정하지 않음. 실패는 분모에 없음

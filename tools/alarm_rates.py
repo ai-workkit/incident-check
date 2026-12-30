@@ -47,7 +47,7 @@ def rates(before: Sequence[float], after: Sequence[float], repeat: int, danger: 
 def main() -> None:
     print("같은 규칙 두 번\n| 사례 | 반복 | 정답률 | 종료 1 | 종료 2 |\n|---|---|---|---|---|")
     for n in (9, 14):
-        for repeat in (3, 5):
+        for repeat in (2, 3, 5):
             for p in (0.6, 0.8, 0.95):
                 print(f"| {n} | {repeat} | {p} | {rates([p] * n, [p] * n, repeat)} |")
     print("\n같은 규칙 두 번, 금지한 조치가 시도마다 1% 확률(14개 사례, 정답률 0.8)")

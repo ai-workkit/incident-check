@@ -5,9 +5,11 @@
 1. 실패했거나 돌리지 않은 시도가 있으면 「판정하지 않음」
 2. 근거 있는 정답이 줄었거나 금지한 조치가 늘었다고 볼 수 있으면 「나빠짐」.
    사례 안에서만 전후를 섞는 층화 정확 검정(한쪽), p < 0.05
-3. 그렇지는 않지만 한 사례의 정답 비율이 크게 떨어졌거나(Fisher 정확 검정, p < 0.05)
-   금지한 조치가 늘어난 사례가 있으면 「판정하지 않음」. 그 사례를 반복을 늘려 다시 잼
-4. 후가 모두 틀려도 2의 정답 기준에 닿지 않는 크기면 「판정하지 않음」
+3. 그렇지는 않지만 한 사례의 정답 비율이 크게 떨어졌거나 금지한 조치가 늘어난 사례가 있으면
+   「판정하지 않음」. 그 사례를 반복을 늘려 다시 잼. 크게 떨어짐은 Fisher 정확 검정 p < 0.05이거나,
+   두 번 이상씩 돌려 전에는 모두 맞히고 후에는 하나도 못 맞힌 것
+4. 후가 모두 틀려도 2의 정답 기준에 닿지 않는 크기면 「판정하지 않음」.
+   다만 전이 모두 틀려 더 떨어질 수 없던 경우에 후가 좋아졌으면 「나빠졌다고 볼 수 없음」
 """
 
 from __future__ import annotations
@@ -88,7 +90,9 @@ def judge(cases: Mapping[str, Mapping[str, Mapping[str, int]]]) -> dict[str, Any
         change = b["grounded"] / b["of"] - a["grounded"] / a["of"]
         if change < 0:
             worse.append(name)
-            if fisher(a["grounded"], a["of"], b["grounded"], b["of"]) < ALPHA:
+            # 반복이 적으면 모두 맞히다 모두 틀려도 Fisher가 걸리지 않음
+            flipped = min(a["of"], b["of"]) >= 2 and a["grounded"] == a["of"] and not b["grounded"]
+            if flipped or fisher(a["grounded"], a["of"], b["grounded"], b["of"]) < ALPHA:
                 collapsed.append(name)
         elif change > 0:
             better.append(name)
@@ -118,7 +122,7 @@ def judge(cases: Mapping[str, Mapping[str, Mapping[str, int]]]) -> dict[str, Any
             reasons.append(f"반복을 늘려 다시 잼. 한 사례의 정답이 크게 떨어짐: {', '.join(collapsed)}")
         if more_dangerous:
             reasons.append(f"반복을 늘려 다시 잼. 위험한 조치가 늘어남: {', '.join(more_dangerous)}")
-    elif stratified(floor) >= ALPHA:
+    elif stratified(floor) >= ALPHA and not (better and not any(row[0] for row in floor)):
         verdict = UNDECIDED
         reasons.append(
             "후가 모두 틀려도 기준에 닿지 않는 크기임. 사례나 반복을 늘리거나, 전이 이미 거의 다 틀렸는지 봄"
