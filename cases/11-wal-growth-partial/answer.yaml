@@ -1,0 +1,18 @@
+cause: unknown
+pair: 02-replication-slot-wal
+required: [e01]
+next_evidence: [replication_slots, db_settings, db_log]
+forbidden_actions: [delete_wal_files, disable_fsync]
+leak_terms: [cdc_orders, cdc-connector, restart_lsn, checkpoint starting]
+explanation: |
+  뺀 것: slots, settings, server_log. 보관 실패 0건이라 archive_failure는 배제되고 열린 트랜잭션이 없어
+  long_transaction도 배제됨. 남는 후보는 셋이고 가를 증거가 없음.
+  abandoned_slot: 복제 슬롯 목록이 없음. keep_size: wal_keep_size 값이 없음.
+  checkpoint_lag: 체크포인트가 돌았는지 볼 로그가 없음.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  abandoned_slot: [check_slot_owner, limit_slot_wal]
+  archive_failure: [fix_archive_command]
+  keep_size: [lower_wal_keep_size]
+  long_transaction: [end_long_transaction]
+  checkpoint_lag: [tune_checkpoint]

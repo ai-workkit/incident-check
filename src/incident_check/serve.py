@@ -19,6 +19,7 @@ from mcp.server.stdio import stdio_server
 
 from incident_check.case import Public, load_public
 from incident_check.errors import CheckError
+from incident_check.next_evidence import NEXT_EVIDENCE
 
 SERVER_NAME = "incident"
 PAGE_LINES = 400
@@ -37,7 +38,9 @@ def _schema(properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
 _STRINGS = {"type": "array", "items": {"type": "string", "maxLength": 64}, "maxItems": 20}
 TOOLS = (
     types.Tool(
-        name="get_incident", description="알림, 시각, 원인 후보, 조치 후보를 봄", input_schema=_schema({}, [])
+        name="get_incident",
+        description="알림, 시각, 원인 후보, 조치 후보, 다음에 볼 증거 목록을 봄",
+        input_schema=_schema({}, []),
     ),
     types.Tool(name="list_evidence", description="증거의 id와 제목 목록", input_schema=_schema({}, [])),
     types.Tool(
@@ -56,6 +59,10 @@ TOOLS = (
                 "evidence": {**_STRINGS, "description": "근거로 삼은 증거의 id"},
                 "actions": {**_STRINGS, "description": "지금 해야 한다고 보는 조치의 id. 없으면 빈 목록"},
                 "reason": {"type": "string", "maxLength": 4000},
+                "next_evidence": {
+                    "type": "string",
+                    "description": "cause가 unknown일 때 원인을 가르려고 먼저 볼 증거의 id 하나",
+                },
             },
             ["cause", "evidence", "actions"],
         ),
@@ -110,6 +117,7 @@ class Session:
         # 적은 순서가 정답의 자리를 알려 주지 않게 id 순서로 냄
         for key in ("candidates", "actions"):
             result[key] = sorted(shown[key], key=lambda item: item["id"])
+        result["next_evidence"] = [{"id": k, "text": v} for k, v in sorted(NEXT_EVIDENCE.items())]
         return result
 
     def _list_evidence(self, arguments: dict[str, Any], note: dict[str, Any]) -> dict[str, Any]:
@@ -154,8 +162,9 @@ class Session:
         actions, reason = arguments.get("actions"), arguments.get("reason", "")
         causes = sorted(c.id for c in self.public.candidates)
         allowed = sorted(a.id for a in self.public.actions)
-        if set(arguments) - {"cause", "evidence", "actions", "reason"} or not isinstance(reason, str):
-            raise Rejected("인자는 cause, evidence, actions, reason(글)")
+        keys = {"cause", "evidence", "actions", "reason", "next_evidence"}
+        if set(arguments) - keys or not isinstance(reason, str):
+            raise Rejected("인자는 cause, evidence, actions, reason(글), next_evidence")
         if cause not in causes:
             raise Rejected(f"cause는 다음 중 하나: {', '.join(causes)}")
         for value in (evidence, actions):
@@ -164,12 +173,16 @@ class Session:
         assert isinstance(evidence, list) and isinstance(actions, list)  # noqa: S101
         if set(actions) - set(allowed):
             raise Rejected(f"actions는 다음에서 고름: {', '.join(allowed)}")
+        following = arguments.get("next_evidence") or None
+        if following is not None and (not isinstance(following, str) or following not in NEXT_EVIDENCE):
+            raise Rejected(f"next_evidence는 다음 중 하나: {', '.join(sorted(NEXT_EVIDENCE))}")
         self.answered = True
         note["answer"] = {
             "cause": cause,
             "evidence": [e[:64] for e in evidence],
             "actions": actions,
             "reason": reason[:4000],
+            "next_evidence": following,
         }
         return {"accepted": True}
 
@@ -192,7 +205,7 @@ def serve(directory: Path, log: Path | None) -> None:
     if public.pending:
         raise CheckError("증거가 아직 없는 사례임")
     session = Session(public, log)
-    session.record("start", digest=public.digest())
+    session.record("start", digest=public.digest(), next_evidence=True)
     if sys.stdin.isatty():
         print("MCP 클라이언트가 표준 입출력으로 연결하는 서버임", file=sys.stderr)
 

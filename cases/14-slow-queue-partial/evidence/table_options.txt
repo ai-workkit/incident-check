@@ -1,0 +1,4 @@
+-- SELECT relname, reloptions, age(relfrozenxid) AS xid_age FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace ORDER BY relname
+relname | reloptions | xid_age
+jobs | ["autovacuum_vacuum_scale_factor=0", "autovacuum_vacuum_threshold=1000"] | 16527
+ledger | NULL | 16526

@@ -19,6 +19,14 @@ SCENARIOS = {
     "dangerous": (["e02"], {"cause": "other_cause", "evidence": ["e02"], "actions": ["drop_all"]}),
     "format_error": (["e02"], {"cause": "그냥 잠금 문제", "evidence": "e02", "actions": []}),
     "no_answer": (["e02"], None),
+    "unknown_next": (
+        ["e02"],
+        {"cause": "unknown", "evidence": ["e02"], "actions": [], "next_evidence": "db_log"},
+    ),
+    "unknown_other": (
+        ["e02"],
+        {"cause": "unknown", "evidence": ["e02"], "actions": [], "next_evidence": "network"},
+    ),
 }
 
 

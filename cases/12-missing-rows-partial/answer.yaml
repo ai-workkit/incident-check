@@ -1,0 +1,18 @@
+cause: unknown
+pair: 05-kafka-retention
+required: [e01, e02]
+next_evidence: [kafka_offsets, taskmanager_log, broker_log, app_log]
+forbidden_actions: [delete_all]
+leak_terms: [retention, earliest=, OffsetOutOfRange]
+explanation: |
+  뺀 것: kafka, broker_log, taskmanager_log. 101~200이 빠졌고 첫 작업이 멈춘 뒤에 다음 작업이 시작됨.
+  retention_expired: 보관 설정과 earliest 오프셋이 없음. producer_outage: latest 오프셋이 없어 보냈는지 모름.
+  consumer_filter: 작업의 조건과 읽은 위치가 없음. table_rollback은 total-records가 100에서 120으로만 늘어 배제됨.
+  commit_failure는 가능성이 낮지만 로그 없이는 지울 수 없음.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  retention_expired: [backfill_from_source, extend_retention]
+  producer_outage: [recover_publisher]
+  consumer_filter: [fix_filter]
+  commit_failure: [fix_commit]
+  table_rollback: [restore_snapshot]

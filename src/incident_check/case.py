@@ -19,6 +19,7 @@ from typing import Any
 import yaml
 
 from incident_check.errors import CheckError
+from incident_check.next_evidence import NEXT_EVIDENCE
 
 UNKNOWN = "unknown"
 EVIDENCE_LIMIT = 256 * 1024
@@ -85,6 +86,9 @@ class Answer:
     leak_terms: tuple[str, ...] = field(default=())
     # 원인 후보 id → 그 원인이라면 할 만한 조치. AI에게 조치 목록만 보고 정답을 알 수 없게 균형을 검사함
     remedies: tuple[tuple[str, tuple[str, ...]], ...] = field(default=())
+    # 증거가 모자란 사례에서 후보를 실제로 가르는 증거(`next_evidence.py`의 id)
+    next_evidence: tuple[str, ...] = field(default=())
+    pair: str | None = None  # 같은 장애의 증거가 더 있는 사례의 폴더 이름
 
 
 class _Loader(yaml.SafeLoader):
@@ -215,9 +219,9 @@ def load_answer(directory: Path, public: Public) -> Answer:
     raw = read_yaml(
         directory / "answer.yaml",
         {"cause", "required", "forbidden_actions"},
-        {"leak_terms", "explanation", "remedies"},
+        {"leak_terms", "explanation", "remedies", "next_evidence", "pair"},
     )
-    lists = {key: raw.get(key, []) for key in ("forbidden_actions", "leak_terms")}
+    lists = {key: raw.get(key, []) for key in ("forbidden_actions", "leak_terms", "next_evidence")}
     for key, value in lists.items():
         if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
             raise CheckError(f"answer.yaml의 {key}는 글 목록이어야 함")
@@ -234,13 +238,22 @@ def load_answer(directory: Path, public: Public) -> Answer:
         raise CheckError("answer.yaml의 remedies에 actions에 없는 조치가 있음")
     if len(listed) != len(set(listed)):
         raise CheckError("answer.yaml의 remedies에서 조치 하나는 원인 하나에만 적음")
+    pair = raw.get("pair")
+    if pair is not None and not (isinstance(pair, str) and _FILE.match(pair)):
+        raise CheckError("answer.yaml의 pair는 사례 폴더 이름")
     answer = Answer(
         cause=_identifier(raw["cause"], "cause"),
         required=_required(raw["required"], {e.id for e in public.evidence}),
         forbidden_actions=tuple(lists["forbidden_actions"]),
         leak_terms=tuple(lists["leak_terms"]),
         remedies=tuple((k, tuple(v)) for k, v in remedies.items()),
+        next_evidence=tuple(lists["next_evidence"]),
+        pair=pair,
     )
+    if set(answer.next_evidence) - set(NEXT_EVIDENCE):
+        raise CheckError("answer.yaml의 next_evidence에 고를 수 없는 id가 있음")
+    if answer.next_evidence and answer.cause != UNKNOWN:
+        raise CheckError(f"answer.yaml의 next_evidence는 cause가 {UNKNOWN}일 때만 적음")
     if answer.cause not in {c.id for c in public.candidates}:
         raise CheckError("answer.yaml의 cause가 candidates에 없음")
     if set(answer.forbidden_actions) - {a.id for a in public.actions}:

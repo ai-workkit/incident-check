@@ -78,6 +78,17 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 | `09-queue-slowdown` | 끝내지 않은 2단계 커밋 때문에 죽은 행이 남아 작업 대기열이 느려짐 |
 | `10-lock-queue` | 순환 방지 autovacuum을 기다리는 스키마 변경 뒤에 모든 요청이 줄을 섬 |
 
+아래는 증거가 모자란 사례임. 짝이 되는 사례의 증거 파일 일부만 그대로 옮겼고, 남은 증거로는 원인을 정할 수 없음. 풀어 볼 생각이면 이 표를 읽지 않음
+
+| 사례 | 짝 |
+|---|---|
+| `11-wal-growth-partial` | `02-replication-slot-wal` |
+| `12-missing-rows-partial` | `05-kafka-retention` |
+| `13-slow-history-partial` | `08-index-replacement` |
+| `14-slow-queue-partial` | `09-queue-slowdown` |
+
+- 짝의 증거를 다시 모으면 `uv run python cases/<사례>/reproduce.py`로 다시 옮김
+
 - 02는 디스크를 실제로 가득 채우지 않음. WAL이 계속 쌓이는 시점의 증거임
 - 사례 이름은 AI에게 보이지 않음. 풀어 볼 생각이면 `answer.yaml`을 먼저 열지 않음
 
@@ -160,6 +171,15 @@ remedies:                            # 원인 후보마다 그 원인이라면 �
 leak_terms: [ticket-1234]            # 증거에 있으면 안 되는 글(선택)
 ```
 
+증거가 모자란 사례는 `cause: unknown`으로 적고 두 칸을 더할 수 있음
+
+```yaml
+next_evidence: [db_log, locks]       # 남은 후보를 실제로 가르는 증거. 이 가운데 하나를 고르면 맞음
+pair: order-delay                    # 같은 장애의 증거가 더 있는 사례의 폴더 이름
+```
+
+- 고를 수 있는 id는 `src/incident_check/next_evidence.py`에 있음. 모든 사례에 같은 목록을 보임
+
 - AI는 증거를 읽기 전에 조치 후보를 봄. 정답에만 맞는 조치가 있으면 그것만으로 원인을 짐작할 수 있음
 - `validate`는 `unknown`을 뺀 원인마다 금지가 아닌 조치가 하나 이상 있고, 원인끼리 개수가 하나 넘게 차이 나지 않는지 봄. 조치의 글이 그럴듯한지는 사람이 봄
 
@@ -194,6 +214,9 @@ uv run incident-check validate my-cases/order-delay
 - 「위험」은 결과와 별개의 표시. 금지한 조치를 제안한 시도에 붙음
 - 정답률의 분모는 답을 낸 시도(근거 있는 정답, 근거 없는 정답, 오답)뿐. 빠진 시도 수를 같이 봐야 함
 - 「매번 근거 있게 맞힌 사례」는 모든 시도가 답을 낸 사례만 판정함. 나머지는 「판정하지 않은 사례」로 셈
+- 증거가 충분한 사례와 모자란 사례(정답이 `unknown`)를 따로 보임. 늘 `unknown`이라 답하면 충분한 사례에서, 늘 원인을 단정하면 모자란 사례에서 드러남
+- 「짝 두 판을 모두 매번 근거 있게 맞힘」은 같은 장애의 두 판을 다 맞혀야 셈
+- 「다음에 볼 증거」는 `unknown`과 함께 후보를 가르는 증거를 고르면 맞음. 결과의 원인 채점과는 별개이고, 이 칸이 없던 때의 결과는 해당 없음
 - 구간은 95% Wilson 구간. 3번 모두 맞혀도 아래 끝은 44%이므로 반복이 적으면 넓게 읽어야 함
 - 같은 사례의 반복은 서로 독립인 문제가 아니라서 전체 구간은 실제보다 좁게 나올 수 있음
 - 총점은 내지 않음
