@@ -1,4 +1,4 @@
-2026-12-30 01:53:19.474 UTC [44158] app= LOG:  starting PostgreSQL 14.19 (Homebrew) on aarch64-apple-darwin24.4.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.3), 64-bit
-2026-12-30 01:53:19.475 UTC [44158] app= LOG:  listening on Unix socket "<TMP>/.s.PGSQL.5432"
-2026-12-30 01:53:19.479 UTC [44161] app= LOG:  database system was shut down at 2026-12-30 01:53:19 UTC
-2026-12-30 01:53:19.482 UTC [44158] app= LOG:  database system is ready to accept connections
+2026-12-30 02:36:12.013 UTC [50853] app= LOG:  starting PostgreSQL 14.19 (Homebrew) on aarch64-apple-darwin24.4.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.3), 64-bit
+2026-12-30 02:36:12.013 UTC [50853] app= LOG:  listening on Unix socket "<TMP>/.s.PGSQL.5432"
+2026-12-30 02:36:12.016 UTC [50854] app= LOG:  database system was shut down at 2026-12-30 02:36:11 UTC
+2026-12-30 02:36:12.020 UTC [50853] app= LOG:  database system is ready to accept connections

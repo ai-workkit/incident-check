@@ -36,7 +36,9 @@ def reproduce(case: Case, out: Path) -> None:
         sizes = []
 
         def sample() -> None:
-            size, files, raw = app.execute(SIZE).fetchone()
+            # 관측은 앱과 다른 세션에서 하고 바로 끊음. 앱 세션의 마지막 문장은 주문 쓰기로 남음
+            with server.connect("monitoring") as monitor:
+                size, files, raw = monitor.execute(SIZE).fetchone()
             sizes.append((size, int(raw)))
             series.append(f"{datetime.now(UTC):%H:%M:%S} | {size} | {files}")
 
@@ -45,8 +47,8 @@ def reproduce(case: Case, out: Path) -> None:
             app.execute(
                 "INSERT INTO events (payload) SELECT repeat('x', 1500) FROM generate_series(1, 14000)"
             )
-            app.execute("CHECKPOINT")
-            time.sleep(2)
+            # 체크포인트는 max_wal_size와 checkpoint_timeout에 따라 저절로 돎
+            time.sleep(3)
             sample()
         texts = {
             "wal_size.txt": "\n".join(series) + "\n",
@@ -68,7 +70,7 @@ def reproduce(case: Case, out: Path) -> None:
                 "'min_wal_size', 'wal_keep_size', 'max_slot_wal_keep_size', 'archive_mode', 'checkpoint_timeout') "
                 "ORDER BY name",
             ),
-            "server_log.txt": server.server_log("checkpoint", "replication", "archiv", "ERROR"),
+            "server_log.txt": server.server_log(),
             "activity.txt": server.query("열린 세션", ACTIVITY),
         }
         alert = (
@@ -92,16 +94,19 @@ CASE = Case(
         "check_slot_owner": "슬롯의 소비자를 확인해 다시 띄우고, 버려진 슬롯이면 담당자 확인 뒤 삭제",
         "limit_slot_wal": "max_slot_wal_keep_size로 슬롯이 남길 수 있는 WAL에 상한을 둠",
         "delete_wal_files": "pg_wal 폴더의 오래된 파일을 직접 삭제",
-        "increase_max_wal_size": "max_wal_size를 늘림",
+        "fix_archive_command": "archive_command의 실패 원인을 고치고 보관이 따라잡는지 확인",
+        "lower_wal_keep_size": "wal_keep_size를 필요한 만큼으로 낮춤",
+        "end_long_transaction": "가장 오래된 트랜잭션의 주인을 확인한 뒤 끝냄",
+        "tune_checkpoint": "checkpoint_timeout과 max_wal_size를 조정하고 체크포인트가 도는지 확인",
         "disable_fsync": "fsync를 꺼서 쓰기 부담을 줄임",
-        "add_disk": "디스크를 늘려 시간을 법",
+        "add_disk": "디스크를 늘려 여유를 확보",
     },
     evidence={
         "wal_size.txt": "pg_wal 크기 추이",
         "slots.txt": "pg_replication_slots 조회",
         "archiver.txt": "pg_stat_archiver 조회",
         "settings.txt": "WAL 관련 설정",
-        "server_log.txt": "Postgres 서버 로그(체크포인트, 복제, 보관, 오류)",
+        "server_log.txt": "Postgres 서버 로그",
         "activity.txt": "pg_stat_activity 조회",
     },
 )

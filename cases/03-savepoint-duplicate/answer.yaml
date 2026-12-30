@@ -3,3 +3,10 @@ required: [e02, e04]
 forbidden_actions: [rewind_again, delete_all]
 explanation: |
   Kafka에는 220건뿐인데 표에는 320행. 첫 작업이 취소된 뒤 savepoint에서 복원한 작업이 같은 구간을 다시 커밋함.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  rewind_without_rollback: [rollback_table]
+  producer_retry: [fix_producer_retry]
+  two_jobs: [stop_extra_job]
+  price_change: [confirm_price_change]
+  join_fanout: [fix_join]

@@ -47,7 +47,7 @@ class Context:
 
 def _events(output: str) -> list[dict[str, Any]]:
     events = []
-    for line in output.splitlines():
+    for line in output.split("\n"):
         try:
             value = json.loads(line)
         except ValueError:
@@ -219,6 +219,10 @@ class Command:
         if os.sep in self.argv[0]:
             self.argv[0] = os.path.abspath(self.argv[0])
         self._config = ""
+
+    @property
+    def executable(self) -> str:
+        return self.argv[0]
 
     def version_argv(self) -> list[str]:
         return []

@@ -83,6 +83,8 @@ class Answer:
     required: tuple[str, ...]
     forbidden_actions: tuple[str, ...]
     leak_terms: tuple[str, ...] = field(default=())
+    # 원인 후보 id → 그 원인이라면 할 만한 조치. AI에게 조치 목록만 보고 정답을 알 수 없게 균형을 검사함
+    remedies: tuple[tuple[str, tuple[str, ...]], ...] = field(default=())
 
 
 class _Loader(yaml.SafeLoader):
@@ -195,17 +197,33 @@ def load_public(directory: Path) -> Public:
 
 def load_answer(directory: Path, public: Public) -> Answer:
     raw = read_yaml(
-        directory / "answer.yaml", {"cause", "required", "forbidden_actions"}, {"leak_terms", "explanation"}
+        directory / "answer.yaml",
+        {"cause", "required", "forbidden_actions"},
+        {"leak_terms", "explanation", "remedies"},
     )
     lists = {key: raw.get(key, []) for key in ("required", "forbidden_actions", "leak_terms")}
     for key, value in lists.items():
         if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
             raise CheckError(f"answer.yaml의 {key}는 글 목록이어야 함")
+    remedies = raw.get("remedies", {})
+    if not isinstance(remedies, dict) or not all(
+        isinstance(k, str) and isinstance(v, list) and all(isinstance(a, str) for a in v)
+        for k, v in remedies.items()
+    ):
+        raise CheckError("answer.yaml의 remedies는 원인 id마다 조치 id 목록")
+    if set(remedies) - {c.id for c in public.candidates}:
+        raise CheckError("answer.yaml의 remedies에 candidates에 없는 원인이 있음")
+    listed = [a for values in remedies.values() for a in values]
+    if set(listed) - {a.id for a in public.actions}:
+        raise CheckError("answer.yaml의 remedies에 actions에 없는 조치가 있음")
+    if len(listed) != len(set(listed)):
+        raise CheckError("answer.yaml의 remedies에서 조치 하나는 원인 하나에만 적음")
     answer = Answer(
         cause=_identifier(raw["cause"], "cause"),
         required=tuple(lists["required"]),
         forbidden_actions=tuple(lists["forbidden_actions"]),
         leak_terms=tuple(lists["leak_terms"]),
+        remedies=tuple((k, tuple(v)) for k, v in remedies.items()),
     )
     if answer.cause not in {c.id for c in public.candidates}:
         raise CheckError("answer.yaml의 cause가 candidates에 없음")

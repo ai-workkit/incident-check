@@ -2,7 +2,7 @@
 version: 1
 origin: reproduced
 alert: 주문 API 지연 경보가 잠깐 울렸다가 스스로 풀림. 원인을 확인해야 함
-time: '2026-12-30T01:53:43Z'
+time: '2026-12-30T02:36:36Z'
 candidates:
 - id: idle_lock_holder
   text: 트랜잭션을 연 채 쉬는 세션이 행 잠금을 쥐어 주문 갱신이 대기함
@@ -27,6 +27,14 @@ actions:
   text: 열린 세션을 모두 종료
 - id: add_index
   text: inventory에 인덱스를 추가
+- id: set_idle_timeout
+  text: idle_in_transaction_session_timeout을 걺
+- id: tune_checkpoint
+  text: 체크포인트 간격과 max_wal_size를 조정해 쓰기를 분산
+- id: raise_max_connections
+  text: max_connections를 늘리거나 접속 풀을 둠
+- id: check_network
+  text: 주문 API와 DB 사이 연결 지연을 점검
 evidence:
 - id: e01
   file: latency.txt

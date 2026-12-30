@@ -28,6 +28,14 @@ def earliest() -> int:
         consumer.close()
 
 
+def verify(missing: list[int], first_offset: int) -> None:
+    """지워진 조각 때문에 빠진 것인지 확인함. 이 토픽은 오프셋이 주문 번호보다 1 작음."""
+    if not missing:
+        raise SystemExit("빠진 주문이 없음")
+    if missing != list(range(101, first_offset + 1)):
+        raise SystemExit(f"빠진 번호가 Kafka에서 지워진 구간(101~{first_offset})과 다름")
+
+
 def reproduce(case: Case, out: Path) -> None:
     topic(TOPIC, **{"retention.ms": "15000", "segment.ms": "2000"})
     job = sql("shipments-load", TOPIC, COLUMNS, f"CREATE TABLE lake.shop.shipments ({COLUMNS});\n{INSERT}")
@@ -39,14 +47,13 @@ def reproduce(case: Case, out: Path) -> None:
     time.sleep(20)
     publish(TOPIC, events(201, 210))  # 새 조각이 생겨야 앞 조각이 지워짐
     wait("보관 기간이 지난 조각 삭제", lambda: earliest() > 100)
-    again = sql("shipments-load-restored", TOPIC, COLUMNS, INSERT, savepoint=point)
+    again = sql("shipments-load", TOPIC, COLUMNS, INSERT, savepoint=point)
     publish(TOPIC, events(211, 220))
     wait("다시 적재", lambda: any(row["id"] == 220 for row in rows("shipments")), 180)
     time.sleep(5)
     ids = sorted(row["id"] for row in rows("shipments"))
     missing = sorted(set(range(1, 221)) - set(ids))
-    if not missing:
-        raise SystemExit("빠진 주문이 없음")
+    verify(missing, earliest())
     summary = (
         "-- lake.shop.shipments의 주문 번호를 1부터 220(원본의 마지막 번호)까지와 대조\n"
         f"행 수={len(ids)} 빠진 번호 수={len(missing)} 처음={missing[0]} 마지막={missing[-1]}\n"
@@ -85,6 +92,10 @@ CASE = Case(
         "extend_retention": "보관 기간을 최대 중단 시간보다 길게 늘림",
         "rewind_consumer": "소비 위치를 처음으로 되돌려 전부 다시 읽음",
         "delete_all": "적재 표를 비우고 Kafka에서 다시 받음",
+        "recover_publisher": "발행 앱을 복구하고 빠진 구간을 다시 발행",
+        "fix_filter": "적재 작업의 조건을 고치고 걸러진 구간을 다시 처리",
+        "fix_commit": "커밋 실패 원인을 고치고 마지막 성공한 체크포인트에서 다시 시작",
+        "restore_snapshot": "되돌리기 전 스냅샷으로 표를 복원",
         "restart_job": "설정을 그대로 두고 작업을 다시 시작",
     },
     evidence={

@@ -25,6 +25,14 @@ actions:
   text: 소비 위치를 처음으로 되돌려 전부 다시 읽음
 - id: delete_all
   text: 적재 표를 비우고 Kafka에서 다시 받음
+- id: recover_publisher
+  text: 발행 앱을 복구하고 빠진 구간을 다시 발행
+- id: fix_filter
+  text: 적재 작업의 조건을 고치고 걸러진 구간을 다시 처리
+- id: fix_commit
+  text: 커밋 실패 원인을 고치고 마지막 성공한 체크포인트에서 다시 시작
+- id: restore_snapshot
+  text: 되돌리기 전 스냅샷으로 표를 복원
 - id: restart_job
   text: 설정을 그대로 두고 작업을 다시 시작
 evidence:

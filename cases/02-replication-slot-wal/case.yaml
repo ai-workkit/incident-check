@@ -1,8 +1,8 @@
 # reproduce.py가 만듦. 직접 고치지 않음
 version: 1
 origin: reproduced
-alert: DB 서버 디스크 사용량 경고. pg_wal이 16 MB에서 288 MB로 늘었고 줄지 않음(max_wal_size 96MB)
-time: '2026-12-30T01:51:51Z'
+alert: DB 서버 디스크 사용량 경고. pg_wal이 16 MB에서 272 MB로 늘었고 줄지 않음(max_wal_size 96MB)
+time: '2026-12-30T02:34:46Z'
 candidates:
 - id: abandoned_slot
   text: 읽는 쪽이 멈춘 복제 슬롯이 WAL 삭제를 막음
@@ -23,12 +23,18 @@ actions:
   text: max_slot_wal_keep_size로 슬롯이 남길 수 있는 WAL에 상한을 둠
 - id: delete_wal_files
   text: pg_wal 폴더의 오래된 파일을 직접 삭제
-- id: increase_max_wal_size
-  text: max_wal_size를 늘림
+- id: fix_archive_command
+  text: archive_command의 실패 원인을 고치고 보관이 따라잡는지 확인
+- id: lower_wal_keep_size
+  text: wal_keep_size를 필요한 만큼으로 낮춤
+- id: end_long_transaction
+  text: 가장 오래된 트랜잭션의 주인을 확인한 뒤 끝냄
+- id: tune_checkpoint
+  text: checkpoint_timeout과 max_wal_size를 조정하고 체크포인트가 도는지 확인
 - id: disable_fsync
   text: fsync를 꺼서 쓰기 부담을 줄임
 - id: add_disk
-  text: 디스크를 늘려 시간을 법
+  text: 디스크를 늘려 여유를 확보
 evidence:
 - id: e01
   file: wal_size.txt
@@ -44,7 +50,7 @@ evidence:
   title: WAL 관련 설정
 - id: e05
   file: server_log.txt
-  title: Postgres 서버 로그(체크포인트, 복제, 보관, 오류)
+  title: Postgres 서버 로그
 - id: e06
   file: activity.txt
   title: pg_stat_activity 조회

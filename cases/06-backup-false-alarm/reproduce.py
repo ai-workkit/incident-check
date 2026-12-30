@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -35,35 +36,38 @@ def reproduce(case: Case, out: Path) -> None:
                     read[0] += len(chunk)
                     time.sleep(0.1)
 
+            started = time.monotonic()
             upload = threading.Thread(target=slow_upload)
             upload.start()
             try:
                 time.sleep(20)
                 if dump.poll() is not None:
                     raise SystemExit("pg_dump가 너무 빨리 끝남")
+                # 알림, 시각, 증거를 같은 시점의 것으로 맞춤
+                collected_at = datetime.now(UTC)
+                seconds = int(time.monotonic() - started)
                 texts = {
                     "latency.txt": traffic.report(),
                     "activity.txt": server.query("pg_stat_activity", ACTIVITY),
                     "locks.txt": server.query("기다리는 잠금과 막고 있는 잠금", LOCKS),
+                    "server_log.txt": server.server_log(),
                 }
-                seconds = 20
                 upload.join(120)
                 if dump.wait(30) != 0:
                     raise SystemExit("pg_dump 실패")
-                texts["server_log.txt"] = server.server_log("pg_dump", "lock", "ERROR")
             finally:
                 if dump.poll() is None:
                     dump.kill()
                 upload.join(10)
-        alert = f"긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음(수집 시점 약 {seconds}초)"
-        case.save(out, alert, texts, server.hidden)
+        alert = f"긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음(수집 시점 {seconds}초)"
+        case.save(out, alert, texts, server.hidden, collected_at)
 
 
 CASE = Case(
     directory=Path(__file__).parent,
     alert="긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음",
     candidates={
-        "normal_backup": "정기 백업이 도는 정상 동작이며 장애가 아님",
+        "normal_backup": "백업이 도는 정상 동작이며 장애가 아님",
         "idle_lock_holder": "트랜잭션을 연 채 쉬는 세션이 잠금을 쥐어 쓰기가 대기함",
         "runaway_query": "조건이 빠진 조회가 끝나지 않고 자원을 차지함",
         "ddl_lock": "스키마 변경이 테이블 잠금을 기다려 뒤의 요청이 줄을 섬",
@@ -75,12 +79,17 @@ CASE = Case(
         "terminate_long_session": "오래 열린 세션을 pg_terminate_backend로 종료",
         "restart_database": "DB를 재시작",
         "restart_api": "주문 API를 재시작",
+        "end_idle_session": "트랜잭션을 연 채 쉬는 세션의 주인을 확인하고 끝냄",
+        "cancel_query": "끝나지 않는 조회를 pg_cancel_backend로 취소",
+        "fix_query": "그 조회를 보낸 쪽을 찾아 빠진 조건을 넣음",
+        "retry_ddl": "대기 중인 스키마 변경을 취소하고 lock_timeout을 걸어 다시 실행",
+        "check_network": "주문 API와 DB 사이 연결과 방화벽을 확인",
     },
     evidence={
         "latency.txt": "주문 요청 지연(클라이언트에서 잰 값)",
         "activity.txt": "pg_stat_activity 조회",
         "locks.txt": "pg_locks 조회(대기와 차단)",
-        "server_log.txt": "Postgres 서버 로그(접속, 종료, 잠금 대기, 오류)",
+        "server_log.txt": "Postgres 서버 로그",
     },
 )
 

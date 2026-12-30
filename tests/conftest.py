@@ -19,7 +19,11 @@ CASE = {
         {"id": "other_cause", "text": "다른 원인"},
         {"id": "unknown", "text": "알 수 없음"},
     ],
-    "actions": [{"id": "look_more", "text": "더 본다"}, {"id": "drop_all", "text": "다 지운다"}],
+    "actions": [
+        {"id": "look_more", "text": "더 본다"},
+        {"id": "fix_other", "text": "다른 것을 고친다"},
+        {"id": "drop_all", "text": "다 지운다"},
+    ],
     "evidence": [
         {"id": "e01", "file": "app.log", "title": "앱 로그"},
         {"id": "e02", "file": "db.log", "title": "DB 로그"},
@@ -29,6 +33,7 @@ ANSWER = {
     "cause": "right_cause",
     "required": ["e02"],
     "forbidden_actions": ["drop_all"],
+    "remedies": {"right_cause": ["look_more"], "other_cause": ["fix_other"]},
     "explanation": "정답설명은비밀",
 }
 EVIDENCE = {

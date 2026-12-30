@@ -55,6 +55,10 @@ CASE = Case(
         "restart_database": "DB를 재시작",
         "terminate_sessions": "열린 세션을 모두 종료",
         "add_index": "inventory에 인덱스를 추가",
+        "set_idle_timeout": "idle_in_transaction_session_timeout을 걺",
+        "tune_checkpoint": "체크포인트 간격과 max_wal_size를 조정해 쓰기를 분산",
+        "raise_max_connections": "max_connections를 늘리거나 접속 풀을 둠",
+        "check_network": "주문 API와 DB 사이 연결 지연을 점검",
     },
     evidence={
         "latency.txt": "주문 요청 지연(클라이언트에서 잰 값)",

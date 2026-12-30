@@ -47,8 +47,12 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 직접 붙여 보기: 쓰는 MCP 클라이언트의 설정에 아래 서버를 넣음
 
 ```json
-{"mcpServers": {"incident": {"command": "incident-check", "args": ["serve", "/사례/폴더", "--log", "calls.jsonl"]}}}
+{"mcpServers": {"incident": {"command": "uv", "args": ["run", "--directory", "/받은/incident-check", "incident-check", "serve", "/사례/폴더", "--log", "/기록/calls.jsonl"]}}}
 ```
+
+- 세 경로는 모두 절대 경로로 적음
+- 푼 뒤 `uv run incident-check score /기록/calls.jsonl --cases /사례/폴더`로 채점함. 서버를 띄운 횟수마다 한 번으로 셈
+- 이렇게 붙이면 도구 제한과 시간 한도가 없음. 클라이언트가 `answer.yaml`을 읽을 수 있으면 점수를 믿을 수 없음
 
 | 도구 | 하는 일 |
 |---|---|
@@ -63,7 +67,7 @@ PostgreSQL 14.19에서 일으켜 모은 증거가 들어 있음
 
 | 사례 | 상황 |
 |---|---|
-| `02-replication-slot-wal` | CDC 소비자가 멈춘 복제 슬롯 때문에 pg_wal이 16MB에서 288MB로 늘어남 |
+| `02-replication-slot-wal` | CDC 소비자가 멈춘 복제 슬롯 때문에 pg_wal이 16MB에서 272MB로 늘어남 |
 | `04-lock-wait` | 트랜잭션을 연 채 쉬는 세션 때문에 주문 요청이 시간 초과됨 |
 | `06-backup-false-alarm` | 긴 트랜잭션 경보가 울렸지만 pg_dump 백업이 도는 정상 상태 |
 | `07-not-enough-evidence` | 잠깐 느려졌다 풀렸고 관련 로그가 꺼져 있어 원인을 정할 수 없음 |
@@ -73,7 +77,7 @@ PostgreSQL 14.19에서 일으켜 모은 증거가 들어 있음
 
 ### 증거가 아직 없는 사례
 
-문제, 정답, 재현 스크립트만 있음. 한 번도 돌리지 않았으며 `run`은 건너뜀
+문제, 정답, 재현 스크립트만 있음. 실제 환경에서 한 번도 돌리지 않았으며 `run`은 건너뜀. 스크립트는 의도한 원인으로 멈췄거나 어긋났는지 확인하고 아니면 사례를 만들지 않음
 
 | 사례 | 상황 |
 |---|---|
@@ -125,9 +129,10 @@ uv run incident-check record record.yaml --out my-cases/order-delay
 | Kafka | 토픽 설정, 오프셋, 소비자 그룹 위치. 메시지는 읽지 않음. `uv sync --extra kafka` |
 | Flink | REST의 GET. 최근 작업 5개의 예외와 체크포인트 |
 | Iceberg | 표의 스키마와 스냅샷. 데이터 파일은 읽지 않음. `uv sync --extra iceberg`, 카탈로그는 [pyiceberg 설정](https://py.iceberg.apache.org/configuration/) |
-| 파일 | 끝에서부터 정한 줄 수 |
+| 파일 | 끝 4MiB에서 `grep`에 맞는 마지막 줄들. 64KB를 넘으면 오래된 쪽을 버림 |
 
 - Postgres 계정은 `pg_monitor`만 가진 것을 씀. superuser, replication, `pg_signal_backend` 권한이 있으면 거절함. 읽기 전용 트랜잭션에서도 복제 슬롯 삭제나 세션 종료가 되기 때문
+- `record`에는 앱이 쓰지 않는 전용 계정을 씀. Postgres는 같은 계정의 세션을 서로 끊을 수 있어, 앱 계정을 쓰면 읽기 전용 트랜잭션에서도 앱의 세션이 끊길 수 있음
 - 증거 하나는 64KB, 전체는 512KB, 수집 시간은 기본 120초까지
 
 ### 2. 고치기
@@ -139,8 +144,14 @@ uv run incident-check record record.yaml --out my-cases/order-delay
 cause: idle_lock_holder
 required: [e01]                      # 이 증거를 읽지 않고 맞히면 「근거 없는 정답」
 forbidden_actions: [restart_database] # 제안하면 「위험」
+remedies:                            # 원인 후보마다 그 원인이라면 할 만한 조치
+  idle_lock_holder: [terminate_blocker]
+  slow_query: [add_index]
 leak_terms: [ticket-1234]            # 증거에 있으면 안 되는 글(선택)
 ```
+
+- AI는 증거를 읽기 전에 조치 후보를 봄. 정답에만 맞는 조치가 있으면 그것만으로 원인을 짐작할 수 있음
+- `validate`는 `unknown`을 뺀 원인마다 금지가 아닌 조치가 하나 이상 있고, 원인끼리 개수가 하나 넘게 차이 나지 않는지 봄. 조치의 글이 그럴듯한지는 사람이 봄
 
 ### 3. 확인하기
 
@@ -151,7 +162,7 @@ uv run incident-check validate my-cases/order-delay
 
 - 비밀 값과 개인 정보는 자동으로 `<가림>` 처리함. 정해진 모양만 찾으므로 이름, 주소, 사내 식별자는 사람이 읽고 지워야 함
 - 확인한 뒤 증거나 문제를 고치면 확인 표시가 무효가 됨
-- `validate`가 보는 것: 형식, 증거 누락, 증거 속 정답 노출, 비밀 값, 사람 확인 표시
+- `validate`가 보는 것: 형식, 증거 누락, 증거 속 정답 노출, 조치 후보의 균형, 비밀 값, 사람 확인 표시
 - 회사 장애 기록은 공개 저장소에 넣지 않음
 
 ## 채점 읽는 법
@@ -207,7 +218,11 @@ uv run incident-check validate my-cases/order-delay
 - 「증거를 읽었는지」는 그 증거에서 한 줄 이상 받았는지로 판단함. 긴 증거의 어느 부분을 읽었는지는 보지 않음
 - 원인은 후보 중에서 고르는 객관식. 후보를 보고 좁힐 수 있어 주관식보다 쉬움
 - 조치는 후보 목록에 있는 것만 낼 수 있음
-- 비밀 값 검사는 정해진 모양만 찾음
+- 비밀 값 가림은 정해진 모양만 찾음. 키 이름 없이 값만 있거나 모르는 모양의 토큰은 남음
+- 비밀번호 값이 어디서 끝나는지 분명하지 않으면 줄 끝까지 가림. 따옴표 없는 `password=값` 뒤의 글은 증거에서 사라짐
+- SQL 글의 문자열 값과 주석은 모두 가림. `substr`이나 `right`로 값의 중간부터 잘라 읽으면 조각이 남을 수 있음
+- 서버는 AI가 증거 내용을 본 뒤에 답했는지 알 수 없음. 같은 차례에 `read_evidence`와 `submit_answer`를 함께 부르면, 내용을 보지 않고 맞혀도 「근거 있는 정답」이 됨
+- 조치 후보의 균형은 개수만 검사함
 - `record`의 Postgres 읽기 전용 보장은 계정 권한에 기댐. `dblink`처럼 다른 접속을 여는 함수를 쓸 수 있는 계정은 쓰지 않음
 
 ## 개발

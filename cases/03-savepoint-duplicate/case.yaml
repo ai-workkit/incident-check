@@ -25,6 +25,14 @@ actions:
   text: 표를 그대로 두고 더 오래된 savepoint에서 다시 시작
 - id: delete_all
   text: 적재 표를 비우고 처음부터 다시 받음
+- id: fix_producer_retry
+  text: 발행 앱의 멱등 설정과 재시도 방식을 고침
+- id: stop_extra_job
+  text: 동시에 도는 작업 하나를 멈추고 겹쳐 쓴 행을 정리
+- id: confirm_price_change
+  text: 원본의 가격 변경 이력을 확인하고 대시보드 기준을 갱신
+- id: fix_join
+  text: 집계 조회의 조인 조건을 고침
 - id: restart_job
   text: 설정을 그대로 두고 작업을 다시 시작
 evidence:
@@ -38,8 +46,8 @@ evidence:
   file: flink_jobs.txt
   title: Flink 작업 목록
 - id: e04
-  file: restored_checkpoints.txt
-  title: 가장 최근 Flink 작업의 체크포인트와 복원 정보
+  file: latest_checkpoints.txt
+  title: 가장 최근 Flink 작업의 체크포인트
 - id: e05
   file: kafka.txt
   title: Kafka 오프셋과 소비자 그룹 위치

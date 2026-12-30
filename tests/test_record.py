@@ -306,3 +306,29 @@ def test_renamed_statement_columns_are_masked(tmp_path, monkeypatch, server):
     rows = (tmp_path / "o" / "evidence" / "postgres_1.txt").read_text().splitlines()[1:]
     assert rows == ["q", "SELECT '<가림>' AS n"]
     assert "Hong" not in mask_cell("q", "select 1 where name = 'Hong Gildong'")
+
+
+def test_large_log_keeps_newest_lines(tmp_path):
+    lines = "".join(f"line-{n:06} " + "x" * 80 + f" password=pw-secret-{n}\n" for n in range(2000))
+    text = record_log(tmp_path, lines, tail_lines=2000)
+    assert text.startswith("... (크기 한도에서 앞을 자름)\nline-") and len(text.encode()) <= 65 * 1024
+    assert "line-001999" in text and "line-000000" not in text and "pw-secret" not in text
+
+
+def test_nested_statement_values_are_masked():
+    rows = ["select * from u where n = 'Hong Gildong'"]
+    for value in (rows, {"query": rows[0]}, [{"q": rows[0]}], '[{"query": "n = \'Hong Gildong\'"}]'):
+        shown = mask_cell("agg", value)
+        assert "Hong" not in shown and "Gildong" not in shown, shown
+    assert "Hong" not in mask_cell("agg", ["name = 'Hong Gildong'"], statements=True)
+    shown = mask_cell("row", {"query": "name = 'Hong Gildong'", "password": "pw-nested", "n": 3})
+    assert "Hong" not in shown and "pw-nested" not in shown and '"n": 3' in shown
+
+
+@pytest.mark.parametrize("statement", [True, False])
+def test_private_key_in_statement_column(statement):
+    key = "-----BEGIN " + "PRIVATE KEY-----\nMIIEkeybody1\nkeybody2\n-----END " + "PRIVATE KEY-----"
+    for sql in (f"INSERT INTO k VALUES ('{key}')", f"SELECT $${key}$$", f"-- {key}\nSELECT 1", key):
+        for value in (sql, [sql], {"query": sql}):
+            shown = mask_cell("query" if statement else "note", value)
+            assert "keybody" not in shown and "MIIE" not in shown, shown

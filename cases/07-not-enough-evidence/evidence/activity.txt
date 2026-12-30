@@ -1,10 +1,10 @@
--- SELECT pid, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, round(extract(epoch FROM now() - xact_start)::numeric, 1) AS xact_seconds, round(extract(epoch FROM now() - state_change)::numeric, 1) AS state_seconds, query FROM pg_stat_activity WHERE backend_type = 'client backend' AND application_name <> 'incident-check' ORDER BY xact_start NULLS LAST, pid
+-- SELECT pid, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, round(extract(epoch FROM now() - xact_start)::numeric, 1) AS xact_seconds, round(extract(epoch FROM now() - state_change)::numeric, 1) AS state_seconds, query FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid() ORDER BY xact_start NULLS LAST, pid
 pid | application_name | state | wait_event_type | wait_event | blocked_by | xact_seconds | state_seconds | query
-44188 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44189 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44191 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44192 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44193 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44194 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44195 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
-44196 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50863 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50864 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50865 | order-api | idle | Client | ClientRead | [] | NULL | 0.1 | COMMIT
+50866 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50867 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50868 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50869 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+50870 | order-api | idle | Client | ClientRead | [] | NULL | 0.1 | COMMIT

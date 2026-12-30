@@ -25,7 +25,7 @@ def reproduce(case: Case, out: Path) -> None:
                 "latency.txt": traffic.report(),
                 "activity.txt": server.query("pg_stat_activity", ACTIVITY),
                 "locks.txt": server.query("기다리는 잠금과 막고 있는 잠금", LOCKS),
-                "server_log.txt": server.server_log("lock", "duration", "ERROR", "STATEMENT", "DETAIL"),
+                "server_log.txt": server.server_log(),
                 "settings.txt": server.query(
                     "접속과 자동 청소 설정",
                     "SELECT name, setting, (SELECT count(*) FROM pg_stat_activity "
@@ -56,12 +56,14 @@ CASE = Case(
         "kill_all_sessions": "order-api를 포함한 모든 세션을 종료",
         "add_index": "inventory에 인덱스를 추가",
         "raise_max_connections": "max_connections를 늘림",
+        "cancel_autovacuum": "막고 있는 autovacuum 작업을 멈추고 그 테이블의 autovacuum 설정을 조정",
+        "fix_lock_order": "주문 처리가 여러 행을 같은 순서로 잠그게 고침",
     },
     evidence={
         "latency.txt": "주문 요청 지연(클라이언트에서 잰 값)",
         "activity.txt": "pg_stat_activity 조회",
         "locks.txt": "pg_locks 조회(대기와 차단)",
-        "server_log.txt": "Postgres 서버 로그(잠금 대기, 느린 문장, 오류)",
+        "server_log.txt": "Postgres 서버 로그",
         "settings.txt": "접속 수와 autovacuum",
     },
 )

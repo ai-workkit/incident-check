@@ -196,13 +196,19 @@ def test_redaction_is_fast_on_long_input(unit):
 @pytest.mark.parametrize(
     "text",
     [
-        "gi" + "thub_pat_11ABCDEFG0abcdefghij_hunter2secretvalue",
-        "gh" + "p_hunter2secretvaluehunter2secretvalue",
-        "sk" + "_live_hunter2secretvalue",
-        "sk" + "-hunter2secretvaluehunter2",
-        "gl" + "pat-hunter2secretvalue00",
-        "xo" + "xs-hunter2secretvalue",
-        "xa" + "pp-hunter2secretvalue",
+        # 저장소의 비밀 검사에 걸리지 않게 실행할 때 이어 붙임
+        *(
+            prefix + "hunter2" * 6
+            for prefix in (
+                "github" + "_pat_",
+                "gh" + "p_",
+                "sk" + "_live_",
+                "sk" + "-",
+                "gl" + "pat-",
+                "xo" + "xs-",
+                "xa" + "pp-",
+            )
+        ),
         "run --password hunter2secret",
         "run --password='hunter2 secret'",
         "mysql -u app -phunter2secret shop",

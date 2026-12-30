@@ -208,33 +208,47 @@ def find_secrets(text: str) -> list[tuple[str, int]]:
     return found
 
 
-def scrub(value: Any, literals: Iterable[str] = (), depth: int = 0) -> Any:
-    """JSON으로 만들기 전에 값을 하나씩 가림. 글 속에 든 JSON도 풀어서 봄.
+# 열 이름을 바꿔 읽으면(`left(query, 60) AS q`) 이름으로는 모르므로 값의 모양도 봄
+_STATEMENT_KEY = re.compile(r"query|statement|^sql$", re.IGNORECASE)
+_LOOKS_LIKE_SQL = re.compile(
+    r"\s*(?:select|insert|update|delete|with|alter|create|drop|copy|merge|grant|set|call|explain|values)\b",
+    re.IGNORECASE,
+)
 
-    만든 뒤에 가리면 따옴표가 이스케이프돼 키와 값을 알아보지 못함.
+
+def scrub(value: Any, literals: Iterable[str] = (), *, sql: bool = False, depth: int = 0) -> Any:
+    """구조가 있는 값을 잎까지 내려가며 가림. 글을 가리는 순서는 여기서만 정함.
+
+    JSON으로 만든 뒤에 가리면 따옴표가 이스케이프돼 키와 값을 알아보지 못해 만들기 전에 가림.
+    `sql`은 SQL 글이 들어 있을 수 있는 곳(열이나 그 안의 모든 값).
     """
     literals = tuple(literals)
     if depth > 20:
         return MASK
     if isinstance(value, dict):
         return {
-            redact(str(k), literals): MASK
-            if SECRET_KEY.search(str(k)) or SENSITIVE_COLUMN.search(str(k))
-            else scrub(v, literals, depth + 1)
-            for k, v in value.items()
+            redact(str(key), literals): MASK
+            if SECRET_KEY.search(str(key)) or SENSITIVE_COLUMN.search(str(key))
+            else scrub(item, literals, sql=sql or bool(_STATEMENT_KEY.search(str(key))), depth=depth + 1)
+            for key, item in value.items()
         }
     if isinstance(value, list | tuple):
-        return [scrub(v, literals, depth + 1) for v in value]
-    if not isinstance(value, str):
+        return [scrub(item, literals, sql=sql, depth=depth + 1) for item in value]
+    if value is None or isinstance(value, bool | int | float):
         return value
-    if value.lstrip().startswith(("{", "[")):
+    text = str(value)
+    if text.lstrip().startswith(("{", "[")):
         try:
-            inner = json.loads(value)
+            inner = json.loads(text)
         except (ValueError, RecursionError):
             pass
         else:
-            return json.dumps(scrub(inner, literals, depth + 1), ensure_ascii=False)
-    return redact(value, literals)
+            return json.dumps(scrub(inner, literals, sql=sql, depth=depth + 1), ensure_ascii=False)
+    # 비밀 값 → SQL → 비밀 값. SQL 가림을 먼저 하면 개인 키의 앞뒤 표식이 사라져 본문이 남음
+    text = redact(text, literals)
+    if sql or _LOOKS_LIKE_SQL.match(text):
+        text = redact(mask_sql(text), literals)
+    return text
 
 
 _SQL_TOKEN = re.compile(

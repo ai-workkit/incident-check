@@ -42,18 +42,16 @@ class Instance:
 
     def query(self, title: str, sql: str) -> str:
         """pg_monitor만 가진 계정으로 읽음. `record`와 같은 길."""
-        os.environ["INCIDENT_CHECK_REPRODUCE_DSN"] = self.dsn("observer", "incident-check")
+        os.environ["INCIDENT_CHECK_REPRODUCE_DSN"] = self.dsn("observer", "monitoring")
         source = collector()
         source.postgres(
             {"dsn_env": "INCIDENT_CHECK_REPRODUCE_DSN", "queries": [{"title": title, "sql": sql}]}, False
         )
         return collected(source)[0]
 
-    def server_log(self, *needles: str, tail: int = 80) -> str:
-        lines = self.log.read_text(errors="replace").splitlines()
-        if needles:
-            lines = [line for line in lines if any(n in line for n in needles)]
-        return "\n".join(lines[-tail:]) + "\n"
+    def server_log(self) -> str:
+        """전부 둠. 줄을 골라내면 LOG에 딸린 DETAIL, STATEMENT나 그 LOG 줄이 빠짐."""
+        return self.log.read_text(errors="replace")
 
 
 @contextmanager
@@ -167,7 +165,7 @@ ACTIVITY = (
     "SELECT pid, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, "
     "round(extract(epoch FROM now() - xact_start)::numeric, 1) AS xact_seconds, "
     "round(extract(epoch FROM now() - state_change)::numeric, 1) AS state_seconds, query "
-    "FROM pg_stat_activity WHERE backend_type = 'client backend' AND application_name <> 'incident-check' "
+    "FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid() "
     "ORDER BY xact_start NULLS LAST, pid"
 )
 LOCKS = (

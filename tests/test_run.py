@@ -7,13 +7,14 @@ import unicodedata
 from pathlib import Path
 
 import pytest
-from conftest import CASE, write_case
+from conftest import ANSWER, CASE, write_case
 
-from incident_check import runner, score
+from incident_check import runner, score, serve
 from incident_check.agents import Claude, Codex, Command, Context, clean_env
 from incident_check.case import load_answer, load_public
 from incident_check.cli import main
 from incident_check.errors import CheckError
+from incident_check.validate import validate
 
 
 def run_scenario(case_dir, tmp_path, argv, timeout=60.0, repeat=1):
@@ -231,3 +232,53 @@ def test_review_shows_control_characters(tmp_path, monkeypatch, capsys):
     for visible in ("<U+000D>", "<U+001B>", "<U+202E>", "<U+009B>", "<U+0000>", "<U+2066>", "end\ttab"):
         assert visible in shown
     assert (directory / "review.yaml").is_file()
+
+
+def test_actions_must_not_point_at_the_answer(tmp_path):
+    def problems(name, remedies):
+        directory = write_case(tmp_path / name, answer=ANSWER | {"remedies": remedies})
+        return " ".join(validate(directory).problems)
+
+    assert "금지가 아닌 조치가 없는 원인: other_cause" in problems("a", {"right_cause": ["look_more"]})
+    assert "other_cause" in problems("b", {"right_cause": ["look_more"], "other_cause": ["drop_all"]})
+    assert "하나에만" in problems("c", {"right_cause": ["look_more"], "other_cause": ["look_more"]})
+    actions = [*CASE["actions"], {"id": "more_a", "text": "가"}, {"id": "more_b", "text": "나"}]
+    directory = write_case(
+        tmp_path / "d",
+        case=CASE | {"actions": actions},
+        answer=ANSWER
+        | {"remedies": {"right_cause": ["look_more", "more_a", "more_b"], "other_cause": ["fix_other"]}},
+    )
+    assert "몰림" in " ".join(validate(directory).problems)
+    assert validate(write_case(tmp_path / "e")).complete
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\u2029", "\x85"])
+def test_line_separators_in_answer_are_not_tool_failure(case_dir, tmp_path, separator):
+    session = serve.Session(load_public(case_dir), tmp_path / "calls.jsonl")
+    session.record("start", digest=load_public(case_dir).digest())
+    session.call("read_evidence", {"id": "e02"})
+    answer = {"cause": "right_cause", "evidence": ["e02"], "actions": [], "reason": f"앞{separator}뒤"}
+    session.call("submit_answer", answer)
+    assert [e["event"] for e in runner._read_log(tmp_path / "calls.jsonl")] == ["start", "call", "call"]
+    assert [r.outcome for r in score.score_log(tmp_path / "calls.jsonl", case_dir)] == ["grounded"]
+
+
+def test_score_serve_log(case_dir, tmp_path, capsys):
+    log = tmp_path / "calls.jsonl"
+    for cause in ("other_cause", "right_cause"):
+        session = serve.Session(load_public(case_dir), log)
+        session.record("start", digest=load_public(case_dir).digest())
+        session.call("submit_answer", {"cause": cause, "evidence": [], "actions": ["drop_all"]})
+    assert main(["score", str(log), "--cases", str(case_dir)]) == 0
+    shown = capsys.readouterr().out
+    assert "1번째: 오답" in shown and "2번째: 근거 없는 정답" in shown and "drop_all" in shown
+    (case_dir / "evidence" / "app.log").write_text("changed\n")
+    assert main(["score", str(log), "--cases", str(case_dir)]) == 2
+
+
+def test_missing_executable_leaves_no_result_folder(case_dir, tmp_path):
+    out = tmp_path / "out"
+    with pytest.raises(CheckError, match="실행 파일"):
+        runner.run(Command(["no-such-program-here"]), [case_dir], out, runner.Limits(1, 10), None, print)
+    assert not out.exists()

@@ -76,7 +76,9 @@ def _read_log(log: Path) -> list[dict[str, Any]]:
     if not log.exists():
         return []
     events = []
-    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in log.read_text(encoding="utf-8", errors="replace").split("\n"):
+        if not line.strip():
+            continue
         try:
             value = json.loads(line)
         except ValueError:
@@ -163,6 +165,9 @@ def run(
         raise CheckError("돌릴 수 있는 사례가 없음")
     if out.exists() and any(out.iterdir()):
         raise CheckError(f"결과 폴더가 비어 있지 않음: {out}")
+    if not shutil.which(agent.executable):
+        raise CheckError(f"실행 파일을 찾지 못함: {Path(agent.executable).name}. 설치와 PATH를 확인함")
+    version = _agent_version(agent)
     out.mkdir(parents=True, exist_ok=True)
     out = out.resolve()
     if any(out.is_relative_to(directory) for directory, _ in ready):
@@ -170,7 +175,7 @@ def run(
     info: dict[str, Any] = {
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "agent": agent.name,
-        "agent_version": _agent_version(agent),
+        "agent_version": version,
         "model": model,
         "isolation": agent.isolation,
         "repeat": limits.repeat,

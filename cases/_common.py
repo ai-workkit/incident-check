@@ -42,10 +42,17 @@ class Case:
         text += yaml.safe_dump(document, allow_unicode=True, sort_keys=False, width=100)
         (directory / "case.yaml").write_text(text, encoding="utf-8")
 
-    def save(self, directory: Path, alert: str, texts: dict[str, str], hidden: dict[str, str]) -> None:
+    def save(
+        self,
+        directory: Path,
+        alert: str,
+        texts: dict[str, str],
+        hidden: dict[str, str],
+        collected_at: datetime | None = None,
+    ) -> None:
         if set(texts) != set(self.evidence):
             raise SystemExit(f"증거가 선언과 다름: {sorted(set(texts) ^ set(self.evidence))}")
-        self._write_yaml(directory, alert, datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        self._write_yaml(directory, alert, (collected_at or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ"))
         (directory / "evidence").mkdir(exist_ok=True)
         for file, text in texts.items():
             for path, name in hidden.items():
@@ -70,7 +77,8 @@ class Case:
 
 def collector(seconds: float = 120) -> Collector:
     """`record`가 쓰는 수집기를 그대로 씀."""
-    return Collector(Deadline(seconds))
+    # 증거를 모으는 도구의 이름이 증거에 남지 않게 함
+    return Collector(Deadline(seconds), application_name="monitoring")
 
 
 def collected(source: Collector) -> list[str]:

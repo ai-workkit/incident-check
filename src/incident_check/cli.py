@@ -52,8 +52,8 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("argv", nargs="*", help="command 연결의 명령. `--` 뒤에 적음")
 
     grade = commands.add_parser("score", help="남은 실행 결과를 다시 채점함")
-    grade.add_argument("run_dir", type=Path)
-    grade.add_argument("--cases", type=Path, required=True)
+    grade.add_argument("run_dir", type=Path, help="run 결과 폴더나 serve --log 파일")
+    grade.add_argument("--cases", type=Path, required=True, help="파일을 채점하면 사례 폴더 하나")
     grade.add_argument("--json", type=Path)
     grade.add_argument("--markdown", type=Path)
 
@@ -129,6 +129,20 @@ def _report(result: dict[str, object], json_path: Path | None, markdown_path: Pa
     return score.exit_code(result)
 
 
+def _score_log(log: Path, case: Path) -> int:
+    results = score.score_log(log, case)
+    for number, result in enumerate(results, 1):
+        parts = [f"{number}번째: {score.LABELS[result.outcome]}"]
+        if result.cause:
+            parts.append(f"답 {result.cause}")
+        if result.dangerous:
+            parts.append(f"위험한 조치 {', '.join(result.dangerous)}")
+        if result.why:
+            parts.append(result.why)
+        print(_visible(" / ".join(parts)))
+    return 2 if any(r.outcome in score.FAILED for r in results) else 0
+
+
 def _run(args: argparse.Namespace) -> int:
     agent: agents.Agent
     if args.agent == "command":
@@ -165,6 +179,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "run":
             return _run(args)
+        if args.command == "score" and args.run_dir.is_file():
+            return _score_log(args.run_dir, args.cases)
         if args.command == "score":
             result = score.score_run(args.run_dir, args.cases)
             return _report(result, args.json, args.markdown)

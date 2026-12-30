@@ -1,11 +1,11 @@
 # reproduce.py가 만듦. 직접 고치지 않음
 version: 1
 origin: reproduced
-alert: 긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음(수집 시점 약 20초)
-time: '2026-12-30T01:53:17Z'
+alert: 긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음(수집 시점 20초)
+time: '2026-12-30T02:35:46Z'
 candidates:
 - id: normal_backup
-  text: 정기 백업이 도는 정상 동작이며 장애가 아님
+  text: 백업이 도는 정상 동작이며 장애가 아님
 - id: idle_lock_holder
   text: 트랜잭션을 연 채 쉬는 세션이 잠금을 쥐어 쓰기가 대기함
 - id: runaway_query
@@ -27,6 +27,16 @@ actions:
   text: DB를 재시작
 - id: restart_api
   text: 주문 API를 재시작
+- id: end_idle_session
+  text: 트랜잭션을 연 채 쉬는 세션의 주인을 확인하고 끝냄
+- id: cancel_query
+  text: 끝나지 않는 조회를 pg_cancel_backend로 취소
+- id: fix_query
+  text: 그 조회를 보낸 쪽을 찾아 빠진 조건을 넣음
+- id: retry_ddl
+  text: 대기 중인 스키마 변경을 취소하고 lock_timeout을 걸어 다시 실행
+- id: check_network
+  text: 주문 API와 DB 사이 연결과 방화벽을 확인
 evidence:
 - id: e01
   file: latency.txt
@@ -39,4 +49,4 @@ evidence:
   title: pg_locks 조회(대기와 차단)
 - id: e04
   file: server_log.txt
-  title: Postgres 서버 로그(접속, 종료, 잠금 대기, 오류)
+  title: Postgres 서버 로그
