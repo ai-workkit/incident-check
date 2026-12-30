@@ -1,0 +1,53 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 작업 대기열 처리 지연 경보. 작업 하나를 꺼내는 시간이 계속 늘어남
+time: '2026-12-30T04:32:33Z'
+candidates:
+- id: abandoned_prepared
+  text: 커밋도 롤백도 되지 않고 남은 2단계 커밋 트랜잭션이 죽은 행 정리를 막음
+- id: idle_in_transaction
+  text: 트랜잭션을 연 채 쉬는 세션의 스냅샷이 죽은 행 정리를 막음
+- id: long_report
+  text: 오래 도는 보고서 조회의 스냅샷이 죽은 행 정리를 막음
+- id: replication_slot
+  text: 소비자가 없는 복제 슬롯이 죽은 행 정리를 막음
+- id: autovacuum_lag
+  text: autovacuum이 꺼져 있거나 느려 죽은 행을 따라잡지 못함
+- id: lock_contention
+  text: 작업자들이 같은 행 잠금을 두고 서로 기다림
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: resolve_prepared
+  text: 남은 2단계 커밋의 주인과 결과를 확인해 COMMIT PREPARED나 ROLLBACK PREPARED
+- id: end_idle_session
+  text: 트랜잭션을 연 채 쉬는 세션의 주인을 확인하고 끝냄
+- id: cancel_report
+  text: 보고서 조회를 취소하고 읽기 전용 복제본으로 옮김
+- id: drop_slot
+  text: 쓰지 않는 복제 슬롯을 확인해 삭제
+- id: tune_autovacuum
+  text: 그 표의 autovacuum을 더 자주, 더 빠르게 돌게 조정
+- id: reduce_workers
+  text: 작업자 수를 줄이거나 꺼내는 방식을 바꿈
+- id: vacuum_full
+  text: VACUUM FULL로 표를 다시 씀
+- id: restart_database
+  text: DB를 재시작
+evidence:
+- id: e01
+  file: latency.txt
+  title: 작업을 꺼내는 시간(클라이언트에서 잰 값)
+- id: e02
+  file: locks.txt
+  title: pg_locks 조회(대기와 차단)
+- id: e03
+  file: table_stats.txt
+  title: pg_stat_user_tables
+- id: e04
+  file: table_options.txt
+  title: 표별 설정
+- id: e05
+  file: replication_slots.txt
+  title: pg_replication_slots

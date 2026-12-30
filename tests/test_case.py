@@ -5,7 +5,7 @@ import pytest
 import yaml
 from conftest import ANSWER, CASE, EVIDENCE, ROOT, write_case
 
-from incident_check.case import find_cases, load_public
+from incident_check.case import find_cases, load_answer, load_public
 from incident_check.errors import CheckError
 from incident_check.redact import find_secrets, mask_sql, redact
 from incident_check.validate import validate
@@ -93,11 +93,37 @@ def test_pending_case(tmp_path):
 def test_shipped_cases():
     """저장소의 사례는 모두 증거가 있고 통과하며 README의 목록과 같음."""
     reports = {d.name: validate(d) for d in find_cases(ROOT / "cases")}
-    assert len(reports) == 10
+    assert len(reports) == 14
     assert not [p for r in reports.values() for p in r.problems]
     assert not [name for name, r in reports.items() if r.pending]
     listed = (ROOT / "README.md").read_text().split("### 바로 돌릴 수 있는 사례")[1].split("###")[0]
     assert not [name for name in reports if name not in listed]
+
+
+def test_partial_cases_are_subsets_of_their_pair():
+    """증거가 모자란 사례의 증거는 짝의 파일 그대로이고, 문제는 같음."""
+    pairs = {}
+    for directory in find_cases(ROOT / "cases"):
+        if pair := load_answer(directory, load_public(directory)).pair:
+            pairs[directory] = directory.parent / pair
+    assert len(pairs) == 4
+    for partial, full in pairs.items():
+        mine, theirs = load_public(partial), load_public(full)
+        assert load_answer(full, theirs).cause != "unknown"
+        assert load_answer(partial, mine).cause == "unknown"
+        assert (mine.alert, mine.time, mine.candidates) == (theirs.alert, theirs.time, theirs.candidates)
+        assert mine.actions == theirs.actions
+        assert [e.id for e in mine.evidence] == [f"e{n:02}" for n in range(1, len(mine.evidence) + 1)]
+        all_files = {e.file: (e.title, e.text) for e in theirs.evidence}
+        assert all(all_files[e.file] == (e.title, e.text) for e in mine.evidence)
+        assert len(mine.evidence) < len(theirs.evidence)
+
+
+def test_next_evidence_rules(tmp_path):
+    ask = ANSWER | {"cause": "unknown", "next_evidence": ["db_log"]}
+    assert validate(write_case(tmp_path / "a", answer=ask)).complete
+    assert "고를 수 없는" in problems(write_case(tmp_path / "b", answer=ask | {"next_evidence": ["nope"]}))
+    assert "일 때만" in problems(write_case(tmp_path / "c", answer=ANSWER | {"next_evidence": ["db_log"]}))
 
 
 def test_declared_pending_cases_match_scripts(tmp_path):

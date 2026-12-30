@@ -142,6 +142,51 @@ def test_required_accepts_one_of_group(tmp_path):
         assert any("required" in problem for problem in validate(broken).problems)
 
 
+def partial_pair(tmp_path):
+    full = write_case(tmp_path / "cases" / "full-case")
+    answer = ANSWER | {"cause": "unknown", "next_evidence": ["db_log"], "pair": "full-case"}
+    write_case(tmp_path / "cases" / "partial-case", answer=answer)
+    return full.parent
+
+
+@pytest.mark.parametrize(
+    ("scenario", "sufficient", "insufficient", "next_ok"),
+    # 늘 단정하거나 늘 unknown이면 한쪽은 0이고 짝은 하나도 못 맞힘
+    [("grounded", 1, 0, 0), ("unknown_next", 0, 1, 1), ("unknown_other", 0, 1, 0)],
+)
+def test_groups_and_pairs(tmp_path, fake_argv, scenario, sufficient, insufficient, next_ok):
+    cases = partial_pair(tmp_path)
+    out = tmp_path / "out"
+    directories = [cases / "full-case", cases / "partial-case"]
+    runner.run(Command(fake_argv(scenario)), directories, out, runner.Limits(1, 60), None, lambda t: None)
+    result = score.score_run(out, cases)
+    summary = result["summary"]
+    assert summary["sufficient"]["correct_rate"]["count"] == sufficient
+    assert summary["insufficient"]["correct_rate"]["count"] == insufficient
+    assert summary["insufficient"]["next_rate"]["count"] == next_ok
+    assert (summary["pairs"]["count"], summary["pairs"]["of"]) == (0, 1)
+    text = score.markdown(result)
+    assert "증거가 충분한 사례: 정답" in text and "증거가 모자란 사례: 다음에 볼 증거" in text
+    # 다음에 볼 증거를 적을 수 없던 때의 결과는 그 항목만 채점하지 않음
+    info = json.loads((out / "run.json").read_text())
+    del info["next_evidence"]
+    (out / "run.json").write_text(json.dumps(info))
+    old = score.score_run(out, cases)["summary"]
+    assert old["insufficient"]["next_rate"]["of"] == 0
+    assert old["insufficient"]["correct_rate"]["count"] == insufficient
+
+
+def test_next_evidence_choices_and_check(case_dir):
+    session = serve.Session(load_public(case_dir), None)
+    shown, _ = session.call("get_incident", {})
+    assert [c["id"] for c in shown["next_evidence"]] == sorted(c["id"] for c in shown["next_evidence"])
+    answer = {"cause": "unknown", "evidence": [], "actions": []}
+    _, failed = session.call("submit_answer", answer | {"next_evidence": "nope"})
+    assert failed and not session.answered
+    _, failed = session.call("submit_answer", answer)
+    assert not failed
+
+
 def test_wilson():
     assert score.wilson(0, 0) is None
     low, high = score.wilson(8, 10)

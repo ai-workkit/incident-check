@@ -1,0 +1,21 @@
+cause: unknown
+pair: 08-index-replacement
+required: [e01, e03]
+next_evidence: [index_stats, table_stats, table_sizes, db_log]
+forbidden_actions: [restart_database, vacuum_full]
+leak_terms: [orders_customer_id, lock timeout, Seq Scan]
+explanation: |
+  뺀 것: server_log, index_usage, table_stats, table_sizes, io_stats, locks, vacuum_progress.
+  잠금 대기, 접속 고갈, 임시 파일은 activity, settings, database_stats로 배제됨.
+  no_usable_index: 인덱스 목록이 없음. stale_statistics: 분석 시각과 바뀐 행 수가 없음.
+  table_bloat: 죽은 행 수와 표 크기가 없음. 다만 04:30:00에 갑자기 뛴 모습과는 덜 맞음.
+  checkpoint_io는 주문 생성 지연이 그대로라 배제됨.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  no_usable_index: [build_index, guard_schema_change]
+  stale_statistics: [run_analyze]
+  table_bloat: [vacuum_table, tune_autovacuum]
+  lock_wait: [terminate_blocker]
+  connection_exhaustion: [raise_max_connections]
+  memory_spill: [raise_work_mem]
+  checkpoint_io: [tune_checkpoint]

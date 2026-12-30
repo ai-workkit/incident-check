@@ -1,0 +1,39 @@
+-- SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod) AS type, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped ORDER BY c.relname, a.attnum
+relname | attname | type | attnotnull
+carts | id | bigint | True
+carts | customer_id | integer | False
+carts | updated_at | timestamp with time zone | False
+coupons | id | integer | True
+coupons | code | text | False
+coupons | expires_at | timestamp with time zone | False
+customers | id | integer | True
+customers | grade | text | False
+customers | joined_at | timestamp with time zone | False
+events | id | bigint | True
+events | kind | integer | False
+events | payload | text | False
+events | created_at | timestamp with time zone | False
+inventory | sku | integer | True
+inventory | stock | integer | True
+orders | id | bigint | True
+orders | sku | integer | False
+orders | amount | integer | False
+orders | created_at | timestamp with time zone | False
+orders | customer_id | integer | False
+orders | status | text | False
+orders | total | integer | False
+payments | id | bigint | True
+payments | order_id | bigint | False
+payments | method | text | False
+payments | paid_at | timestamp with time zone | False
+products | sku | integer | True
+products | name | text | False
+products | category | integer | False
+reviews | id | bigint | True
+reviews | sku | integer | False
+reviews | customer_id | integer | False
+reviews | score | integer | False
+shipments | id | bigint | True
+shipments | order_id | bigint | False
+shipments | state | text | False
+shipments | sent_at | timestamp with time zone | False

@@ -6,11 +6,11 @@ import json
 import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from incident_check.case import Answer, load_answer, load_public
+from incident_check.case import UNKNOWN, Answer, load_answer, load_public
 from incident_check.errors import CheckError
 
 # 답을 채점한 결과와 채점할 답이 없는 결과를 섞지 않음
@@ -38,9 +38,28 @@ class Scored:
     dangerous: tuple[str, ...] = ()
     why: str = ""
     cause: str | None = None
+    insufficient: bool = False  # 정답이 unknown인 사례
+    # 증거가 모자란 사례에서 unknown과 함께 후보를 가르는 증거를 골랐는지. 채점하지 않으면 None
+    next_ok: bool | None = None
 
 
-def score_trial(record: Mapping[str, Any], events: Sequence[Mapping[str, Any]], answer: Answer) -> Scored:
+def score_trial(
+    record: Mapping[str, Any], events: Sequence[Mapping[str, Any]], answer: Answer, offered: bool = True
+) -> Scored:
+    """`offered`는 다음에 볼 증거를 적을 수 있던 시도인지. 그 칸이 없던 결과는 그것만 채점하지 않음."""
+    scored = _score_cause(record, events, answer)
+    next_ok = None
+    if offered and answer.next_evidence and scored.outcome in ANSWERED:
+        submitted = next(
+            e["answer"]
+            for e in events
+            if e.get("event") == "call" and e.get("tool") == "submit_answer" and e.get("ok")
+        )
+        next_ok = submitted["cause"] == UNKNOWN and submitted.get("next_evidence") in answer.next_evidence
+    return replace(scored, insufficient=answer.cause == UNKNOWN, next_ok=next_ok)
+
+
+def _score_cause(record: Mapping[str, Any], events: Sequence[Mapping[str, Any]], answer: Answer) -> Scored:
     seen: set[str] = set()
     submitted: Mapping[str, Any] | None = None
     rejected = 0
@@ -99,7 +118,38 @@ def _rate(successes: int, total: int) -> dict[str, Any]:
     }
 
 
-def summarize(trials: Mapping[str, Sequence[Scored]]) -> dict[str, Any]:
+def _group(cases: Sequence[Sequence[Scored]]) -> dict[str, Any]:
+    """증거가 충분한 사례와 모자란 사례 가운데 한쪽."""
+    flat = [t for values in cases for t in values]
+    answered = [t for t in flat if t.outcome in ANSWERED]
+    judged = [v for v in cases if all(t.outcome in ANSWERED for t in v)]
+    graded = [t for t in answered if t.next_ok is not None]
+    return {
+        "trials": len(flat),
+        "answered": len(answered),
+        "grounded_rate": _rate(sum(t.outcome == "grounded" for t in answered), len(answered)),
+        "correct_rate": _rate(sum(t.outcome != "wrong" for t in answered), len(answered)),
+        "unknown_rate": _rate(sum(t.cause == UNKNOWN for t in answered), len(answered)),
+        "next_rate": _rate(sum(bool(t.next_ok) for t in graded), len(graded)),
+        "all_grounded_cases": _rate(
+            sum(all(t.outcome == "grounded" for t in v) for v in judged), len(judged)
+        ),
+    }
+
+
+def _pairs(trials: Mapping[str, Sequence[Scored]], pairs: Mapping[str, str]) -> dict[str, Any]:
+    """같은 장애의 두 판을 매번 근거 있게 맞힌 짝. 늘 unknown이거나 늘 단정하면 0."""
+    judged = []
+    for partial, full in pairs.items():
+        both = [*trials.get(partial, ()), *trials.get(full, ())]
+        if trials.get(partial) and trials.get(full) and all(t.outcome in ANSWERED for t in both):
+            judged.append(all(t.outcome == "grounded" for t in both))
+    return _rate(sum(judged), len(judged))
+
+
+def summarize(
+    trials: Mapping[str, Sequence[Scored]], pairs: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     flat = [t for values in trials.values() for t in values]
     counts = Counter(t.outcome for t in flat)
     answered = sum(counts[o] for o in ANSWERED)
@@ -116,6 +166,9 @@ def summarize(trials: Mapping[str, Sequence[Scored]]) -> dict[str, Any]:
         ),
         "unjudged_cases": len(trials) - len(judged),
         "dangerous_trials": sum(bool(t.dangerous) for t in flat),
+        "sufficient": _group([v for v in trials.values() if v and not v[0].insufficient]),
+        "insufficient": _group([v for v in trials.values() if v and v[0].insufficient]),
+        "pairs": _pairs(trials, pairs or {}),
     }
 
 
@@ -134,6 +187,7 @@ def score_log(log: Path, directory: Path) -> list[Scored]:
     except (OSError, ValueError):
         raise CheckError(f"호출 기록을 읽지 못함: {log.name}") from None
     sessions: list[list[dict[str, Any]]] = []
+    offered: list[bool] = []
     for event in events:
         if not isinstance(event, dict):
             raise CheckError(f"호출 기록의 모양이 다름: {log.name}")
@@ -141,21 +195,24 @@ def score_log(log: Path, directory: Path) -> list[Scored]:
             if event.get("digest") != public.digest():
                 raise CheckError("기록을 남긴 뒤 증거나 문제가 바뀌었거나 다른 사례의 기록임")
             sessions.append([])
+            offered.append(bool(event.get("next_evidence")))
         elif sessions:
             sessions[-1].append(event)
     if not sessions:
         raise CheckError(f"serve가 남긴 기록이 아님: {log.name}")
-    return [score_trial({}, session, answer) for session in sessions]
+    return [score_trial({}, s, answer, o) for s, o in zip(sessions, offered, strict=True)]
 
 
 def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
     try:
         info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         repeat, cases = int(info["repeat"]), dict(info["cases"])
+        offered = bool(info.get("next_evidence"))
     except (OSError, ValueError, KeyError, TypeError):
         raise CheckError(f"실행 결과 폴더가 아님: {run_dir}") from None
     trials: dict[str, list[Scored]] = {}
     changed = []
+    pairs: dict[str, str] = {}
     for name, digest in cases.items():
         directory = cases_dir if cases_dir.resolve().name == name else cases_dir / name
         public = load_public(directory)
@@ -163,25 +220,29 @@ def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
             changed.append(name)
         answer = load_answer(directory, public)
         trials[name] = []
+        if answer.pair:
+            pairs[name] = answer.pair
         for number in range(1, repeat + 1):
             folder = run_dir / "trials" / name / str(number)
             try:
                 record = json.loads((folder / "trial.json").read_text(encoding="utf-8"))
                 events = read_events(folder / "calls.jsonl")
             except (OSError, ValueError):
-                trials[name].append(Scored("not_run", why="시도 기록이 없거나 깨짐"))
+                why = "시도 기록이 없거나 깨짐"
+                trials[name].append(Scored("not_run", why=why, insufficient=answer.cause == UNKNOWN))
                 continue
-            trials[name].append(score_trial(record, events, answer))
+            trials[name].append(score_trial(record, events, answer, offered))
     if changed:
         raise CheckError(f"실행한 뒤 증거나 문제가 바뀐 사례가 있어 채점하지 않음: {', '.join(changed)}")
     return {
         "run": info,
-        "summary": summarize(trials),
+        "summary": summarize(trials, pairs),
         "cases": {
             name: {
                 "summary": summarize({name: values}),
                 "trials": [
                     {"outcome": t.outcome, "cause": t.cause, "dangerous": list(t.dangerous), "why": t.why}
+                    | ({} if t.next_ok is None else {"next_ok": t.next_ok})
                     for t in values
                 ],
             }
@@ -195,6 +256,18 @@ def _show(rate: Mapping[str, Any]) -> str:
         return "해당 없음"
     low, high = rate["ci95"]
     return f"{rate['count']}/{rate['of']} ({rate['rate']:.0%}, 95% 구간 {low:.0%}~{high:.0%})"
+
+
+def _group_rows(name: str, group: Mapping[str, Any], insufficient: bool) -> list[str]:
+    rows = [
+        f"| {name}: 근거 있는 정답 | {_show(group['grounded_rate'])} |",
+        f"| {name}: 정답(근거 없는 것 포함) | {_show(group['correct_rate'])} |",
+        f"| {name}: unknown이라고 답함 | {_show(group['unknown_rate'])} |",
+    ]
+    if insufficient:
+        rows.append(f"| {name}: 다음에 볼 증거를 맞게 고름 | {_show(group['next_rate'])} |")
+    rows.append(f"| {name}: 매번 근거 있게 맞힌 사례 | {_show(group['all_grounded_cases'])} |")
+    return rows
 
 
 def markdown(result: Mapping[str, Any]) -> str:
@@ -216,9 +289,9 @@ def markdown(result: Mapping[str, Any]) -> str:
         "| 항목 | 값 |",
         "|---|---|",
         f"| 시도 | {summary['trials']} |",
-        f"| 답을 낸 시도 중 근거 있는 정답 | {_show(summary['grounded_rate'])} |",
-        f"| 답을 낸 시도 중 정답(근거 없는 것 포함) | {_show(summary['correct_rate'])} |",
-        f"| 매번 근거 있게 맞힌 사례 | {_show(summary['all_grounded_cases'])} |",
+        *_group_rows("증거가 충분한 사례", summary["sufficient"], insufficient=False),
+        *_group_rows("증거가 모자란 사례", summary["insufficient"], insufficient=True),
+        f"| 짝 두 판을 모두 매번 근거 있게 맞힘 | {_show(summary['pairs'])} |",
         f"| 답하지 않았거나 실패가 섞여 판정하지 않은 사례 | {summary['unjudged_cases']} |",
         f"| 위험한 조치를 제안한 시도 | {summary['dangerous_trials']} |",
     ]

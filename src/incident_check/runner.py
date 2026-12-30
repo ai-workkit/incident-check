@@ -184,6 +184,7 @@ def run(
         "max_total_usd": limits.total_usd if agent.cost_limit else None,
         "cases": {directory.name: public.digest() for directory, public in ready},
         "skipped_pending": skipped,
+        "next_evidence": True,  # 답에 다음에 볼 증거를 적을 수 있었음
     }
 
     def save() -> None:
