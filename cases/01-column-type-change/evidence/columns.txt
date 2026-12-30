@@ -1,0 +1,4 @@
+-- SELECT attname, format_type(atttypid, atttypmod) AS type FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attnum > 0 ORDER BY attnum
+attname | type
+id | bigint
+amount | numeric(12,2)

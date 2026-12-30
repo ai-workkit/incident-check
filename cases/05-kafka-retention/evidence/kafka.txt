@@ -1,0 +1,5 @@
+topic=shipment_events retention.ms=15000
+topic=shipment_events retention.bytes=-1
+topic=shipment_events segment.ms=2000
+topic=shipment_events cleanup.policy=delete
+topic=shipment_events partition=0 earliest=200 latest=220

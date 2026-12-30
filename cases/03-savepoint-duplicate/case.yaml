@@ -1,8 +1,8 @@
 # reproduce.py가 만듦. 직접 고치지 않음
 version: 1
 origin: reproduced
-alert: 매출 대시보드 이상. 적재 표의 금액 합이 원장보다 큼
-time: 증거 아직 없음
+alert: 매출 대시보드 이상. 적재 표의 금액 합이 359360으로 평소 계산보다 큼
+time: '2026-12-30T03:12:27Z'
 candidates:
 - id: rewind_without_rollback
   text: 표를 되돌리지 않은 채 옛 savepoint에서 다시 시작해 같은 구간을 또 씀

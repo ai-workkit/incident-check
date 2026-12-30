@@ -1,0 +1,5 @@
+topic=sales_events retention.ms=604800000
+topic=sales_events retention.bytes=-1
+topic=sales_events segment.ms=604800000
+topic=sales_events cleanup.policy=delete
+topic=sales_events partition=0 earliest=0 latest=220

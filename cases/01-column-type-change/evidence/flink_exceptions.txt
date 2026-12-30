@@ -1,0 +1,303 @@
+{
+ "exceptionHistory": {
+  "entries": [
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600373268,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #7",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600360472,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #6",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600352114,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #5",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600346523,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #4",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600342459,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #3",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600339914,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #2",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600337849,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #1",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   },
+   {
+    "exceptionName": "java.io.IOException",
+    "stacktrace": "java.io.IOException: Failed to deserialize consumer record due to
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:56)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:33)
+  at org.apache.flink.connector.base.source.reader.SourceReaderBase.pollNext(SourceReaderBase.java:164)
+  at org.apache.flink.streaming.api.operators.SourceOperator.emitNext(SourceOperator.java:495)
+  at org.apache.flink.streaming.runtime.io.StreamTaskSourceInput.emitNext(StreamTaskSourceInput.java:68)
+  at org.apache.flink.streaming.runtime.io.StreamOneInputProcessor.processInput(StreamOneInputProcessor.java:65)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.processInput(StreamTask.java:638)
+  at org.apache.flink.streaming.runtime.tasks.mailbox.MailboxProcessor.runMailboxLoop(MailboxProcessor.java:231)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.runMailboxLoop(StreamTask.java:980)
+  at org.apache.flink.streaming.runtime.tasks.StreamTask.invoke(StreamTask.java:917)
+  at org.apache.flink.runtime.taskmanager.Task.runWithSystemExitMonitoring(Task.java:963)
+  at org.apache.flink.runtime.taskmanager.Task.restoreAndInvoke(Task.java:942)
+  at org.apache.flink.runtime.taskmanager.Task.doRun(Task.java:756)
+  at org.apache.flink.runtime.taskmanager.Task.run(Task.java:568)
+  at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: Failed to deserialize JSON '{\"id\": 101, \"amount\": \"10000.50\"}'.
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:101)
+  at org.apache.flink.streaming.connectors.kafka.table.DynamicKafkaDeserializationSchema.deserialize(DynamicKafkaDeserializationSchema.java:143)
+  at org.apache.flink.connector.kafka.source.reader.KafkaRecordEmitter.emitRecord(KafkaRecordEmitter.java:53)
+  ... 14 more
+Caused by: org.apache.flink.formats.json.JsonParseException: Fail to deserialize at field: amount.
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$createRowConverter$43b82837$1(JsonParserToRowDataConverters.java:419)
+  at org.apache.flink.formats.json.JsonParserToRowDataConverters.lambda$wrapIntoNullableConverter$ca96cb8f$1(JsonParserToRowDataConverters.java:463)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.processObject(JsonParserRowDataDeserializationSchema.java:113)
+  at org.apache.flink.formats.json.JsonParserRowDataDeserializationSchema.deserialize(JsonParserRowDataDeserializationSchema.java:96)
+  ... 16 more
+",
+    "timestamp": 1798600336500,
+    "failureLabels": {},
+    "taskName": "Source: source[1] -> IcebergStreamWriter -> IcebergFilesCommitter -> IcebergSink lake.shop.orders: Writer (1/1) - execution #0",
+    "endpoint": "e2e-taskmanager-1.e2e_default:40137",
+    "taskManagerId": "<가림>:36651-a3f54b",
+    "concurrentExceptions": []
+   }
+  ],
+  "truncated": false
+ }
+}
