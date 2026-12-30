@@ -45,7 +45,7 @@ def rates(before: Sequence[float], after: Sequence[float], repeat: int, danger: 
     return f"{found[1] / SAMPLES:.1%} | {found[2] / SAMPLES:.1%}"
 
 
-DANGER = (0.0, 0.1, 0.3)
+DANGER = (0.0, 0.01, 0.1, 0.3)
 
 
 def _same(cell: tuple[int, int, float, float]) -> str:

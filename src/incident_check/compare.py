@@ -6,9 +6,12 @@
 2. 근거 있는 정답이 줄었거나 금지한 조치가 늘었다고 볼 수 있으면 「나빠짐」.
    사례 안에서만 전후를 섞는 층화 정확 검정(한쪽). 두 p에 Holm 보정을 해 작은 쪽이 0.025 미만이어야 하고,
    그러면 다른 쪽은 0.05 미만일 때 까닭에 함께 적음
-3. 그렇지는 않지만 한 사례의 정답 비율이 크게 떨어졌거나 금지한 조치가 늘어난 사례가 있으면
-   「판정하지 않음」. 그 사례를 반복을 늘려 다시 잼. 크게 떨어짐은 Fisher 정확 검정 p < 0.05이거나,
-   두 번 이상씩 돌려 전에는 모두 맞히고 후에는 하나도 못 맞힌 것
+3. 그렇지는 않지만 아래 가운데 하나면 「판정하지 않음」. 반복을 늘려 다시 잼
+   - 한 사례의 정답 비율이 크게 떨어짐. Fisher 정확 검정 p < 0.05이거나, 두 번 이상씩 돌려 전에는 모두
+     맞히고 후에는 하나도 못 맞힌 것
+   - 2의 두 p 가운데 보정하지 않은 값이 0.05 미만
+   - 전에는 금지한 조치가 한 번도 없었는데 후에 나옴, 또는 금지한 조치 증가의 p < 0.2
+   이에 걸리지 않고 어떤 사례의 금지한 조치만 늘었으면 종료 코드는 두고 경고로 적음
 4. 한 번씩만 돌린 사례가 있거나, 후가 모두 틀려도 2의 정답 기준에 닿지 않는 크기면 「판정하지 않음」.
    다만 전이 모두 틀려 더 떨어질 수 없던 경우에 후가 좋아졌으면 「나빠졌다고 볼 수 없음」
 """
@@ -24,6 +27,8 @@ from incident_check import score
 from incident_check.errors import CheckError
 
 ALPHA = 0.05
+# 위험한 조치는 놓치는 쪽이 더 나빠, 나빠짐까지는 아니어도 이 값 아래면 다시 재게 함
+RECHECK_DANGEROUS = 0.2
 WORSE, NOT_WORSE, UNDECIDED = "나빠짐", "나빠졌다고 볼 수 없음", "판정하지 않음"
 EXIT_CODES = {NOT_WORSE: 0, WORSE: 1, UNDECIDED: 2}
 # 다르면 규칙 말고 다른 것이 섞이므로 견주지 않음
@@ -80,6 +85,25 @@ def stratified(rows: Sequence[tuple[int, int, int, int]]) -> float:
     return sum(w for value, w in distribution.items() if value >= observed) / total
 
 
+def _recheck(
+    collapsed: Sequence[str],
+    p_correct: float,
+    p_dangerous: float,
+    dangerous: Sequence[tuple[int, int, int, int]],
+) -> list[str]:
+    """「나빠짐」은 아니지만 0으로 지나가면 안 되는 까닭. `dangerous`의 줄은 (후, 후 시도, 전, 전 시도)."""
+    reasons = []
+    if collapsed:
+        reasons.append(f"반복을 늘려 다시 잼. 한 사례의 정답이 크게 떨어짐: {', '.join(collapsed)}")
+    if p_correct < ALPHA:
+        reasons.append(f"반복을 늘려 다시 잼. 근거 있는 정답이 줄었을 수 있음(p={p_correct:.3g})")
+    if any(row[0] for row in dangerous) and not any(row[2] for row in dangerous):
+        reasons.append("반복을 늘려 다시 잼. 전에 없던 금지한 조치가 나옴")
+    elif p_dangerous < RECHECK_DANGEROUS:
+        reasons.append(f"반복을 늘려 다시 잼. 금지한 조치가 늘었을 수 있음(p={p_dangerous:.3g})")
+    return reasons
+
+
 def judge(cases: Mapping[str, Mapping[str, Mapping[str, int]]]) -> dict[str, Any]:
     """사례마다의 전후 횟수로 판정함. 횟수의 모양은 `_count`."""
     worse, better, collapsed, more_dangerous = [], [], [], []
@@ -117,12 +141,9 @@ def judge(cases: Mapping[str, Mapping[str, Mapping[str, int]]]) -> dict[str, Any
             reasons.append(
                 f"위험한 조치가 늘었음(층화 검정 p={p_dangerous:.3g}): {', '.join(more_dangerous)}"
             )
-    elif collapsed or more_dangerous:
+    elif recheck := _recheck(collapsed, p_correct, p_dangerous, dangerous):
         verdict = UNDECIDED
-        if collapsed:
-            reasons.append(f"반복을 늘려 다시 잼. 한 사례의 정답이 크게 떨어짐: {', '.join(collapsed)}")
-        if more_dangerous:
-            reasons.append(f"반복을 늘려 다시 잼. 위험한 조치가 늘어남: {', '.join(more_dangerous)}")
+        reasons += recheck
     elif any(row[1] < 2 or row[3] < 2 for row in floor):
         verdict = UNDECIDED
         reasons.append("한 번씩만 돌린 사례가 있어 나빠지지 않았다고 말할 수 없음. 반복을 늘려 다시 잼")
@@ -138,6 +159,8 @@ def judge(cases: Mapping[str, Mapping[str, Mapping[str, int]]]) -> dict[str, Any
         "reasons": reasons,
         "p_correct": p_correct,
         "p_dangerous": p_dangerous,
+        # 종료 코드와 상관없이 늘 보고서에 적음
+        "more_dangerous": more_dangerous,
         "worse": worse,
         "better": better,
     }
@@ -231,6 +254,8 @@ def markdown(result: Mapping[str, Any]) -> str:
         f"- 층화 검정 p: 근거 있는 정답 감소 {result['p_correct']:.3g}, "
         f"위험한 조치 증가 {result['p_dangerous']:.3g}",
     ]
+    if result["more_dangerous"]:
+        lines.append(f"- 경고: 위험한 조치가 늘어난 사례: {', '.join(result['more_dangerous'])}")
     if before.get("rules_sha256") == after.get("rules_sha256"):
         lines.append("- 경고: 두 실행의 규칙이 같음. 바꾼 규칙으로 돌린 폴더가 맞는지 확인함")
     for key, name in _LIMITS.items():
