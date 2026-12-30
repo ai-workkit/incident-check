@@ -1,4 +1,5 @@
 import os
+import time
 
 import pytest
 import yaml
@@ -6,7 +7,7 @@ from conftest import ANSWER, CASE, EVIDENCE, ROOT, write_case
 
 from incident_check.case import find_cases, load_public
 from incident_check.errors import CheckError
-from incident_check.redact import find_secrets, redact
+from incident_check.redact import find_secrets, mask_sql, redact
 from incident_check.validate import validate
 
 
@@ -153,3 +154,74 @@ def test_redaction(secret):
 )
 def test_redaction_keeps_normal_text(plain):
     assert redact(plain) == plain
+
+
+@pytest.mark.parametrize(
+    "secret",
+    [
+        '{"config": "{\\"password\\": \\"pw-secret\\"}"}',
+        '{\\\\\\"token\\\\\\": \\\\\\"pw-secret\\\\\\"}',
+        'password="pw with secret words"',
+        'password="unclosed pw-secret',
+        "url: postgresql:\\/\\/app:pw-secret@db\\/shop",
+        "PASSWORD 'pw-secret",
+        "MIIEsecret\nsecret\n-----END " + "PRIVATE KEY-----",
+    ],
+)
+def test_escaped_and_cut_secrets(secret):
+    assert find_secrets(secret)
+    hidden = redact(secret)
+    assert "secret" not in hidden.replace("END PRIVATE", "").replace('"token', "")
+    assert not find_secrets(hidden)
+
+
+LONG_UNITS = [
+    "a", "a.", "eyJ-", "eyJaaaaaaaa.", "sk-", "a://", "://a:", 'password="', 'password\\"', "password ", "\\",
+    'password=\\"x', "-----END ", "-----BEGIN ", "@a.", "x@a.", "1", "1 ", "4111 ", "010-", "1.", "bearer ",
+    "password '", "'", "$a$", "/*", '"', "mysql ", "mysql -p", "--password ", "authorization: ", "_pass=",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("unit", LONG_UNITS)
+def test_redaction_is_fast_on_long_input(unit):
+    """4MB 한 줄. 모든 자리를 끝까지 훑는 정규식이 있으면 몇 분이 걸림."""
+    text = unit * (4 * 1024 * 1024 // len(unit))
+    started = time.monotonic()
+    redact(text)
+    find_secrets(text)
+    mask_sql(text[: 64 * 1024])
+    assert time.monotonic() - started < 20
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "gi" + "thub_pat_11ABCDEFG0abcdefghij_hunter2secretvalue",
+        "gh" + "p_hunter2secretvaluehunter2secretvalue",
+        "sk" + "_live_hunter2secretvalue",
+        "sk" + "-hunter2secretvaluehunter2",
+        "gl" + "pat-hunter2secretvalue00",
+        "xo" + "xs-hunter2secretvalue",
+        "xa" + "pp-hunter2secretvalue",
+        "run --password hunter2secret",
+        "run --password='hunter2 secret'",
+        "mysql -u app -phunter2secret shop",
+        "mysqldump -h db -p'hunter2 secret' shop",
+        "DB_PASS=hunter2secret",
+        "Authorization: Token hunter2secret",
+        "Authorization: Basic aHVudGVyMnNlY3JldA",
+        '{"Authorization": "Token hunter2secret"}',
+    ],
+)
+def test_more_secret_shapes(text):
+    assert find_secrets(text)
+    hidden = redact(text)
+    assert "hunter2" not in hidden and "secret value" not in hidden and "aHVud" not in hidden
+    assert not find_secrets(hidden)
+
+
+@pytest.mark.parametrize(
+    "text", ["mysql -P 3306 -u app", "psql -p 5432", "tests pass: 3", "authorization failed"]
+)
+def test_not_a_secret(text):
+    assert redact(text) == text

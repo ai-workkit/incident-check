@@ -3,10 +3,11 @@
 import json
 import os
 import time
+import unicodedata
 from pathlib import Path
 
 import pytest
-from conftest import write_case
+from conftest import CASE, write_case
 
 from incident_check import runner, score
 from incident_check.agents import Claude, Codex, Command, Context, clean_env
@@ -211,3 +212,22 @@ def test_relative_executable_is_resolved_from_current_folder(tmp_path, monkeypat
     monkeypatch.chdir(tmp_path)
     assert Command(["./bin/ai", "rel.txt"]).argv == [str(tmp_path / "bin" / "ai"), "rel.txt"]
     assert Command(["ai"]).argv == ["ai"]
+
+
+def test_review_shows_control_characters(tmp_path, monkeypatch, capsys):
+    hostile = "normal\r\x1b[2J\x1b[Hfake\u202e lines\x9b1m\x00\u2066end\ttab\n"
+    case = CASE | {
+        "alert": "알림\x1b]0;title\x07",
+        "evidence": [{"id": "e01", "file": "app.log", "title": "제목\u202e\r"}, CASE["evidence"][1]],
+    }
+    directory = write_case(
+        tmp_path / "c", case=case, evidence={"app.log": hostile, "db.log": "x\n"}, review=False
+    )
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda prompt: "확인")
+    assert main(["review", str(directory), "--by", "me"]) == 0
+    shown = capsys.readouterr().out
+    assert not [c for c in shown if c not in "\n\t" and unicodedata.category(c) in ("Cc", "Cf")]
+    for visible in ("<U+000D>", "<U+001B>", "<U+202E>", "<U+009B>", "<U+0000>", "<U+2066>", "end\ttab"):
+        assert visible in shown
+    assert (directory / "review.yaml").is_file()

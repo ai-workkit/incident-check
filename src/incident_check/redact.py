@@ -5,8 +5,11 @@
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from functools import partial
+from typing import Any
 
 MASK = "<가림>"
 SENSITIVE_COLUMN = re.compile(
@@ -14,6 +17,12 @@ SENSITIVE_COLUMN = re.compile(
     r"|account_?(no|num)|(first|last|full|real|customer|buyer|recipient|owner)_?name|(^|_)ip$|_addr$",
     re.IGNORECASE,
 )
+SECRET_KEY = re.compile(
+    r"passw|pwd|secret|token|credential|authorization|api[_.-]?key|access[_.-]?key|private[_.-]?key",
+    re.IGNORECASE,
+)
+_KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
+_KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")
 
 
 def _luhn(match: re.Match[str]) -> bool:
@@ -28,30 +37,144 @@ def _always(match: re.Match[str]) -> bool:
     return True
 
 
-# (이름, 모양, 걸러낼 조건). `keep` 묶음이 있으면 그 앞부분은 남김
-_RULES: list[tuple[str, re.Pattern[str], Callable[[re.Match[str]], bool]]] = [
-    (name, re.compile(pattern, flags), check)
-    for name, pattern, flags, check in (
-        ("개인 키", r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S, _always),
-        ("주소 속 비밀번호", r"(?P<keep>[a-z][a-z0-9+.-]*://[^\s/:@\"']*:)(?!<가림>)[^\s/\"']+(?=@)", re.I, _always),
-        ("인증 머리글", r"(?P<keep>\b(?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{12,}", re.I, _always),
-        ("JWT", r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", 0, _always),
-        ("접근 키", r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9_-]{20,}|\bxox[abp]-[A-Za-z0-9-]{10,}", 0, _always),
+# 값의 끝은 아래 두 함수만 정함. 어디까지가 값인지 분명하지 않으면 줄 끝까지 값으로 침
+_NEWLINE = re.compile(r"[\r\n]")
+_OPENER = re.compile(r"(?P<slashes>\\*)(?P<quote>[\"'])")
+_DOLLAR = re.compile(r"\$(?:[^\W\d]\w*)?\$")
+_MASKED = re.compile(r"(?:<가림>|\*{3,})(?=[\r\n]|\Z)")
+# 닫는 따옴표 뒤에 올 수 있는 것. 다른 것이 붙어 있으면 값이 아직 안 끝났다고 봄
+_AFTER_CLOSE = " \t\r\n,;)}]&|<"
+_URL_STOP = re.compile(r"[\r\n]|:(?:\\?/){2}")
+
+
+def _line_end(text: str, start: int) -> int:
+    found = _NEWLINE.search(text, start)
+    return found.start() if found else len(text)
+
+
+def _closes(text: str, after: int, quote: str, slashes: int) -> bool:
+    if after >= len(text) or text[after] in _AFTER_CLOSE:
+        return True
+    if text[after] == "\\":  # 바깥 글의 이스케이프된 따옴표나 줄바꿈
+        return text[after + 1 : after + 2] in ('"', "'", "n", "r", "t", "\\")
+    # 다른 따옴표는 바깥 글의 끝. 이스케이프된 따옴표로 열었으면 같은 따옴표도 바깥 글의 끝
+    return text[after] in "\"'" and (slashes > 0 or text[after] != quote)
+
+
+def _secret_end(text: str, start: int, sql: bool = False) -> tuple[int, int] | None:
+    """`start`에서 시작하는 비밀 값의 범위. 가릴 것이 없으면 None.
+
+    따옴표로 열었으면 같은 따옴표가 앞의 역슬래시 수까지 같게 다시 나오고 그 뒤가 구분자인 곳이 끝.
+    그 밖의 모양은 모두 줄 끝(닫히지 않은 달러 따옴표는 글 끝)까지.
+    """
+    # 달러 따옴표는 SQL에만 있음. 설정 값의 `$a$`는 그냥 글
+    dollar = _DOLLAR.match(text, start) if sql else None
+    opener = _OPENER.match(text, start)
+    if not opener and not dollar:
+        if start >= len(text) or text[start] in "\r\n" or _MASKED.match(text, start):
+            return None
+        return start, _line_end(text, start)
+    if dollar:
+        begin = dollar.end()
+        close = text.find(dollar[0], begin)
+        end = len(text) if close < 0 else close
+    else:
+        assert opener  # noqa: S101
+        begin, slashes, quote = opener.end(), len(opener["slashes"]), opener["quote"]
+        doubled = "\\" * slashes + quote
+        stop = re.compile(rf"[\r\n]|{quote}")
+        position = begin
+        while True:
+            found = stop.search(text, position)
+            if not found or found[0] in "\r\n":
+                end = found.start() if found else len(text)
+                break
+            at = found.start()
+            position = at + 1
+            # 따옴표 둘을 이어 쓰면 값 속의 따옴표 하나. 짝이 어긋나지 않게 역슬래시보다 먼저 봄
+            if text.startswith(doubled, position):
+                position += len(doubled)
+                continue
+            count = 0
+            while at - count - 1 >= begin and text[at - count - 1] == "\\":
+                count += 1
+            if count == slashes and _closes(text, position, quote, slashes):
+                end = at - slashes
+                break
+    value = text[begin:end]
+    # 이미 가린 값은 다시 세지 않음
+    if not value or value == MASK or not value.strip("*"):
+        return None
+    return begin, end
+
+
+def _url_end(text: str, start: int) -> tuple[int, int] | None:
+    """`://계정:` 뒤의 비밀번호. 비밀번호에 /, @, 공백이 들 수 있어 다음 주소나 줄 끝 앞의 마지막 @까지."""
+    stop = _URL_STOP.search(text, start)
+    at = text.rfind("@", start, stop.start() if stop else len(text))
+    if at <= start or text[start:at] == MASK:
+        return None
+    return start, at
+
+
+def _group(match: re.Match[str]) -> tuple[int, int]:
+    return (match.end("keep") if "keep" in match.re.groupindex else match.start()), match.end()
+
+
+# (이름, 모양, 값의 끝을 찾는 함수, 걸러낼 조건). 끝을 찾는 함수가 있으면 모양은 값 앞까지만 적고,
+# 없으면 `keep` 묶음 뒤(없으면 전체)를 가림. 값의 경계를 원문에서 정해야 해서 비밀번호 규칙을 먼저 돌림.
+# 긴 한 줄에서 모든 자리를 끝까지 훑지 않게, 반복으로 시작하는 모양은 앞에 (?<!...)를 둠
+_Finder = Callable[[str, int], "tuple[int, int] | None"]
+_RULES: list[tuple[str, re.Pattern[str], _Finder | None, Callable[[re.Match[str]], bool]]] = [
+    (name, re.compile(pattern, flags), finder, check)
+    for name, pattern, flags, finder, check in (
+        ("개인 키", r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----.*?(-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S, None, _always),
+        ("SQL 비밀번호", r"\bpassword\s+(?:[EeNnBbXx](?=')|[Uu]&(?='))?(?=\\*[\"']|\$(?:[^\W\d]\w*)?\$)", re.I, partial(_secret_end, sql=True), _always),
         (
+            # JSON 글 속의 JSON처럼 따옴표 앞에 역슬래시가 붙은 모양도 찾음
             "비밀 설정",
-            r"(?P<keep>(?:password|passwd|pwd|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?|secret[_.-]?(?:access[_.-]?)?key)"
-            r"[\"']?\s*(?:=|:|=>)\s*[\"']?)(?!<가림>|\*{3})[^\s\"',;&)}]+",
+            r"(?:password|passwd|pwd|(?<=_)pass|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?|secret[_.-]?(?:access[_.-]?)?key)"
+            r"(?:\\*[\"'])?\s*(?:=>|=|:)\s*",
             re.I,
+            _secret_end,
             _always,
         ),
-        ("SQL 비밀번호", r"(?P<keep>\bpassword\s+')(?!<가림>)[^']+(?=')", re.I, _always),
-        ("전자우편", r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", 0, _always),
-        ("주민등록번호", r"(?<!\d)\d{6}-[1-8]\d{6}(?!\d)", 0, _always),
-        ("전화번호", r"(?<![\d.])(?:\+82[- ]?1[016789]|01[016789])[- ]?\d{3,4}[- ]?\d{4}(?![\d.])", 0, _always),
-        ("카드 번호", r"(?<![\d.-])[3-6]\d{3}(?:[- ]?\d{2,6}){2,4}(?![\d.-])", 0, _luhn),
-        ("IP 주소", r"(?<![\d.])(?!127\.0\.0\.1(?!\d))(?!0\.0\.0\.0(?!\d))(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])", 0, _always),
+        ("비밀 설정", r"--(?:password|passwd|pwd|secret|token|api-?key|client-secret)[ \t]+(?!-)", re.I, _secret_end, _always),
+        # mysql -p값. 다음 mysql이나 -p에서 멈춰 긴 줄에서도 한 번만 훑음
+        ("비밀 설정", r"\b(?:mysql|mariadb)(?:-?(?:dump|admin))?\b(?:(?!\s-p|mysql|mariadb)[^\r\n])*\s-p(?=[^\s-])", 0, _secret_end, _always),
+        ("주소 속 비밀번호", r":(?:\\?/){2}[^\s/:@\"'\\]*:", 0, _url_end, _always),
+        ("인증 머리글", r"(?P<keep>\b(?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{12,}", re.I, None, _always),
+        ("인증 머리글", r"(?P<keep>\bauthorization(?:\\*[\"'])?[ \t]*[:=][ \t]*(?:\\*[\"'])?(?:bearer|basic|token|apikey)[ \t]+)(?!<가림>)[^\s\"'\\,]+", re.I, None, _always),
+        ("JWT", r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", 0, None, _always),
+        ("접근 키", r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9_-]{20,}|\bxox[abeoprs]-[A-Za-z0-9-]{10,}|\bxapp-[A-Za-z0-9-]{10,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}|\bglpat-[A-Za-z0-9_-]{16,}", 0, None, _always),
+        ("전자우편", r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", 0, None, _always),
+        ("주민등록번호", r"(?<!\d)\d{6}-[1-8]\d{6}(?!\d)", 0, None, _always),
+        ("전화번호", r"(?<![\d.])(?:\+82[- ]?1[016789]|01[016789])[- ]?\d{3,4}[- ]?\d{4}(?![\d.])", 0, None, _always),
+        ("카드 번호", r"(?<![\d.-])[3-6]\d{3}(?:[- ]?\d{2,6}){2,4}(?![\d.-])", 0, None, _luhn),
+        ("IP 주소", r"(?<![\d.])(?!127\.0\.0\.1(?!\d))(?!0\.0\.0\.0(?!\d))(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])", 0, None, _always),
     )
 ]  # fmt: skip
+
+
+def _spans(
+    text: str, pattern: re.Pattern[str], finder: _Finder | None, check: Callable[[re.Match[str]], bool]
+) -> Iterator[tuple[int, int]]:
+    """한 규칙이 가릴 범위. 겹치지 않고 앞에서부터."""
+    position = 0
+    while match := pattern.search(text, position):
+        position = max(match.end(), match.start() + 1)
+        if not check(match):
+            continue
+        span = finder(text, match.end()) if finder else _group(match)
+        if span:
+            yield span
+            position = max(position, span[1])
+
+
+def _orphan_key(text: str) -> int:
+    """BEGIN 줄이 잘려 END만 남은 개인 키가 끝나는 자리. 없으면 0."""
+    end = _KEY_END.search(text)
+    return end.end() if end and not _KEY_BEGIN.search(text, 0, end.start()) else 0
 
 
 def redact(text: str, literals: Iterable[str] = ()) -> str:
@@ -59,22 +182,107 @@ def redact(text: str, literals: Iterable[str] = ()) -> str:
     for literal in sorted(set(literals), key=len, reverse=True):
         if len(literal) >= 3:
             text = text.replace(literal, MASK)
-    for _, pattern, check in _RULES:
-
-        def replace(match: re.Match[str], check: Callable[[re.Match[str]], bool] = check) -> str:
-            if not check(match):
-                return match[0]
-            return (match.groupdict().get("keep") or "") + MASK
-
-        text = pattern.sub(replace, text)
+    # 앞이 잘린 키는 어디서 시작했는지 알 수 없어 처음부터 가림
+    if orphan := _orphan_key(text):
+        text = MASK + text[orphan:]
+    for _, pattern, finder, check in _RULES:
+        kept, position = [], 0
+        for start, end in _spans(text, pattern, finder, check):
+            kept += [text[position:start], MASK]
+            position = end
+        if kept:
+            text = "".join(kept) + text[position:]
     return text
 
 
 def find_secrets(text: str) -> list[tuple[str, int]]:
     """남은 비밀 값의 종류와 줄 번호. 값은 돌려주지 않음."""
     found = []
-    for name, pattern, check in _RULES:
-        for match in pattern.finditer(text):
-            if check(match):
-                found.append((name, text.count("\n", 0, match.start()) + 1))
+    if orphan := _orphan_key(text):
+        found.append(("개인 키", text.count("\n", 0, orphan) + 1))
+    for name, pattern, finder, check in _RULES:
+        line, counted = 1, 0
+        for start, _ in _spans(text, pattern, finder, check):
+            line, counted = line + text.count("\n", counted, start), start
+            found.append((name, line))
     return found
+
+
+def scrub(value: Any, literals: Iterable[str] = (), depth: int = 0) -> Any:
+    """JSON으로 만들기 전에 값을 하나씩 가림. 글 속에 든 JSON도 풀어서 봄.
+
+    만든 뒤에 가리면 따옴표가 이스케이프돼 키와 값을 알아보지 못함.
+    """
+    literals = tuple(literals)
+    if depth > 20:
+        return MASK
+    if isinstance(value, dict):
+        return {
+            redact(str(k), literals): MASK
+            if SECRET_KEY.search(str(k)) or SENSITIVE_COLUMN.search(str(k))
+            else scrub(v, literals, depth + 1)
+            for k, v in value.items()
+        }
+    if isinstance(value, list | tuple):
+        return [scrub(v, literals, depth + 1) for v in value]
+    if not isinstance(value, str):
+        return value
+    if value.lstrip().startswith(("{", "[")):
+        try:
+            inner = json.loads(value)
+        except (ValueError, RecursionError):
+            pass
+        else:
+            return json.dumps(scrub(inner, literals, depth + 1), ensure_ascii=False)
+    return redact(value, literals)
+
+
+_SQL_TOKEN = re.compile(
+    r"(?P<quote>')|(?P<identifier>\")|(?P<line>--)|(?P<block>/\*)"
+    r"|(?<![\w$])(?P<dollar>\$(?:[^\W\d]\w*)?\$)"
+)
+_SQL_STRING = re.compile(r"(?:''|[^'\\])*'")
+_SQL_COMMENT_EDGE = re.compile(r"/\*|\*/")
+
+
+def mask_sql(text: str) -> str:
+    """SQL 글의 문자열 값과 주석을 가림. 어디서 끝나는지 분명하지 않으면 그 뒤를 모두 가림.
+
+    pg_stat_activity의 글은 중간에서 잘릴 수 있고, 역슬래시가 있는 문자열은 설정에 따라 끝이 다름.
+    """
+    kept: list[str] = []
+    position = 0
+    while match := _SQL_TOKEN.search(text, position):
+        kind, start, after = match.lastgroup, match.start(), match.end()
+        kept.append(text[position:start])
+        if kind == "quote":
+            if not (body := _SQL_STRING.match(text, after)):
+                return "".join(kept) + f"'{MASK}"
+            kept.append(f"'{MASK}'")
+            position = body.end()
+        elif kind == "dollar":
+            close = text.find(match[0], after)
+            if close < 0:
+                return "".join(kept) + match[0] + MASK
+            kept.append(match[0] + MASK + match[0])
+            position = close + len(match[0])
+        elif kind == "identifier":
+            close = text.find('"', after)
+            if close < 0:
+                return "".join(kept) + f'"{MASK}'
+            kept.append(text[start : close + 1])
+            position = close + 1
+        elif kind == "line":
+            newline = text.find("\n", after)
+            kept.append(f"--{MASK}")
+            position = len(text) if newline < 0 else newline
+        else:
+            level, position = 1, after
+            while level:
+                edge = _SQL_COMMENT_EDGE.search(text, position)
+                if not edge:
+                    return "".join(kept) + f"/*{MASK}"
+                level += 1 if edge[0] == "/*" else -1
+                position = edge.end()
+            kept.append(f"/*{MASK}*/")
+    return "".join(kept) + text[position:]

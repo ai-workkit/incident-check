@@ -7,6 +7,7 @@ import getpass
 import json
 import signal
 import sys
+import unicodedata
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -85,6 +86,17 @@ def _validate(path: Path, allow_pending: bool) -> int:
     return 1 if failed else 0
 
 
+def _visible(text: str) -> str:
+    """제어 문자와 방향 제어 문자를 보이는 글자로 바꿈.
+
+    증거가 터미널 화면을 지우거나 글자 순서를 바꿔 다르게 보이지 못하게 함.
+    """
+    return "".join(
+        f"<U+{ord(c):04X}>" if c not in "\n\t" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c
+        for c in text
+    )
+
+
 def _review(case: Path, by: str | None) -> int:
     if not sys.stdin.isatty():
         raise CheckError("review는 사람이 터미널에서 직접 실행함")
@@ -93,12 +105,12 @@ def _review(case: Path, by: str | None) -> int:
         raise CheckError("확인할 증거가 없음")
     for item in public.evidence:
         text = item.text or ""
-        print(f"\n===== {item.id} {item.title} ({item.file}) =====\n{text}")
+        print(_visible(f"\n===== {item.id} {item.title} ({item.file}) =====\n{text}"))
         if found := find_secrets(text):
             raise CheckError(
                 f"{item.file}에 비밀 값으로 보이는 것이 남음: {found[0][0]}, {found[0][1]}번째 줄"
             )
-    print(f"\n알림: {public.alert}")
+    print(_visible(f"\n알림: {public.alert}"))
     print("남은 개인 정보, 내부 이름, 비밀 값, 정답을 알려 주는 글이 없으면 「확인」을 입력")
     if input("> ").strip() != "확인":
         raise CheckError("확인하지 않음")

@@ -13,7 +13,7 @@ from conftest import ROOT
 
 from incident_check.cli import main
 from incident_check.errors import CheckError
-from incident_check.record import record
+from incident_check.record import mask_cell, record
 from incident_check.validate import validate
 
 sys.path.insert(0, str(ROOT / "cases"))
@@ -193,3 +193,116 @@ def test_kafka_offsets(tmp_path):
     record(path, tmp_path / "o", allow_privileged=False, say=lambda t: None)
     text = (tmp_path / "o" / "evidence" / "kafka.txt").read_text()
     assert "partition=0 earliest=0 latest=1" in text and "설정을 읽지 못함" in text
+
+
+def test_secrets_inside_json_strings_are_redacted_before_dumping(tmp_path):
+    inner = json.dumps({"password": "pw-inner-1", "note": "ok"})
+    deeper = json.dumps({"config": json.dumps({"client.secret": "pw-inner-2"})})
+    message = 'load failed: {\\"password\\": \\"pw inner 3\\"}'
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = {"jobs": [{"jid": "j1", "name": "load", "start-time": 1, "config": inner}]}
+            if self.path.endswith("exceptions"):
+                body = {"root-exception": message, "nested": deeper, "s3.access-key": "pw-inner-4"}
+            if self.path.endswith("checkpoints"):
+                body = {"counts": {"failed": 1}, "latest": {"props": [inner]}}
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(body).encode())
+
+        def log_message(self, *args):
+            pass
+
+    web = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        path = tmp_path / "c.yaml"
+        path.write_text(f"alert: x\nflink: {{url: 'http://127.0.0.1:{web.server_port}'}}\n")
+        record(path, tmp_path / "o", allow_privileged=False, say=lambda t: None)
+    finally:
+        web.shutdown()
+    everything = "".join(p.read_text() for p in (tmp_path / "o" / "evidence").iterdir())
+    for secret in ("pw-inner-1", "pw-inner-2", "pw inner 3", "inner 3", "pw-inner-4"):
+        assert secret not in everything
+    assert "load failed" in everything and "failed" in everything and "ok" in everything
+
+
+KEY = (
+    "-----BEGIN " + "RSA PRIVATE KEY-----\nMIIEsecretbody1\nsecretbody2\nsecretbody3\n"
+    "-----END " + "RSA PRIVATE KEY-----\n"
+)
+
+
+def record_log(tmp_path, text, **options):
+    log = tmp_path / "app.log"
+    log.write_text(text)
+    path = tmp_path / "c.yaml"
+    item = {"title": "로그", "path": str(log)} | options
+    path.write_text(yaml.safe_dump({"alert": "x", "files": [item]}, allow_unicode=True))
+    record(path, tmp_path / "o", allow_privileged=False, say=lambda t: None)
+    return (tmp_path / "o" / "evidence" / "log_1.txt").read_text()
+
+
+@pytest.mark.parametrize("options", [{"tail_lines": 3}, {"grep": "secretbody"}])
+def test_multiline_secret_is_redacted_before_tail_and_grep(tmp_path, options):
+    text = record_log(tmp_path, "start\n" + KEY + "end secretbody-free\n", **options)
+    assert "secretbody2" not in text and "secretbody3" not in text and "MIIE" not in text
+
+
+def test_key_cut_by_read_window_is_redacted(tmp_path, monkeypatch):
+    after = "after the key\n" * 3
+    monkeypatch.setattr("incident_check.record.FILE_BYTES", len(KEY) - 20 + len(after))
+    text = record_log(tmp_path, "x" * 100 + "\n" + KEY + after)
+    assert "secretbody" not in text and "after the key" in text
+
+
+def test_line_cut_by_read_window_is_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr("incident_check.record.FILE_BYTES", 30)
+    text = record_log(tmp_path, "password=abcdefghij-tail-of-secret\nnext line\n")
+    assert "secret" not in text and "next line" in text
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "select * from u where name = 'Hong Gildong",
+        "select 'a\\'b', 'Hong Gildong'",
+        "select E'a\\' Hong Gildong'",
+        "select $$Hong Gildong$$",
+        "select $body$ x $$ Hong Gildong $body$",
+        "select $q$Hong Gildong",
+        "select 1 -- it's\n, 'Hong Gildong'",
+        "select /* don't /* nested */ */ 'Hong Gildong'",
+        "select /* Hong Gildong",
+        "select 'O''Brien Hong Gildong'",
+        "select \"col'umn\", 'Hong Gildong'",
+        'select "unclosed, Hong Gildong',
+    ],
+)
+def test_sql_values_are_masked(statement):
+    shown = mask_cell("query", statement)
+    assert "Hong" not in shown and "Gildong" not in shown and shown.startswith("select")
+
+
+def test_sql_structure_survives():
+    sql = "UPDATE \"Order Items\" SET stock = stock - $1 WHERE sku = $2 AND a$b$ = 1 AND s = 'x' AND t < 3"
+    assert mask_cell("query", sql) == sql.replace("'x'", "'<가림>'")
+
+
+def test_cells_are_redacted_before_truncation():
+    assert "kim" not in mask_cell("note", "a" * 494 + " kim@example.com")
+    assert "topsec" not in mask_cell("note", "a" * 495 + " topsecretpw", ["topsecretpw"])
+    assert "pw-json" not in mask_cell("payload", {"password": "pw-json", "n": 1})
+    assert "pw-json" not in mask_cell("payload", '{"password": "pw-json"}')
+
+
+def test_renamed_statement_columns_are_masked(tmp_path, monkeypatch, server):
+    sql = "SELECT left(query, 200) AS q FROM pg_stat_activity WHERE application_name = 'other'"
+    with server.connect("other") as other:
+        other.execute("SELECT 'Hong Gildong' AS n")
+        path = config(tmp_path, monkeypatch, server, sql, "postgres")
+        record(path, tmp_path / "o", allow_privileged=True, say=lambda t: None)
+    rows = (tmp_path / "o" / "evidence" / "postgres_1.txt").read_text().splitlines()[1:]
+    assert rows == ["q", "SELECT '<가림>' AS n"]
+    assert "Hong" not in mask_cell("q", "select 1 where name = 'Hong Gildong'")
