@@ -31,6 +31,10 @@ _NS = r"(?:[\w.-]{1,100}:)?"
 _TAG_END = r"(?=[\s/>\\])"
 _ATTRS = r"(?:\s[^<>]{0,1000})?>"
 _GAP = r"(?:\s|\\+[nrt])*"
+# 닫는 태그가 없을 때 값 앞에서 건너뛰는 것, 줄을 넘겼는지, 값 대신 다른 태그가 왔는지
+_BEFORE_VALUE = re.compile(rf"{_GAP}(?:<!\[CDATA\[{_GAP})?")
+_LINE_BREAK = re.compile(r"[\r\n]|\\[nr]")
+_ANY_TAG = re.compile(rf"<!--|<(?:\\*/)?[A-Za-z_?][\w.:-]{{0,200}}{_TAG_END}[^<>]{{0,1000}}>")
 _SECRET_TAG = rf"{_NS}[\w.-]{{0,100}}?{_KEY_WORD}"
 _SECRET_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_SECRET_TAG}){_TAG_END}", re.I)
 _VALUE_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_NS}value){_TAG_END}", re.I)
@@ -132,7 +136,8 @@ def _url_end(text: str, start: int) -> tuple[int, int] | None:
 
 def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | None:
     """여는 태그 뒤의 값. 다음 `edge` 태그가 같은 이름의 닫는 태그면 거기까지(여러 줄, CDATA 포함),
-    아니면 닫는 태그가 없는 것으로 보고 줄 끝까지.
+    아니면 닫는 태그가 없는 것으로 보고 첫 비어 있지 않은 줄의 끝까지. 줄을 넘겨 만난 태그는 값이 아님.
+    다음 태그나 글 끝까지 가리면 `<token>`을 언급한 로그 글 뒤의 증거가 모두 사라져 한 줄로 정함.
 
     `edge`는 여는 태그도 찾아서, 여는 태그가 많은 긴 글에서도 같은 자리를 거듭 훑지 않음.
     """
@@ -141,7 +146,15 @@ def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | 
     assert name  # noqa: S101
     found = edge.search(text, start)
     closed = found and found["close"] and found["name"].casefold() == name["name"].casefold()
-    end = found.start() if found and closed else _line_end(text, start)
+    if found and closed:
+        end = found.start()
+    else:
+        skipped = _BEFORE_VALUE.match(text, start)
+        assert skipped  # noqa: S101
+        start = skipped.end()
+        if _LINE_BREAK.search(skipped[0]) and _ANY_TAG.match(text, start):
+            return None
+        end = _line_end(text, start)
     value = text[start:end].strip()
     if not value or value == MASK or not value.strip("*"):
         return None

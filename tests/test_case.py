@@ -202,6 +202,15 @@ def test_escaped_and_cut_secrets(secret):
             "<name>a.password</name>\n<value>fake pw\n</property>",
             "<name>a.password</name>\n<value><가림>\n</property>",
         ),
+        # 닫는 태그가 없고 값이 다음 줄에 있음
+        ("<password>\n  fake-pw\n", "<password>\n  <가림>\n"),
+        ("<password>\r\n\r\n  fake pw\r\nnext line", "<password>\r\n\r\n  <가림>\r\nnext line"),
+        (
+            "<name>a.password</name><value>\n  fake-pw\n</property>",
+            "<name>a.password</name><value>\n  <가림>\n</property>",
+        ),
+        ("<password><![CDATA[\n  fake-pw\n", "<password><![CDATA[\n  <가림>\n"),
+        ('{"c": "<password>\\n  fake-pw', '{"c": "<password>\\n  <가림>'),
         # JSON 글 속의 XML
         ('{"c": "<password>fake-pw</password>", "n": 1}', '{"c": "<password><가림></password>", "n": 1}'),
         (
@@ -229,6 +238,11 @@ def test_xml_secrets(text, shown):
         "<password/> ok",
         '<password nil="true" /> ok',
         "<password></password> ok",
+        "<password>\n  </property>\n",
+        "<password>\n  <user>kim</user>\n",
+        "<name>a.password</name><value>\n</property>\n",
+        '{"c": "<password>\\n<\\/property>"}',
+        "<password>\n\n",
         "<name>fs.defaultFS</name><value>s3a://lake</value>",
         "<name>a.password.file</name><value>/etc/pw</value>",
         "<name>a.password</name><value/> ok",
@@ -252,6 +266,7 @@ LONG_UNITS = [
     "password '", "'", "$a$", "/*", '"', "mysql ", "mysql -p", "--password ", "authorization: ", "_pass=",
     "<", "<a:", "<password ", "<password>", "<password>\n", "<password></x>", "<password><![CDATA[", "<\\",
     "<name>password</name>", "<name>password</name><value>", "<name>password", "<name>",
+    "<password>\n<a ", "<password><![CDATA[\n", "<password>\\n",
 ]  # fmt: skip
 
 
