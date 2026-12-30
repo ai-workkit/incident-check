@@ -1,0 +1,1438 @@
+2026-12-30 04:29:11.781 UTC [90280] app=psql LOG:  disconnection: session time: 0:00:09.668 user=postgres database=postgres host=[local]
+2026-12-30 04:29:11.783 UTC [90515] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.784 UTC [90516] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.784 UTC [90515] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:11.784 UTC [90516] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:11.785 UTC [90517] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.785 UTC [90517] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-api
+2026-12-30 04:29:11.785 UTC [90518] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.785 UTC [90518] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-api
+2026-12-30 04:29:11.786 UTC [90519] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.786 UTC [90521] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.786 UTC [90519] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-api
+2026-12-30 04:29:11.786 UTC [90521] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-api
+2026-12-30 04:29:11.787 UTC [90522] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.787 UTC [90522] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:29:11.788 UTC [90523] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.788 UTC [90524] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.788 UTC [90524] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:29:11.788 UTC [90523] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:29:11.789 UTC [90525] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:11.789 UTC [90525] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:29:11.791 UTC [90516] app=maintenance-job LOG:  disconnection: session time: 0:00:00.007 user=postgres database=postgres host=[local]
+2026-12-30 04:29:12.101 UTC [90544] app= LOG:  automatic vacuum of table "postgres.pg_catalog.pg_statistic": index scans: 1
+	pages: 0 removed, 34 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 111 removed, 442 remain, 0 are dead but not yet removable, oldest xmin: 811
+	index scan needed: 19 pages from table (55.88% of total) had 236 dead item identifiers removed
+	index "pg_statistic_relid_att_inh_index": pages: 5 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 23.593 MB/s
+	buffer usage: 121 hits, 0 misses, 43 dirtied
+	WAL usage: 77 records, 25 full page images, 93411 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:29:12.273 UTC [90515] app=sales-report LOG:  duration: 486.030 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:12.273 UTC [90515] app=sales-report LOG:  disconnection: session time: 0:00:00.490 user=postgres database=postgres host=[local]
+2026-12-30 04:29:12.494 UTC [90566] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:12.495 UTC [90566] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:12.541 UTC [90566] app=maintenance-job LOG:  disconnection: session time: 0:00:00.047 user=postgres database=postgres host=[local]
+2026-12-30 04:29:13.230 UTC [90675] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:13.230 UTC [90675] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:13.233 UTC [90675] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:13.944 UTC [90732] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:13.944 UTC [90732] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:13.945 UTC [90732] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:13.959 UTC [90732] app=maintenance-job LOG:  disconnection: session time: 0:00:00.015 user=postgres database=postgres host=[local]
+2026-12-30 04:29:14.658 UTC [90744] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:14.659 UTC [90744] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:14.662 UTC [90744] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:15.284 UTC [90762] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:15.286 UTC [90762] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:15.365 UTC [90776] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:15.366 UTC [90776] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:15.774 UTC [90762] app=sales-report LOG:  duration: 486.837 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:15.775 UTC [90762] app=sales-report LOG:  disconnection: session time: 0:00:00.490 user=postgres database=postgres host=[local]
+2026-12-30 04:29:15.788 UTC [90776] app=maintenance-job LOG:  duration: 421.245 ms  statement: REINDEX INDEX CONCURRENTLY payments_paid_at_idx
+2026-12-30 04:29:15.788 UTC [90776] app=maintenance-job LOG:  disconnection: session time: 0:00:00.422 user=postgres database=postgres host=[local]
+2026-12-30 04:29:16.495 UTC [90809] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:16.495 UTC [90809] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:16.496 UTC [90809] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:16.499 UTC [90809] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:17.085 UTC [90818] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 1
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 152 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 1198
+	index scan needed: 1 pages from table (4.35% of total) had 9 dead item identifiers removed
+	index "inventory_pkey": pages: 2 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 327.035 MB/s, avg write rate: 18.169 MB/s
+	buffer usage: 83 hits, 18 misses, 1 dirtied
+	WAL usage: 13 records, 1 full page images, 9414 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:17.089 UTC [90818] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 135 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:17.103 UTC [90818] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 13 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 500 remain, 0 are dead but not yet removable, oldest xmin: 1199
+	index scan needed: 10 pages from table (76.92% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 8 in total, 4 newly deleted, 4 currently deleted, 0 reusable
+	index "carts_customer_id_idx": pages: 8 in total, 4 newly deleted, 4 currently deleted, 0 reusable
+	avg read rate: 17.419 MB/s, avg write rate: 43.548 MB/s
+	buffer usage: 170 hits, 2 misses, 5 dirtied
+	WAL usage: 64 records, 2 full page images, 32373 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:17.109 UTC [90818] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 1.302 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 192 hits, 1 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:17.205 UTC [90820] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:17.205 UTC [90820] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:17.207 UTC [90820] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:17.209 UTC [90820] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:17.920 UTC [90865] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:17.920 UTC [90865] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:17.922 UTC [90865] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:18.636 UTC [90868] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:18.638 UTC [90868] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:18.641 UTC [90868] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:18.783 UTC [90869] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:18.784 UTC [90869] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:19.250 UTC [90869] app=sales-report LOG:  duration: 465.496 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:19.250 UTC [90869] app=sales-report LOG:  disconnection: session time: 0:00:00.466 user=postgres database=postgres host=[local]
+2026-12-30 04:29:19.344 UTC [90873] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:19.345 UTC [90873] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:19.351 UTC [90873] app=maintenance-job LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=[local]
+2026-12-30 04:29:20.070 UTC [90886] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:20.071 UTC [90886] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:20.074 UTC [90886] app=maintenance-job LOG:  disconnection: session time: 0:00:00.004 user=postgres database=postgres host=[local]
+2026-12-30 04:29:20.787 UTC [90888] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:20.788 UTC [90888] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:20.790 UTC [90888] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:20.794 UTC [90888] app=maintenance-job LOG:  disconnection: session time: 0:00:00.007 user=postgres database=postgres host=[local]
+2026-12-30 04:29:21.496 UTC [90902] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:21.497 UTC [90902] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:21.499 UTC [90902] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:22.085 UTC [90985] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 169 removed, 202 remain, 2 are dead but not yet removable, oldest xmin: 1561
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 9 records, 0 full page images, 1041 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:22.087 UTC [90985] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:22.103 UTC [90985] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 16 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 1000 remain, 0 are dead but not yet removable, oldest xmin: 1564
+	index scan needed: 11 pages from table (68.75% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 13 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	avg read rate: 11.876 MB/s, avg write rate: 11.876 MB/s
+	buffer usage: 200 hits, 6 misses, 6 dirtied
+	WAL usage: 70 records, 0 full page images, 17400 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:22.107 UTC [90985] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 193 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:22.210 UTC [91007] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:22.210 UTC [91007] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:22.230 UTC [91007] app=maintenance-job LOG:  disconnection: session time: 0:00:00.020 user=postgres database=postgres host=[local]
+2026-12-30 04:29:22.261 UTC [91014] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:22.261 UTC [91014] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:22.727 UTC [91014] app=sales-report LOG:  duration: 465.307 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:22.727 UTC [91014] app=sales-report LOG:  disconnection: session time: 0:00:00.466 user=postgres database=postgres host=[local]
+2026-12-30 04:29:22.941 UTC [91102] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:22.942 UTC [91102] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:22.942 UTC [91102] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:22.944 UTC [91102] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:23.649 UTC [91125] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:23.650 UTC [91125] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:23.650 UTC [91125] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:23.651 UTC [91125] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:24.360 UTC [91151] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:24.360 UTC [91151] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:24.361 UTC [91151] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:25.072 UTC [91158] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:25.073 UTC [91158] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:25.074 UTC [91158] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:25.735 UTC [91169] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:25.736 UTC [91169] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:25.780 UTC [91170] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:25.780 UTC [91170] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:25.785 UTC [91170] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:26.202 UTC [91169] app=sales-report LOG:  duration: 465.788 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:26.202 UTC [91169] app=sales-report LOG:  disconnection: session time: 0:00:00.467 user=postgres database=postgres host=[local]
+2026-12-30 04:29:26.496 UTC [91175] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:26.496 UTC [91175] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:26.499 UTC [91175] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:27.085 UTC [91180] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 162 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 1929
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 11 records, 0 full page images, 1125 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:27.088 UTC [91180] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:27.101 UTC [91180] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 20 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 1500 remain, 0 are dead but not yet removable, oldest xmin: 1930
+	index scan needed: 12 pages from table (60.00% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 15 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 2 newly deleted, 6 currently deleted, 4 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 211 hits, 0 misses, 0 dirtied
+	WAL usage: 74 records, 0 full page images, 18352 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:27.106 UTC [91180] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 197 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:27.202 UTC [91181] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:27.202 UTC [91181] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:27.203 UTC [91181] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:27.204 UTC [91181] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:27.915 UTC [91194] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:27.916 UTC [91194] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:27.917 UTC [91194] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:28.628 UTC [91198] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:28.628 UTC [91198] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:28.657 UTC [91198] app=maintenance-job LOG:  disconnection: session time: 0:00:00.029 user=postgres database=postgres host=[local]
+2026-12-30 04:29:29.209 UTC [91202] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:29.209 UTC [91202] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:29.360 UTC [91209] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:29.361 UTC [91209] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:29.361 UTC [91209] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:29.665 UTC [91202] app=sales-report LOG:  duration: 455.319 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:29.665 UTC [91209] app=maintenance-job LOG:  duration: 304.184 ms
+2026-12-30 04:29:29.666 UTC [91209] app=maintenance-job LOG:  disconnection: session time: 0:00:00.305 user=postgres database=postgres host=[local]
+2026-12-30 04:29:29.666 UTC [91202] app=sales-report LOG:  disconnection: session time: 0:00:00.457 user=postgres database=postgres host=[local]
+2026-12-30 04:29:30.375 UTC [91263] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:30.376 UTC [91263] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:30.376 UTC [91263] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:30.377 UTC [91263] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:31.079 UTC [91268] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:31.079 UTC [91268] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:31.080 UTC [91268] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:31.791 UTC [91509] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:31.792 UTC [91509] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:31.793 UTC [91509] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:32.088 UTC [91512] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 166 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 2297
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 10 records, 0 full page images, 961 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:32.089 UTC [91512] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 123 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:32.501 UTC [91522] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:32.502 UTC [91522] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:32.507 UTC [91522] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:32.677 UTC [91531] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:32.678 UTC [91531] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:33.137 UTC [91531] app=sales-report LOG:  duration: 458.673 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:33.137 UTC [91531] app=sales-report LOG:  disconnection: session time: 0:00:00.459 user=postgres database=postgres host=[local]
+2026-12-30 04:29:33.218 UTC [91540] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:33.218 UTC [91540] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:33.221 UTC [91540] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:33.932 UTC [91555] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:33.932 UTC [91555] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:33.933 UTC [91555] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:33.934 UTC [91555] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:34.645 UTC [91558] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:34.646 UTC [91558] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:34.647 UTC [91558] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:35.351 UTC [91663] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:35.351 UTC [91663] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:35.380 UTC [91663] app=maintenance-job LOG:  disconnection: session time: 0:00:00.029 user=postgres database=postgres host=[local]
+2026-12-30 04:29:36.091 UTC [91805] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:36.091 UTC [91805] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:36.092 UTC [91805] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:36.093 UTC [91805] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:36.148 UTC [91806] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:36.149 UTC [91806] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:36.606 UTC [91806] app=sales-report LOG:  duration: 456.969 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:36.606 UTC [91806] app=sales-report LOG:  disconnection: session time: 0:00:00.458 user=postgres database=postgres host=[local]
+2026-12-30 04:29:36.795 UTC [91808] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:36.796 UTC [91808] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:36.796 UTC [91808] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:36.797 UTC [91808] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:37.090 UTC [91812] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 166 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 2663
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 483.247 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 77 hits, 18 misses, 0 dirtied
+	WAL usage: 10 records, 0 full page images, 965 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:37.092 UTC [91812] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 123 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:37.105 UTC [91812] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 2000 remain, 0 are dead but not yet removable, oldest xmin: 2666
+	index scan needed: 13 pages from table (56.52% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 16 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 0 newly deleted, 4 currently deleted, 4 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 204 hits, 0 misses, 0 dirtied
+	WAL usage: 74 records, 0 full page images, 18237 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:37.110 UTC [91812] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 200 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:37.498 UTC [91813] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:37.499 UTC [91813] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:37.500 UTC [91813] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:38.208 UTC [91831] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:38.208 UTC [91831] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:38.209 UTC [91831] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:38.914 UTC [91869] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:38.915 UTC [91869] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:38.919 UTC [91869] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:39.618 UTC [92067] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:39.618 UTC [92067] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:39.630 UTC [92068] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:39.631 UTC [92068] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:39.633 UTC [92068] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:40.076 UTC [92067] app=sales-report LOG:  duration: 457.342 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:40.076 UTC [92067] app=sales-report LOG:  disconnection: session time: 0:00:00.458 user=postgres database=postgres host=[local]
+2026-12-30 04:29:40.344 UTC [92093] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:40.344 UTC [92093] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:40.345 UTC [92093] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:40.347 UTC [92093] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:41.058 UTC [92134] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:41.058 UTC [92134] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:41.059 UTC [92134] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:41.771 UTC [92138] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:41.771 UTC [92138] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:41.801 UTC [92138] app=maintenance-job LOG:  disconnection: session time: 0:00:00.030 user=postgres database=postgres host=[local]
+2026-12-30 04:29:42.078 UTC [92154] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 162 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 3027
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 10 records, 0 full page images, 933 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:42.079 UTC [92154] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 123 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:42.095 UTC [92154] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 26 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 2500 remain, 0 are dead but not yet removable, oldest xmin: 3029
+	index scan needed: 12 pages from table (46.15% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 18 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 0 newly deleted, 4 currently deleted, 4 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 217 hits, 0 misses, 0 dirtied
+	WAL usage: 72 records, 0 full page images, 16850 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:42.098 UTC [92154] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 203 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:42.505 UTC [92199] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:42.505 UTC [92199] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:42.506 UTC [92199] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:42.508 UTC [92199] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:43.078 UTC [92422] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:43.079 UTC [92422] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:43.213 UTC [92424] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:43.214 UTC [92424] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:43.214 UTC [92424] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:43.216 UTC [92424] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:43.607 UTC [92422] app=sales-report LOG:  duration: 527.705 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:43.608 UTC [92422] app=sales-report LOG:  disconnection: session time: 0:00:00.529 user=postgres database=postgres host=[local]
+2026-12-30 04:29:43.919 UTC [92451] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:43.920 UTC [92451] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:43.922 UTC [92451] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:44.625 UTC [92459] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:44.626 UTC [92459] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:44.628 UTC [92459] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:45.331 UTC [92491] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:45.332 UTC [92491] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:45.342 UTC [92491] app=maintenance-job LOG:  disconnection: session time: 0:00:00.010 user=postgres database=postgres host=[local]
+2026-12-30 04:29:46.044 UTC [92508] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:46.045 UTC [92508] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:46.049 UTC [92508] app=maintenance-job LOG:  disconnection: session time: 0:00:00.004 user=postgres database=postgres host=[local]
+2026-12-30 04:29:46.612 UTC [92518] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:46.613 UTC [92518] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:46.756 UTC [92521] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:46.757 UTC [92521] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:46.757 UTC [92521] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:46.760 UTC [92521] app=maintenance-job LOG:  disconnection: session time: 0:00:00.004 user=postgres database=postgres host=[local]
+2026-12-30 04:29:47.092 UTC [92550] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 145 removed, 235 remain, 35 are dead but not yet removable, oldest xmin: 3358
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 5 records, 0 full page images, 730 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:47.095 UTC [92550] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:47.113 UTC [92550] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 29 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 3000 remain, 0 are dead but not yet removable, oldest xmin: 3358
+	index scan needed: 12 pages from table (41.38% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 19 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 0 newly deleted, 2 currently deleted, 2 reusable
+	avg read rate: 1.640 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 219 hits, 1 misses, 0 dirtied
+	WAL usage: 74 records, 0 full page images, 18626 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:47.117 UTC [92550] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 206 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:47.120 UTC [92518] app=sales-report LOG:  duration: 505.524 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:47.121 UTC [92518] app=sales-report LOG:  disconnection: session time: 0:00:00.509 user=postgres database=postgres host=[local]
+2026-12-30 04:29:47.471 UTC [92562] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:47.472 UTC [92562] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:47.474 UTC [92562] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:48.185 UTC [92778] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:48.186 UTC [92778] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:48.218 UTC [92778] app=maintenance-job LOG:  disconnection: session time: 0:00:00.033 user=postgres database=postgres host=[local]
+2026-12-30 04:29:48.925 UTC [92813] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:48.926 UTC [92813] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:48.927 UTC [92813] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:48.931 UTC [92813] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:49.644 UTC [92837] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:49.645 UTC [92837] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:49.646 UTC [92837] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:49.647 UTC [92837] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:50.128 UTC [92850] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:50.128 UTC [92850] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:50.353 UTC [92851] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:50.353 UTC [92851] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:50.354 UTC [92851] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:50.593 UTC [92850] app=sales-report LOG:  duration: 463.749 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:50.593 UTC [92850] app=sales-report LOG:  disconnection: session time: 0:00:00.465 user=postgres database=postgres host=[local]
+2026-12-30 04:29:51.058 UTC [92856] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:51.059 UTC [92856] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:51.061 UTC [92856] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:51.772 UTC [92858] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:51.772 UTC [92858] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:51.777 UTC [92858] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:52.092 UTC [92900] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 176 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 3759
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 25.531 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 94 hits, 1 misses, 0 dirtied
+	WAL usage: 11 records, 0 full page images, 1153 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:52.095 UTC [92900] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:52.106 UTC [92900] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 0
+	pages: 0 removed, 32 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 5000 remain, 0 are dead but not yet removable, oldest xmin: 3761
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "carts_pkey": pages: 21 in total, 0 newly deleted, 4 currently deleted, 4 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 165 hits, 0 misses, 0 dirtied
+	WAL usage: 18 records, 0 full page images, 1204 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:52.111 UTC [92900] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 6.510 MB/s, avg write rate: 2.604 MB/s
+	buffer usage: 200 hits, 5 misses, 2 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:52.129 UTC [92900] app= LOG:  automatic analyze of table "postgres.pg_catalog.pg_index"
+	avg read rate: 10.417 MB/s, avg write rate: 5.208 MB/s
+	buffer usage: 618 hits, 8 misses, 4 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:52.488 UTC [93100] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:52.489 UTC [93100] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:52.493 UTC [93100] app=maintenance-job LOG:  disconnection: session time: 0:00:00.005 user=postgres database=postgres host=[local]
+2026-12-30 04:29:53.204 UTC [93140] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:53.205 UTC [93140] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:53.206 UTC [93140] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:53.207 UTC [93140] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:53.604 UTC [93143] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:53.604 UTC [93143] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:53.909 UTC [93144] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:53.910 UTC [93144] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:53.911 UTC [93144] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:54.059 UTC [93143] app=sales-report LOG:  duration: 453.972 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:54.059 UTC [93143] app=sales-report LOG:  disconnection: session time: 0:00:00.455 user=postgres database=postgres host=[local]
+2026-12-30 04:29:54.623 UTC [93157] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:54.623 UTC [93157] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:54.652 UTC [93157] app=maintenance-job LOG:  disconnection: session time: 0:00:00.029 user=postgres database=postgres host=[local]
+2026-12-30 04:29:55.360 UTC [93162] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:55.360 UTC [93162] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:55.361 UTC [93162] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:29:55.363 UTC [93162] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:56.064 UTC [93394] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:56.065 UTC [93394] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:56.065 UTC [93394] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:29:56.066 UTC [93394] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:56.774 UTC [93398] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:56.775 UTC [93398] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:56.776 UTC [93398] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:56.793 UTC [93399] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:56.793 UTC [93399] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=billing-batch
+2026-12-30 04:29:56.822 UTC [93401] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:56.822 UTC [93401] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=schema-change
+2026-12-30 04:29:56.823 UTC [93401] app=schema-change LOG:  statement: CREATE INDEX CONCURRENTLY orders_customer_id_created_at_idx ON orders (customer_id, created_at DESC);
+2026-12-30 04:29:57.070 UTC [93404] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:57.071 UTC [93404] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:29:57.092 UTC [93403] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 149 removed, 220 remain, 20 are dead but not yet removable, oldest xmin: 4108
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 377.011 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 77 hits, 18 misses, 0 dirtied
+	WAL usage: 6 records, 0 full page images, 797 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:57.094 UTC [93403] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:57.109 UTC [93403] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 32 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 3500 remain, 0 are dead but not yet removable, oldest xmin: 4108
+	index scan needed: 13 pages from table (40.62% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 21 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 16 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 220 hits, 0 misses, 0 dirtied
+	WAL usage: 69 records, 0 full page images, 19721 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:57.113 UTC [93403] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 1.953 MB/s, avg write rate: 1.953 MB/s
+	buffer usage: 218 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:29:57.487 UTC [93407] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:57.487 UTC [93407] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:57.489 UTC [93407] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:29:57.530 UTC [93404] app=sales-report LOG:  duration: 458.217 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:29:57.530 UTC [93404] app=sales-report LOG:  disconnection: session time: 0:00:00.459 user=postgres database=postgres host=[local]
+2026-12-30 04:29:57.826 UTC [93401] app=schema-change LOG:  process 93401 still waiting for ShareLock on virtual transaction 3/516 after 1001.904 ms
+2026-12-30 04:29:57.826 UTC [93401] app=schema-change DETAIL:  Process holding the lock: 93399. Wait queue: 93401.
+2026-12-30 04:29:57.826 UTC [93401] app=schema-change STATEMENT:  CREATE INDEX CONCURRENTLY orders_customer_id_created_at_idx ON orders (customer_id, created_at DESC);
+2026-12-30 04:29:58.198 UTC [93423] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:58.199 UTC [93423] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:58.205 UTC [93423] app=maintenance-job LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=[local]
+2026-12-30 04:29:58.907 UTC [93437] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:58.911 UTC [93437] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:58.914 UTC [93437] app=maintenance-job LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=[local]
+2026-12-30 04:29:59.625 UTC [93551] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:59.625 UTC [93551] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:29:59.626 UTC [93551] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:29:59.627 UTC [93551] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:29:59.825 UTC [93401] app=schema-change ERROR:  canceling statement due to lock timeout
+2026-12-30 04:29:59.825 UTC [93401] app=schema-change STATEMENT:  CREATE INDEX CONCURRENTLY orders_customer_id_created_at_idx ON orders (customer_id, created_at DESC);
+2026-12-30 04:29:59.825 UTC [93401] app=schema-change LOG:  disconnection: session time: 0:00:03.003 user=postgres database=postgres host=[local]
+2026-12-30 04:29:59.826 UTC [93399] app=billing-batch LOG:  disconnection: session time: 0:00:03.033 user=postgres database=postgres host=[local]
+2026-12-30 04:29:59.839 UTC [93666] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:29:59.839 UTC [93666] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=schema-change
+2026-12-30 04:29:59.840 UTC [93666] app=schema-change LOG:  statement: DROP INDEX CONCURRENTLY orders_customer_id_idx;
+2026-12-30 04:29:59.841 UTC [93666] app=schema-change LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:30:00.330 UTC [93679] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:00.331 UTC [93679] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:00.332 UTC [93679] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:30:00.538 UTC [93680] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:00.539 UTC [93680] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:30:01.003 UTC [93680] app=sales-report LOG:  duration: 463.008 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:30:01.003 UTC [93680] app=sales-report LOG:  disconnection: session time: 0:00:00.464 user=postgres database=postgres host=[local]
+2026-12-30 04:30:01.039 UTC [93682] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:01.040 UTC [93682] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:01.189 UTC [93682] app=maintenance-job LOG:  disconnection: session time: 0:00:00.149 user=postgres database=postgres host=[local]
+2026-12-30 04:30:01.895 UTC [93689] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:01.895 UTC [93689] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:01.896 UTC [93689] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:30:01.898 UTC [93689] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:30:02.090 UTC [93700] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 1
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 329 removed, 206 remain, 6 are dead but not yet removable, oldest xmin: 4502
+	index scan needed: 1 pages from table (4.35% of total) had 11 dead item identifiers removed
+	index "inventory_pkey": pages: 2 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 429.010 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 82 hits, 19 misses, 0 dirtied
+	WAL usage: 9 records, 0 full page images, 1380 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:02.093 UTC [93700] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 125 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:02.108 UTC [93700] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 36 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 4000 remain, 0 are dead but not yet removable, oldest xmin: 4502
+	index scan needed: 12 pages from table (33.33% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 22 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 19 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 231 hits, 0 misses, 0 dirtied
+	WAL usage: 83 records, 0 full page images, 20644 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:02.111 UTC [93700] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 1.953 MB/s, avg write rate: 1.953 MB/s
+	buffer usage: 214 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:02.601 UTC [93707] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:02.602 UTC [93707] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:02.602 UTC [93707] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:30:02.603 UTC [93707] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:30:03.306 UTC [93835] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:03.306 UTC [93835] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:03.307 UTC [93835] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:30:04.009 UTC [93950] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:04.009 UTC [93950] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:30:04.013 UTC [93951] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:04.014 UTC [93951] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:04.015 UTC [93951] app=maintenance-job LOG:  disconnection: session time: 0:00:00.001 user=postgres database=postgres host=[local]
+2026-12-30 04:30:04.476 UTC [93950] app=sales-report LOG:  duration: 465.973 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:30:04.476 UTC [93950] app=sales-report LOG:  disconnection: session time: 0:00:00.467 user=postgres database=postgres host=[local]
+2026-12-30 04:30:04.721 UTC [93965] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:04.722 UTC [93965] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:04.727 UTC [93965] app=maintenance-job LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=[local]
+2026-12-30 04:30:05.433 UTC [93969] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:05.434 UTC [93969] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:05.437 UTC [93969] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:30:06.143 UTC [93983] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:06.143 UTC [93983] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:06.144 UTC [93983] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:30:06.145 UTC [93983] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:30:06.850 UTC [94029] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:06.851 UTC [94029] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:06.852 UTC [94029] app=maintenance-job LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:30:07.090 UTC [94173] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 373 removed, 203 remain, 3 are dead but not yet removable, oldest xmin: 4885
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 95 hits, 0 misses, 0 dirtied
+	WAL usage: 5 records, 0 full page images, 1101 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:07.090 UTC [94173] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 123 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:07.105 UTC [94173] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 1
+	pages: 0 removed, 39 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 1500 removed, 4500 remain, 0 are dead but not yet removable, oldest xmin: 4885
+	index scan needed: 12 pages from table (30.77% of total) had 1500 dead item identifiers removed
+	index "carts_pkey": pages: 24 in total, 4 newly deleted, 8 currently deleted, 4 reusable
+	index "carts_customer_id_idx": pages: 21 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 247 hits, 0 misses, 0 dirtied
+	WAL usage: 80 records, 0 full page images, 20155 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:07.109 UTC [94173] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 216 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:07.482 UTC [94230] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.483 UTC [94230] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:30:07.558 UTC [94231] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.559 UTC [94231] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:07.849 UTC [94232] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.849 UTC [94232] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.850 UTC [94233] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.850 UTC [94233] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.850 UTC [94234] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.850 UTC [94234] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.851 UTC [94235] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.851 UTC [94235] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.852 UTC [94236] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.852 UTC [94236] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.852 UTC [94237] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.853 UTC [94237] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.854 UTC [94238] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.854 UTC [94238] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.854 UTC [94239] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.855 UTC [94239] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.856 UTC [94241] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.856 UTC [94241] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.856 UTC [94242] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.857 UTC [94242] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.857 UTC [94240] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.858 UTC [94240] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.858 UTC [94243] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.858 UTC [94244] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.859 UTC [94243] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.859 UTC [94244] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.859 UTC [94245] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.860 UTC [94245] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.860 UTC [94246] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.861 UTC [94246] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.862 UTC [94247] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.862 UTC [94247] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.863 UTC [94248] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.864 UTC [94248] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.866 UTC [94249] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.867 UTC [94249] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.870 UTC [94250] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.871 UTC [94250] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.871 UTC [94251] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.872 UTC [94251] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.874 UTC [94252] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.874 UTC [94252] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.877 UTC [94253] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.877 UTC [94253] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.877 UTC [94254] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.877 UTC [94254] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.887 UTC [94255] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.888 UTC [94255] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.892 UTC [94257] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.892 UTC [94257] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.893 UTC [94258] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.894 UTC [94258] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.892 UTC [94256] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.894 UTC [94256] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.897 UTC [94259] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.898 UTC [94259] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.909 UTC [94261] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.909 UTC [94261] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.910 UTC [94260] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.911 UTC [94260] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.919 UTC [94263] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.920 UTC [94263] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:07.923 UTC [94262] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:07.923 UTC [94262] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=order-history-api
+2026-12-30 04:30:08.090 UTC [90522] app=order-history-api LOG:  duration: 302.735 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.090 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '20083'
+2026-12-30 04:30:08.135 UTC [94230] app=sales-report LOG:  duration: 652.200 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:30:08.136 UTC [94230] app=sales-report LOG:  disconnection: session time: 0:00:00.653 user=postgres database=postgres host=[local]
+2026-12-30 04:30:08.148 UTC [94231] app=maintenance-job LOG:  duration: 588.465 ms  statement: REINDEX INDEX CONCURRENTLY payments_paid_at_idx
+2026-12-30 04:30:08.148 UTC [94231] app=maintenance-job LOG:  disconnection: session time: 0:00:00.589 user=postgres database=postgres host=[local]
+2026-12-30 04:30:08.292 UTC [94233] app=order-history-api LOG:  duration: 439.582 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.292 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '12649'
+2026-12-30 04:30:08.338 UTC [94232] app=order-history-api LOG:  duration: 486.817 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.338 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '4730'
+2026-12-30 04:30:08.352 UTC [94242] app=order-history-api LOG:  duration: 493.590 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.352 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '83920'
+2026-12-30 04:30:08.360 UTC [94236] app=order-history-api LOG:  duration: 505.150 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.360 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '36406'
+2026-12-30 04:30:08.361 UTC [94237] app=order-history-api LOG:  duration: 504.998 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.361 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '44325'
+2026-12-30 04:30:08.371 UTC [94245] app=order-history-api LOG:  duration: 506.149 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.371 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '7677'
+2026-12-30 04:30:08.372 UTC [94252] app=order-history-api LOG:  duration: 494.964 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.372 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '63110'
+2026-12-30 04:30:08.373 UTC [94251] app=order-history-api LOG:  duration: 493.757 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.373 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '55191'
+2026-12-30 04:30:08.373 UTC [94244] app=order-history-api LOG:  duration: 502.145 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.373 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '99758'
+2026-12-30 04:30:08.376 UTC [94239] app=order-history-api LOG:  duration: 516.775 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.376 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '60163'
+2026-12-30 04:30:08.377 UTC [94241] app=order-history-api LOG:  duration: 517.244 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.377 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '76001'
+2026-12-30 04:30:08.380 UTC [94249] app=order-history-api LOG:  duration: 508.020 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.380 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '39353'
+2026-12-30 04:30:08.391 UTC [94258] app=order-history-api LOG:  duration: 492.648 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.391 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '10624'
+2026-12-30 04:30:08.392 UTC [94235] app=order-history-api LOG:  duration: 537.776 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.392 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '28487'
+2026-12-30 04:30:08.395 UTC [94238] app=order-history-api LOG:  duration: 536.838 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.395 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '52244'
+2026-12-30 04:30:08.396 UTC [94255] app=order-history-api LOG:  duration: 501.271 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.396 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '86867'
+2026-12-30 04:30:08.399 UTC [94250] app=order-history-api LOG:  duration: 517.759 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.399 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '47272'
+2026-12-30 04:30:08.401 UTC [94248] app=order-history-api LOG:  duration: 527.895 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.401 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '31434'
+2026-12-30 04:30:08.402 UTC [94253] app=order-history-api LOG:  duration: 513.696 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.402 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '71029'
+2026-12-30 04:30:08.402 UTC [94243] app=order-history-api LOG:  duration: 535.249 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.402 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '91839'
+2026-12-30 04:30:08.404 UTC [94254] app=order-history-api LOG:  duration: 517.110 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.404 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '78948'
+2026-12-30 04:30:08.404 UTC [90523] app=order-history-api LOG:  duration: 537.958 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.404 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '28002'
+2026-12-30 04:30:08.405 UTC [94234] app=order-history-api LOG:  duration: 553.268 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.405 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '20568'
+2026-12-30 04:30:08.407 UTC [94259] app=order-history-api LOG:  duration: 497.734 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.407 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '18543'
+2026-12-30 04:30:08.407 UTC [94247] app=order-history-api LOG:  duration: 537.763 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.407 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '23515'
+2026-12-30 04:30:08.411 UTC [94257] app=order-history-api LOG:  duration: 513.764 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.411 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '2705'
+2026-12-30 04:30:08.412 UTC [94256] app=order-history-api LOG:  duration: 513.945 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.412 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '94786'
+2026-12-30 04:30:08.416 UTC [94240] app=order-history-api LOG:  duration: 552.611 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.416 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '68082'
+2026-12-30 04:30:08.418 UTC [94246] app=order-history-api LOG:  duration: 547.241 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.418 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '15596'
+2026-12-30 04:30:08.420 UTC [94260] app=order-history-api LOG:  duration: 495.469 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.420 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '26462'
+2026-12-30 04:30:08.426 UTC [94263] app=order-history-api LOG:  duration: 500.070 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.426 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '50219'
+2026-12-30 04:30:08.426 UTC [94262] app=order-history-api LOG:  duration: 494.250 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.426 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '42300'
+2026-12-30 04:30:08.436 UTC [94261] app=order-history-api LOG:  duration: 507.587 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.436 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '34381'
+2026-12-30 04:30:08.442 UTC [90524] app=order-history-api LOG:  duration: 302.963 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.442 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '35921'
+2026-12-30 04:30:08.443 UTC [90525] app=order-history-api LOG:  duration: 331.799 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.443 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '43840'
+2026-12-30 04:30:08.855 UTC [94287] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:08.856 UTC [94287] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:08.859 UTC [94287] app=maintenance-job LOG:  statement: CREATE INDEX CONCURRENTLY IF NOT EXISTS coupons_expires_at_idx ON coupons (expires_at)
+2026-12-30 04:30:08.940 UTC [94242] app=order-history-api LOG:  duration: 381.919 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.940 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '88649'
+2026-12-30 04:30:08.942 UTC [94237] app=order-history-api LOG:  duration: 375.432 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.942 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '49054'
+2026-12-30 04:30:08.949 UTC [94239] app=order-history-api LOG:  duration: 370.796 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.949 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '64892'
+2026-12-30 04:30:08.962 UTC [94245] app=order-history-api LOG:  duration: 388.731 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.962 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '12406'
+2026-12-30 04:30:08.969 UTC [94241] app=order-history-api LOG:  duration: 385.987 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.969 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '80730'
+2026-12-30 04:30:08.971 UTC [94249] app=order-history-api LOG:  duration: 385.485 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.971 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '44082'
+2026-12-30 04:30:08.987 UTC [94252] app=order-history-api LOG:  duration: 409.568 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.987 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '67839'
+2026-12-30 04:30:08.988 UTC [94251] app=order-history-api LOG:  duration: 407.873 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.988 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '59920'
+2026-12-30 04:30:08.990 UTC [94243] app=order-history-api LOG:  duration: 383.340 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:08.990 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '96568'
+2026-12-30 04:30:09.000 UTC [94244] app=order-history-api LOG:  duration: 420.114 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.000 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '4487'
+2026-12-30 04:30:09.007 UTC [94248] app=order-history-api LOG:  duration: 403.166 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.007 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '36163'
+2026-12-30 04:30:09.012 UTC [94235] app=order-history-api LOG:  duration: 411.620 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.012 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '33216'
+2026-12-30 04:30:09.017 UTC [94254] app=order-history-api LOG:  duration: 403.629 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.017 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '83677'
+2026-12-30 04:30:09.018 UTC [94238] app=order-history-api LOG:  duration: 421.791 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.018 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '56973'
+2026-12-30 04:30:09.021 UTC [94250] app=order-history-api LOG:  duration: 417.581 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.021 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '52001'
+2026-12-30 04:30:09.024 UTC [94255] app=order-history-api LOG:  duration: 425.957 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.024 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '91596'
+2026-12-30 04:30:09.031 UTC [94259] app=order-history-api LOG:  duration: 413.135 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.031 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '23272'
+2026-12-30 04:30:09.033 UTC [94253] app=order-history-api LOG:  duration: 426.607 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.033 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '75758'
+2026-12-30 04:30:09.039 UTC [94258] app=order-history-api LOG:  duration: 441.975 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.039 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '15353'
+2026-12-30 04:30:09.039 UTC [90523] app=order-history-api LOG:  duration: 425.549 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.039 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '32731'
+2026-12-30 04:30:09.042 UTC [94240] app=order-history-api LOG:  duration: 417.932 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.042 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '72811'
+2026-12-30 04:30:09.044 UTC [94262] app=order-history-api LOG:  duration: 406.188 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.044 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '47029'
+2026-12-30 04:30:09.044 UTC [94247] app=order-history-api LOG:  duration: 433.147 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.044 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '28244'
+2026-12-30 04:30:09.044 UTC [94234] app=order-history-api LOG:  duration: 429.476 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.044 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '25297'
+2026-12-30 04:30:09.046 UTC [94257] app=order-history-api LOG:  duration: 431.457 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.046 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '7434'
+2026-12-30 04:30:09.049 UTC [94260] app=order-history-api LOG:  duration: 422.179 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.049 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '31191'
+2026-12-30 04:30:09.050 UTC [94256] app=order-history-api LOG:  duration: 434.824 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.050 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '99515'
+2026-12-30 04:30:09.050 UTC [94263] app=order-history-api LOG:  duration: 418.462 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.050 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '54948'
+2026-12-30 04:30:09.051 UTC [94261] app=order-history-api LOG:  duration: 404.572 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.051 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '39110'
+2026-12-30 04:30:09.054 UTC [94246] app=order-history-api LOG:  duration: 427.611 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.054 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '20325'
+2026-12-30 04:30:09.058 UTC [90524] app=order-history-api LOG:  duration: 408.159 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.058 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '40650'
+2026-12-30 04:30:09.062 UTC [90525] app=order-history-api LOG:  duration: 412.922 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.062 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '48569'
+2026-12-30 04:30:09.070 UTC [90522] app=order-history-api LOG:  duration: 381.502 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.070 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '29541'
+2026-12-30 04:30:09.079 UTC [94287] app=maintenance-job LOG:  disconnection: session time: 0:00:00.223 user=postgres database=postgres host=[local]
+2026-12-30 04:30:09.531 UTC [94251] app=order-history-api LOG:  duration: 337.707 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.531 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '64649'
+2026-12-30 04:30:09.553 UTC [94252] app=order-history-api LOG:  duration: 360.491 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.553 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '72568'
+2026-12-30 04:30:09.589 UTC [94243] app=order-history-api LOG:  duration: 394.944 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.589 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '1297'
+2026-12-30 04:30:09.601 UTC [94248] app=order-history-api LOG:  duration: 388.165 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.601 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '40892'
+2026-12-30 04:30:09.624 UTC [94244] app=order-history-api LOG:  duration: 416.707 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.624 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '9216'
+2026-12-30 04:30:09.627 UTC [94254] app=order-history-api LOG:  duration: 405.013 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.627 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '88406'
+2026-12-30 04:30:09.635 UTC [94253] app=order-history-api LOG:  duration: 398.918 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.635 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '80487'
+2026-12-30 04:30:09.641 UTC [94238] app=order-history-api LOG:  duration: 418.135 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.641 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '61702'
+2026-12-30 04:30:09.647 UTC [94255] app=order-history-api LOG:  duration: 417.069 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.647 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '96325'
+2026-12-30 04:30:09.654 UTC [90523] app=order-history-api LOG:  duration: 408.870 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.654 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '37460'
+2026-12-30 04:30:09.657 UTC [94250] app=order-history-api LOG:  duration: 431.789 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.657 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '56730'
+2026-12-30 04:30:09.679 UTC [94235] app=order-history-api LOG:  duration: 459.300 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.679 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '37945'
+2026-12-30 04:30:09.692 UTC [94234] app=order-history-api LOG:  duration: 438.233 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.692 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '30026'
+2026-12-30 04:30:09.693 UTC [94259] app=order-history-api LOG:  duration: 454.259 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.693 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '28001'
+2026-12-30 04:30:09.699 UTC [94258] app=order-history-api LOG:  duration: 454.328 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.699 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '20082'
+2026-12-30 04:30:09.709 UTC [94261] app=order-history-api LOG:  duration: 448.747 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.709 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '43839'
+2026-12-30 04:30:09.709 UTC [94260] app=order-history-api LOG:  duration: 452.642 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.709 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '35920'
+2026-12-30 04:30:09.712 UTC [90525] app=order-history-api LOG:  duration: 445.423 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.712 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '53298'
+2026-12-30 04:30:09.712 UTC [94263] app=order-history-api LOG:  duration: 452.830 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.712 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '59677'
+2026-12-30 04:30:09.714 UTC [94257] app=order-history-api LOG:  duration: 454.218 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.714 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '12163'
+2026-12-30 04:30:09.721 UTC [94256] app=order-history-api LOG:  duration: 460.666 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.721 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '4244'
+2026-12-30 04:30:09.723 UTC [94247] app=order-history-api LOG:  duration: 472.725 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.723 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '32973'
+2026-12-30 04:30:09.724 UTC [94262] app=order-history-api LOG:  duration: 474.414 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.724 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '51758'
+2026-12-30 04:30:09.724 UTC [94246] app=order-history-api LOG:  duration: 460.520 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.724 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '25054'
+2026-12-30 04:30:09.731 UTC [94240] app=order-history-api LOG:  duration: 487.128 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.731 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '77540'
+2026-12-30 04:30:09.733 UTC [90524] app=order-history-api LOG:  duration: 467.267 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.733 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '45379'
+2026-12-30 04:30:09.734 UTC [90522] app=order-history-api LOG:  duration: 455.807 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.734 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '34270'
+2026-12-30 04:30:09.742 UTC [94233] app=order-history-api LOG:  duration: 444.360 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.742 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '26836'
+2026-12-30 04:30:09.756 UTC [94232] app=order-history-api LOG:  duration: 397.831 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.756 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '18917'
+2026-12-30 04:30:09.769 UTC [94236] app=order-history-api LOG:  duration: 397.384 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:09.769 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '50593'
+2026-12-30 04:30:09.780 UTC [94303] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:09.781 UTC [94303] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:09.783 UTC [94303] app=maintenance-job LOG:  statement: DROP INDEX CONCURRENTLY IF EXISTS coupons_expires_at_idx
+2026-12-30 04:30:09.786 UTC [94303] app=maintenance-job LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=[local]
+2026-12-30 04:30:10.131 UTC [94243] app=order-history-api LOG:  duration: 337.423 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.131 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '6026'
+2026-12-30 04:30:10.180 UTC [94238] app=order-history-api LOG:  duration: 331.597 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.180 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '66431'
+2026-12-30 04:30:10.193 UTC [94255] app=order-history-api LOG:  duration: 341.560 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.193 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '1054'
+2026-12-30 04:30:10.210 UTC [90523] app=order-history-api LOG:  duration: 353.703 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.210 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '42189'
+2026-12-30 04:30:10.248 UTC [94250] app=order-history-api LOG:  duration: 388.004 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.248 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '61459'
+2026-12-30 04:30:10.248 UTC [94244] app=order-history-api LOG:  duration: 417.543 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.248 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '13945'
+2026-12-30 04:30:10.261 UTC [94253] app=order-history-api LOG:  duration: 418.904 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.261 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '85216'
+2026-12-30 04:30:10.305 UTC [94235] app=order-history-api LOG:  duration: 420.869 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.305 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '42674'
+2026-12-30 04:30:10.331 UTC [94240] app=order-history-api LOG:  duration: 392.729 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.331 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '82269'
+2026-12-30 04:30:10.331 UTC [90522] app=order-history-api LOG:  duration: 393.395 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.331 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '38999'
+2026-12-30 04:30:10.336 UTC [94258] app=order-history-api LOG:  duration: 431.460 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.336 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '24811'
+2026-12-30 04:30:10.340 UTC [94263] app=order-history-api LOG:  duration: 423.621 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.340 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '64406'
+2026-12-30 04:30:10.349 UTC [94259] app=order-history-api LOG:  duration: 455.377 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.349 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '32730'
+2026-12-30 04:30:10.357 UTC [94262] app=order-history-api LOG:  duration: 428.266 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.357 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '56487'
+2026-12-30 04:30:10.359 UTC [94234] app=order-history-api LOG:  duration: 462.058 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.359 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '34755'
+2026-12-30 04:30:10.362 UTC [90524] app=order-history-api LOG:  duration: 421.041 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.362 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '50108'
+2026-12-30 04:30:10.369 UTC [94256] app=order-history-api LOG:  duration: 442.246 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.369 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '8973'
+2026-12-30 04:30:10.369 UTC [90525] app=order-history-api LOG:  duration: 451.809 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.369 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '58027'
+2026-12-30 04:30:10.375 UTC [94241] app=order-history-api LOG:  duration: 347.379 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.375 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '94917'
+2026-12-30 04:30:10.376 UTC [94247] app=order-history-api LOG:  duration: 445.963 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.376 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '37702'
+2026-12-30 04:30:10.377 UTC [94261] app=order-history-api LOG:  duration: 465.609 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.377 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '48568'
+2026-12-30 04:30:10.382 UTC [94233] app=order-history-api LOG:  duration: 434.186 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.382 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '31565'
+2026-12-30 04:30:10.383 UTC [94260] app=order-history-api LOG:  duration: 470.740 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.383 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '40649'
+2026-12-30 04:30:10.384 UTC [94246] app=order-history-api LOG:  duration: 454.346 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.384 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '29783'
+2026-12-30 04:30:10.386 UTC [94242] app=order-history-api LOG:  duration: 389.983 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.386 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '2836'
+2026-12-30 04:30:10.389 UTC [94232] app=order-history-api LOG:  duration: 423.895 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.389 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '23646'
+2026-12-30 04:30:10.393 UTC [94237] app=order-history-api LOG:  duration: 391.678 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.393 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '63241'
+2026-12-30 04:30:10.395 UTC [94257] app=order-history-api LOG:  duration: 476.588 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.395 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '16892'
+2026-12-30 04:30:10.404 UTC [94245] app=order-history-api LOG:  duration: 388.439 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.404 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '26593'
+2026-12-30 04:30:10.405 UTC [94249] app=order-history-api LOG:  duration: 377.140 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.405 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '58269'
+2026-12-30 04:30:10.408 UTC [94239] app=order-history-api LOG:  duration: 410.685 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.408 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '79079'
+2026-12-30 04:30:10.408 UTC [94236] app=order-history-api LOG:  duration: 428.300 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.408 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '55322'
+2026-12-30 04:30:10.421 UTC [94251] app=order-history-api LOG:  duration: 331.073 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.421 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '74107'
+2026-12-30 04:30:10.493 UTC [94324] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:10.494 UTC [94324] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:10.497 UTC [94324] app=maintenance-job LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:30:10.769 UTC [94250] app=order-history-api LOG:  duration: 315.651 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.769 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '66188'
+2026-12-30 04:30:10.853 UTC [94253] app=order-history-api LOG:  duration: 388.335 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.853 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '89945'
+2026-12-30 04:30:10.974 UTC [94235] app=order-history-api LOG:  duration: 468.070 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:10.974 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '47403'
+2026-12-30 04:30:11.009 UTC [94263] app=order-history-api LOG:  duration: 461.739 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.009 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '69135'
+2026-12-30 04:30:11.048 UTC [94240] app=order-history-api LOG:  duration: 492.407 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.048 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '86998'
+2026-12-30 04:30:11.058 UTC [94257] app=order-history-api LOG:  duration: 456.922 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.058 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '21621'
+2026-12-30 04:30:11.073 UTC [94233] app=order-history-api LOG:  duration: 481.601 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.073 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '36294'
+2026-12-30 04:30:11.074 UTC [94258] app=order-history-api LOG:  duration: 515.915 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.074 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '29540'
+2026-12-30 04:30:11.080 UTC [94260] app=order-history-api LOG:  duration: 489.449 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.080 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '45378'
+2026-12-30 04:30:11.096 UTC [94237] app=order-history-api LOG:  duration: 493.990 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.096 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '67970'
+2026-12-30 04:30:11.102 UTC [94234] app=order-history-api LOG:  duration: 536.064 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.102 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '39484'
+2026-12-30 04:30:11.103 UTC [94259] app=order-history-api LOG:  duration: 548.258 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.103 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '37459'
+2026-12-30 04:30:11.105 UTC [94236] app=order-history-api LOG:  duration: 476.086 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.105 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '60051'
+2026-12-30 04:30:11.107 UTC [90522] app=order-history-api LOG:  duration: 551.586 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.107 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '43728'
+2026-12-30 04:30:11.111 UTC [94241] app=order-history-api LOG:  duration: 522.249 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.111 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '99646'
+2026-12-30 04:30:11.116 UTC [94232] app=order-history-api LOG:  duration: 514.510 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.116 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '28375'
+2026-12-30 04:30:11.116 UTC [90525] app=order-history-api LOG:  duration: 528.085 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.116 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '62756'
+2026-12-30 04:30:11.124 UTC [94262] app=order-history-api LOG:  duration: 558.379 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.124 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '61216'
+2026-12-30 04:30:11.125 UTC [90524] app=order-history-api LOG:  duration: 539.619 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.125 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '54837'
+2026-12-30 04:30:11.127 UTC [94261] app=order-history-api LOG:  duration: 541.046 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.127 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '53297'
+2026-12-30 04:30:11.129 UTC [94255] app=order-history-api LOG:  duration: 362.425 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.129 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '10512'
+2026-12-30 04:30:11.132 UTC [94256] app=order-history-api LOG:  duration: 543.774 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.132 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '13702'
+2026-12-30 04:30:11.133 UTC [94246] app=order-history-api LOG:  duration: 536.811 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.133 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '34512'
+2026-12-30 04:30:11.138 UTC [94238] app=order-history-api LOG:  duration: 396.159 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.138 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '75889'
+2026-12-30 04:30:11.140 UTC [94364] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:11.141 UTC [94364] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:30:11.144 UTC [94248] app=order-history-api LOG:  duration: 500.936 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.144 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '55079'
+2026-12-30 04:30:11.145 UTC [94245] app=order-history-api LOG:  duration: 535.170 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.145 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '31322'
+2026-12-30 04:30:11.147 UTC [94249] app=order-history-api LOG:  duration: 529.588 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.147 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '62998'
+2026-12-30 04:30:11.149 UTC [94251] app=order-history-api LOG:  duration: 516.129 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.149 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '78836'
+2026-12-30 04:30:11.151 UTC [94252] app=order-history-api LOG:  duration: 498.293 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.151 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '86755'
+2026-12-30 04:30:11.154 UTC [94247] app=order-history-api LOG:  duration: 568.257 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.154 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '42431'
+2026-12-30 04:30:11.154 UTC [94243] app=order-history-api LOG:  duration: 451.481 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.154 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '15484'
+2026-12-30 04:30:11.158 UTC [94239] app=order-history-api LOG:  duration: 547.783 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.158 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '83808'
+2026-12-30 04:30:11.173 UTC [94254] app=order-history-api LOG:  duration: 470.067 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.173 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '2593'
+2026-12-30 04:30:11.175 UTC [94242] app=order-history-api LOG:  duration: 572.944 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.175 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '7565'
+2026-12-30 04:30:11.184 UTC [90523] app=order-history-api LOG:  duration: 400.310 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.184 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '51647'
+2026-12-30 04:30:11.199 UTC [94370] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:11.200 UTC [94370] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:11.204 UTC [94370] app=maintenance-job LOG:  disconnection: session time: 0:00:00.004 user=postgres database=postgres host=[local]
+2026-12-30 04:30:11.523 UTC [94263] app=order-history-api LOG:  duration: 305.950 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.523 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '73864'
+2026-12-30 04:30:11.635 UTC [94240] app=order-history-api LOG:  duration: 383.276 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.635 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '91727'
+2026-12-30 04:30:11.786 UTC [94257] app=order-history-api LOG:  duration: 523.582 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.786 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '26350'
+2026-12-30 04:30:11.802 UTC [94260] app=order-history-api LOG:  duration: 516.389 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.802 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '50107'
+2026-12-30 04:30:11.810 UTC [94258] app=order-history-api LOG:  duration: 530.751 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.810 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '34269'
+2026-12-30 04:30:11.855 UTC [94236] app=order-history-api LOG:  duration: 546.293 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.855 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '64780'
+2026-12-30 04:30:11.865 UTC [94233] app=order-history-api LOG:  duration: 585.836 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.865 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '41023'
+2026-12-30 04:30:11.874 UTC [94259] app=order-history-api LOG:  duration: 566.074 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.874 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '42188'
+2026-12-30 04:30:11.886 UTC [90525] app=order-history-api LOG:  duration: 562.852 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.886 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '67485'
+2026-12-30 04:30:11.888 UTC [94237] app=order-history-api LOG:  duration: 585.168 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.888 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '72699'
+2026-12-30 04:30:11.894 UTC [94246] app=order-history-api LOG:  duration: 555.155 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.894 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '39241'
+2026-12-30 04:30:11.895 UTC [94238] app=order-history-api LOG:  duration: 549.446 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.895 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '80618'
+2026-12-30 04:30:11.898 UTC [94249] app=order-history-api LOG:  duration: 547.657 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.898 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '67727'
+2026-12-30 04:30:11.899 UTC [90522] app=order-history-api LOG:  duration: 589.276 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.899 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '48457'
+2026-12-30 04:30:11.907 UTC [94389] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:11.908 UTC [94389] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:11.913 UTC [94241] app=order-history-api LOG:  duration: 594.598 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.913 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '4375'
+2026-12-30 04:30:11.925 UTC [94261] app=order-history-api LOG:  duration: 593.425 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.925 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '58026'
+2026-12-30 04:30:11.928 UTC [94234] app=order-history-api LOG:  duration: 618.737 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.928 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '44213'
+2026-12-30 04:30:11.930 UTC [94389] app=maintenance-job LOG:  disconnection: session time: 0:00:00.022 user=postgres database=postgres host=[local]
+2026-12-30 04:30:11.931 UTC [94251] app=order-history-api LOG:  duration: 575.190 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.931 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '83565'
+2026-12-30 04:30:11.940 UTC [90524] app=order-history-api LOG:  duration: 607.872 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.940 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '59566'
+2026-12-30 04:30:11.946 UTC [94252] app=order-history-api LOG:  duration: 588.213 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.946 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '91484'
+2026-12-30 04:30:11.946 UTC [94247] app=order-history-api LOG:  duration: 586.355 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.946 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '47160'
+2026-12-30 04:30:11.947 UTC [94262] app=order-history-api LOG:  duration: 611.534 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.947 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '65945'
+2026-12-30 04:30:11.948 UTC [94248] app=order-history-api LOG:  duration: 591.845 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.948 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '59808'
+2026-12-30 04:30:11.957 UTC [94256] app=order-history-api LOG:  duration: 619.951 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.957 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '18431'
+2026-12-30 04:30:11.958 UTC [94245] app=order-history-api LOG:  duration: 606.178 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.958 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '36051'
+2026-12-30 04:30:11.961 UTC [94242] app=order-history-api LOG:  duration: 579.776 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.961 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '12294'
+2026-12-30 04:30:11.962 UTC [94232] app=order-history-api LOG:  duration: 641.551 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.962 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '33104'
+2026-12-30 04:30:11.963 UTC [94239] app=order-history-api LOG:  duration: 600.105 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.963 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '88537'
+2026-12-30 04:30:11.970 UTC [94244] app=order-history-api LOG:  duration: 546.745 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.970 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '28132'
+2026-12-30 04:30:11.974 UTC [94250] app=order-history-api LOG:  duration: 528.649 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.974 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '75646'
+2026-12-30 04:30:11.979 UTC [94243] app=order-history-api LOG:  duration: 616.674 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.979 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '20213'
+2026-12-30 04:30:11.981 UTC [90523] app=order-history-api LOG:  duration: 596.095 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.981 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '56376'
+2026-12-30 04:30:11.982 UTC [94255] app=order-history-api LOG:  duration: 644.846 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.982 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '15241'
+2026-12-30 04:30:11.994 UTC [94254] app=order-history-api LOG:  duration: 613.484 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.994 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '7322'
+2026-12-30 04:30:11.999 UTC [94235] app=order-history-api LOG:  duration: 458.371 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:11.999 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '56861'
+2026-12-30 04:30:12.000 UTC [94253] app=order-history-api LOG:  duration: 531.321 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.000 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '99403'
+2026-12-30 04:30:12.053 UTC [94263] app=order-history-api LOG:  duration: 323.300 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.053 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '78593'
+2026-12-30 04:30:12.113 UTC [94473] app= LOG:  automatic vacuum of table "postgres.public.inventory": index scans: 0
+	pages: 0 removed, 23 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 291 removed, 268 remain, 68 are dead but not yet removable, oldest xmin: 5189
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 397.785 MB/s, avg write rate: 31.823 MB/s
+	buffer usage: 70 hits, 25 misses, 2 dirtied
+	WAL usage: 5 records, 0 full page images, 1066 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:12.117 UTC [94473] app= LOG:  automatic analyze of table "postgres.public.inventory"
+	avg read rate: 20.312 MB/s, avg write rate: 3.125 MB/s
+	buffer usage: 112 hits, 13 misses, 2 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:12.135 UTC [94473] app= LOG:  automatic vacuum of table "postgres.public.carts": index scans: 0
+	pages: 0 removed, 42 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 6500 remain, 0 are dead but not yet removable, oldest xmin: 5189
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "carts_pkey": pages: 25 in total, 0 newly deleted, 4 currently deleted, 4 reusable
+	avg read rate: 91.561 MB/s, avg write rate: 4.259 MB/s
+	buffer usage: 146 hits, 43 misses, 2 dirtied
+	WAL usage: 2 records, 0 full page images, 260 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:12.142 UTC [94473] app= LOG:  automatic analyze of table "postgres.public.carts"
+	avg read rate: 31.250 MB/s, avg write rate: 0.977 MB/s
+	buffer usage: 175 hits, 32 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:12.368 UTC [94260] app=order-history-api LOG:  duration: 363.379 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.368 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '54836'
+2026-12-30 04:30:12.370 UTC [94257] app=order-history-api LOG:  duration: 379.795 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.370 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '31079'
+2026-12-30 04:30:12.459 UTC [94258] app=order-history-api LOG:  duration: 442.146 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.459 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '38998'
+2026-12-30 04:30:12.636 UTC [94601] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:12.637 UTC [94601] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:12.644 UTC [94601] app=maintenance-job LOG:  disconnection: session time: 0:00:00.007 user=postgres database=postgres host=[local]
+2026-12-30 04:30:12.665 UTC [94236] app=order-history-api LOG:  duration: 607.485 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.665 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '69509'
+2026-12-30 04:30:12.668 UTC [90525] app=order-history-api LOG:  duration: 573.177 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.668 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '72214'
+2026-12-30 04:30:12.694 UTC [90522] app=order-history-api LOG:  duration: 588.745 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.694 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '53186'
+2026-12-30 04:30:12.730 UTC [94237] app=order-history-api LOG:  duration: 635.064 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.730 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '77428'
+2026-12-30 04:30:12.734 UTC [94255] app=order-history-api LOG:  duration: 546.903 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.734 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '19970'
+2026-12-30 04:30:12.739 UTC [94241] app=order-history-api LOG:  duration: 624.708 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.739 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '9104'
+2026-12-30 04:30:12.757 UTC [90524] app=order-history-api LOG:  duration: 611.004 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.757 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '64295'
+2026-12-30 04:30:12.760 UTC [94256] app=order-history-api LOG:  duration: 595.755 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.760 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '23160'
+2026-12-30 04:30:12.767 UTC [94249] app=order-history-api LOG:  duration: 666.021 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.767 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '72456'
+2026-12-30 04:30:12.772 UTC [94233] app=order-history-api LOG:  duration: 700.546 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.772 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '45752'
+2026-12-30 04:30:12.785 UTC [94246] app=order-history-api LOG:  duration: 684.696 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.785 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '43970'
+2026-12-30 04:30:12.790 UTC [94252] app=order-history-api LOG:  duration: 639.637 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.790 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '96213'
+2026-12-30 04:30:12.793 UTC [94251] app=order-history-api LOG:  duration: 647.522 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.793 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '88294'
+2026-12-30 04:30:12.796 UTC [94234] app=order-history-api LOG:  duration: 657.711 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.796 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '48942'
+2026-12-30 04:30:12.793 UTC [94259] app=order-history-api LOG:  duration: 715.468 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.793 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '46917'
+2026-12-30 04:30:12.798 UTC [94262] app=order-history-api LOG:  duration: 644.903 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.798 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '70674'
+2026-12-30 04:30:12.799 UTC [94261] app=order-history-api LOG:  duration: 661.051 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.799 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '62755'
+2026-12-30 04:30:12.806 UTC [94364] app=sales-report LOG:  duration: 1661.847 ms  statement: SELECT kind, count(*), max(length(payload)) FROM events GROUP BY kind ORDER BY kind
+2026-12-30 04:30:12.806 UTC [94364] app=sales-report LOG:  disconnection: session time: 0:00:01.665 user=postgres database=postgres host=[local]
+2026-12-30 04:30:12.814 UTC [94242] app=order-history-api LOG:  duration: 650.063 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.814 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '17023'
+2026-12-30 04:30:12.815 UTC [94238] app=order-history-api LOG:  duration: 715.750 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.815 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '85347'
+2026-12-30 04:30:12.817 UTC [94239] app=order-history-api LOG:  duration: 647.600 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.817 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '93266'
+2026-12-30 04:30:12.819 UTC [94248] app=order-history-api LOG:  duration: 660.867 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.819 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '64537'
+2026-12-30 04:30:12.823 UTC [94232] app=order-history-api LOG:  duration: 659.268 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.823 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '37833'
+2026-12-30 04:30:12.823 UTC [94247] app=order-history-api LOG:  duration: 669.817 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.823 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '51889'
+2026-12-30 04:30:12.824 UTC [94254] app=order-history-api LOG:  duration: 622.713 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.824 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '12051'
+2026-12-30 04:30:12.826 UTC [94250] app=order-history-api LOG:  duration: 649.427 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.826 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '80375'
+2026-12-30 04:30:12.834 UTC [94245] app=order-history-api LOG:  duration: 671.309 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.834 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '40780'
+2026-12-30 04:30:12.838 UTC [94243] app=order-history-api LOG:  duration: 650.206 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.838 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '24942'
+2026-12-30 04:30:12.839 UTC [90523] app=order-history-api LOG:  duration: 651.266 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.839 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '61105'
+2026-12-30 04:30:12.841 UTC [94253] app=order-history-api LOG:  duration: 633.276 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.841 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '4132'
+2026-12-30 04:30:12.841 UTC [94235] app=order-history-api LOG:  duration: 633.797 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.841 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '61590'
+2026-12-30 04:30:12.847 UTC [94244] app=order-history-api LOG:  duration: 660.021 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.847 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '32861'
+2026-12-30 04:30:12.867 UTC [94240] app=order-history-api LOG:  duration: 598.686 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.867 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '1185'
+2026-12-30 04:30:12.875 UTC [94263] app=order-history-api LOG:  duration: 610.018 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.875 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '83322'
+2026-12-30 04:30:12.913 UTC [94257] app=order-history-api LOG:  duration: 334.173 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.913 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '35808'
+2026-12-30 04:30:12.958 UTC [94260] app=order-history-api LOG:  duration: 377.791 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:12.958 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '59565'
+2026-12-30 04:30:13.195 UTC [94236] app=order-history-api LOG:  duration: 328.971 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.195 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '74238'
+2026-12-30 04:30:13.214 UTC [90525] app=order-history-api LOG:  duration: 343.487 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.214 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '76943'
+2026-12-30 04:30:13.348 UTC [94695] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:13.349 UTC [94695] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:13.350 UTC [94695] app=maintenance-job LOG:  statement: CREATE TEMP TABLE IF NOT EXISTS settlement_staging (order_id bigint, total int)
+2026-12-30 04:30:13.360 UTC [90522] app=order-history-api LOG:  duration: 449.202 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.360 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '57915'
+2026-12-30 04:30:13.363 UTC [94695] app=maintenance-job LOG:  disconnection: session time: 0:00:00.015 user=postgres database=postgres host=[local]
+2026-12-30 04:30:13.451 UTC [94237] app=order-history-api LOG:  duration: 512.066 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.451 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '82157'
+2026-12-30 04:30:13.476 UTC [94241] app=order-history-api LOG:  duration: 528.699 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.476 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '13833'
+2026-12-30 04:30:13.503 UTC [90524] app=order-history-api LOG:  duration: 544.973 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.503 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '69024'
+2026-12-30 04:30:13.504 UTC [94255] app=order-history-api LOG:  duration: 561.158 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.504 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '24699'
+2026-12-30 04:30:13.514 UTC [94256] app=order-history-api LOG:  duration: 551.166 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.514 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '27889'
+2026-12-30 04:30:13.523 UTC [94252] app=order-history-api LOG:  duration: 525.539 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.523 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '942'
+2026-12-30 04:30:13.527 UTC [94232] app=order-history-api LOG:  duration: 498.420 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.527 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '42562'
+2026-12-30 04:30:13.535 UTC [94259] app=order-history-api LOG:  duration: 530.713 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.535 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '51646'
+2026-12-30 04:30:13.544 UTC [94261] app=order-history-api LOG:  duration: 536.485 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.544 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '67484'
+2026-12-30 04:30:13.560 UTC [94246] app=order-history-api LOG:  duration: 570.791 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.560 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '48699'
+2026-12-30 04:30:13.563 UTC [94249] app=order-history-api LOG:  duration: 591.147 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.563 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '77185'
+2026-12-30 04:30:13.571 UTC [94251] app=order-history-api LOG:  duration: 573.899 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.571 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '93023'
+2026-12-30 04:30:13.577 UTC [94234] app=order-history-api LOG:  duration: 572.917 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.577 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '53671'
+2026-12-30 04:30:13.592 UTC [94233] app=order-history-api LOG:  duration: 611.760 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.592 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '50481'
+2026-12-30 04:30:13.592 UTC [94250] app=order-history-api LOG:  duration: 560.855 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.592 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '85104'
+2026-12-30 04:30:13.601 UTC [94239] app=order-history-api LOG:  duration: 574.369 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.601 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '97995'
+2026-12-30 04:30:13.610 UTC [90523] app=order-history-api LOG:  duration: 562.898 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.610 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '65834'
+2026-12-30 04:30:13.611 UTC [94253] app=order-history-api LOG:  duration: 564.851 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.611 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '8861'
+2026-12-30 04:30:13.613 UTC [94242] app=order-history-api LOG:  duration: 586.534 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.613 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '21752'
+2026-12-30 04:30:13.614 UTC [94248] app=order-history-api LOG:  duration: 589.306 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.614 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '69266'
+2026-12-30 04:30:13.617 UTC [94245] app=order-history-api LOG:  duration: 579.655 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.617 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '45509'
+2026-12-30 04:30:13.619 UTC [94254] app=order-history-api LOG:  duration: 584.323 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.619 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '16780'
+2026-12-30 04:30:13.622 UTC [94247] app=order-history-api LOG:  duration: 592.719 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.622 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '56618'
+2026-12-30 04:30:13.626 UTC [94243] app=order-history-api LOG:  duration: 580.504 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.626 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '29671'
+2026-12-30 04:30:13.630 UTC [94238] app=order-history-api LOG:  duration: 605.149 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.630 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '90076'
+2026-12-30 04:30:13.632 UTC [94262] app=order-history-api LOG:  duration: 628.757 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.632 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '75403'
+2026-12-30 04:30:13.646 UTC [94235] app=order-history-api LOG:  duration: 598.899 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.646 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '66319'
+2026-12-30 04:30:13.650 UTC [94240] app=order-history-api LOG:  duration: 575.650 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.650 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '5914'
+2026-12-30 04:30:13.659 UTC [94263] app=order-history-api LOG:  duration: 580.282 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.659 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '88051'
+2026-12-30 04:30:13.669 UTC [94257] app=order-history-api LOG:  duration: 549.112 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.669 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '40537'
+2026-12-30 04:30:13.671 UTC [94244] app=order-history-api LOG:  duration: 617.700 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.671 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '37590'
+2026-12-30 04:30:13.676 UTC [94258] app=order-history-api LOG:  duration: 515.788 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.676 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '48456'
+2026-12-30 04:30:13.694 UTC [94260] app=order-history-api LOG:  duration: 515.994 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:13.694 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '64294'
+2026-12-30 04:30:14.073 UTC [94746] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.077 UTC [94746] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:14.090 UTC [94746] app=maintenance-job LOG:  disconnection: session time: 0:00:00.016 user=postgres database=postgres host=[local]
+2026-12-30 04:30:14.093 UTC [94252] app=order-history-api LOG:  duration: 368.579 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.093 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '5671'
+2026-12-30 04:30:14.099 UTC [94241] app=order-history-api LOG:  duration: 420.145 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.099 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '18562'
+2026-12-30 04:30:14.105 UTC [90524] app=order-history-api LOG:  duration: 396.126 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.105 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '73753'
+2026-12-30 04:30:14.142 UTC [94255] app=order-history-api LOG:  duration: 432.836 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.142 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '29428'
+2026-12-30 04:30:14.198 UTC [94246] app=order-history-api LOG:  duration: 432.244 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.198 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '53428'
+2026-12-30 04:30:14.200 UTC [94232] app=order-history-api LOG:  duration: 467.017 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.200 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '47291'
+2026-12-30 04:30:14.218 UTC [94256] app=order-history-api LOG:  duration: 496.825 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.218 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '32618'
+2026-12-30 04:30:14.242 UTC [94259] app=order-history-api LOG:  duration: 503.626 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.242 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '56375'
+2026-12-30 04:30:14.270 UTC [94261] app=order-history-api LOG:  duration: 520.691 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.270 UTC [94261] app=order-history-api DETAIL:  parameters: $1 = '72213'
+2026-12-30 04:30:14.274 UTC [94233] app=order-history-api LOG:  duration: 477.001 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.274 UTC [94233] app=order-history-api DETAIL:  parameters: $1 = '55210'
+2026-12-30 04:30:14.292 UTC [94251] app=order-history-api LOG:  duration: 515.979 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.292 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '97752'
+2026-12-30 04:30:14.293 UTC [94249] app=order-history-api LOG:  duration: 521.436 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.293 UTC [94249] app=order-history-api DETAIL:  parameters: $1 = '81914'
+2026-12-30 04:30:14.329 UTC [94234] app=order-history-api LOG:  duration: 548.534 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.329 UTC [94234] app=order-history-api DETAIL:  parameters: $1 = '58400'
+2026-12-30 04:30:14.340 UTC [94254] app=order-history-api LOG:  duration: 514.487 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.340 UTC [94254] app=order-history-api DETAIL:  parameters: $1 = '21509'
+2026-12-30 04:30:14.346 UTC [94235] app=order-history-api LOG:  duration: 498.741 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.346 UTC [94235] app=order-history-api DETAIL:  parameters: $1 = '71048'
+2026-12-30 04:30:14.479 UTC [94245] app=order-history-api LOG:  duration: 655.936 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.479 UTC [94245] app=order-history-api DETAIL:  parameters: $1 = '50238'
+2026-12-30 04:30:14.488 UTC [94242] app=order-history-api LOG:  duration: 668.643 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.488 UTC [94242] app=order-history-api DETAIL:  parameters: $1 = '26481'
+2026-12-30 04:30:14.496 UTC [94253] app=order-history-api LOG:  duration: 680.731 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.496 UTC [94253] app=order-history-api DETAIL:  parameters: $1 = '13590'
+2026-12-30 04:30:14.501 UTC [94244] app=order-history-api LOG:  duration: 620.145 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.501 UTC [94244] app=order-history-api DETAIL:  parameters: $1 = '42319'
+2026-12-30 04:30:14.506 UTC [90523] app=order-history-api LOG:  duration: 693.086 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.506 UTC [90523] app=order-history-api DETAIL:  parameters: $1 = '70563'
+2026-12-30 04:30:14.512 UTC [94239] app=order-history-api LOG:  duration: 706.461 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.512 UTC [94239] app=order-history-api DETAIL:  parameters: $1 = '2724'
+2026-12-30 04:30:14.513 UTC [94248] app=order-history-api LOG:  duration: 690.597 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.513 UTC [94248] app=order-history-api DETAIL:  parameters: $1 = '73995'
+2026-12-30 04:30:14.517 UTC [94258] app=order-history-api LOG:  duration: 637.828 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.517 UTC [94258] app=order-history-api DETAIL:  parameters: $1 = '53185'
+2026-12-30 04:30:14.536 UTC [94250] app=order-history-api LOG:  duration: 738.823 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.536 UTC [94250] app=order-history-api DETAIL:  parameters: $1 = '89833'
+2026-12-30 04:30:14.552 UTC [94238] app=order-history-api LOG:  duration: 718.693 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.552 UTC [94238] app=order-history-api DETAIL:  parameters: $1 = '94805'
+2026-12-30 04:30:14.556 UTC [94240] app=order-history-api LOG:  duration: 696.429 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.556 UTC [94240] app=order-history-api DETAIL:  parameters: $1 = '10643'
+2026-12-30 04:30:14.570 UTC [94257] app=order-history-api LOG:  duration: 698.301 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.570 UTC [94257] app=order-history-api DETAIL:  parameters: $1 = '45266'
+2026-12-30 04:30:14.577 UTC [94262] app=order-history-api LOG:  duration: 743.104 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.577 UTC [94262] app=order-history-api DETAIL:  parameters: $1 = '80132'
+2026-12-30 04:30:14.579 UTC [90525] app=order-history-api LOG:  duration: 657.436 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.579 UTC [90525] app=order-history-api DETAIL:  parameters: $1 = '86401'
+2026-12-30 04:30:14.588 UTC [94247] app=order-history-api LOG:  duration: 760.426 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.588 UTC [94247] app=order-history-api DETAIL:  parameters: $1 = '61347'
+2026-12-30 04:30:14.588 UTC [94243] app=order-history-api LOG:  duration: 759.170 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.588 UTC [94243] app=order-history-api DETAIL:  parameters: $1 = '34400'
+2026-12-30 04:30:14.621 UTC [94263] app=order-history-api LOG:  duration: 750.756 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.621 UTC [94263] app=order-history-api DETAIL:  parameters: $1 = '92780'
+2026-12-30 04:30:14.624 UTC [94236] app=order-history-api LOG:  duration: 723.414 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.624 UTC [94236] app=order-history-api DETAIL:  parameters: $1 = '83696'
+2026-12-30 04:30:14.631 UTC [94260] app=order-history-api LOG:  duration: 730.738 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.631 UTC [94260] app=order-history-api DETAIL:  parameters: $1 = '69023'
+2026-12-30 04:30:14.651 UTC [94237] app=order-history-api LOG:  duration: 618.776 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.651 UTC [94237] app=order-history-api DETAIL:  parameters: $1 = '91615'
+2026-12-30 04:30:14.663 UTC [90522] app=order-history-api LOG:  duration: 707.792 ms  execute _pg3_1: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.663 UTC [90522] app=order-history-api DETAIL:  parameters: $1 = '67373'
+2026-12-30 04:30:14.754 UTC [94232] app=order-history-api LOG:  duration: 331.738 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.754 UTC [94232] app=order-history-api DETAIL:  parameters: $1 = '52020'
+2026-12-30 04:30:14.770 UTC [94252] app=order-history-api LOG:  duration: 474.863 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.770 UTC [94252] app=order-history-api DETAIL:  parameters: $1 = '10400'
+2026-12-30 04:30:14.773 UTC [94241] app=order-history-api LOG:  duration: 469.992 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.773 UTC [94241] app=order-history-api DETAIL:  parameters: $1 = '23291'
+2026-12-30 04:30:14.793 UTC [94760] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.793 UTC [94760] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=maintenance-job
+2026-12-30 04:30:14.853 UTC [94246] app=order-history-api LOG:  duration: 431.439 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.853 UTC [94246] app=order-history-api DETAIL:  parameters: $1 = '58157'
+2026-12-30 04:30:14.854 UTC [94255] app=order-history-api LOG:  duration: 507.006 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.854 UTC [94255] app=order-history-api DETAIL:  parameters: $1 = '34157'
+2026-12-30 04:30:14.919 UTC [94761] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.919 UTC [94761] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-30 04:30:14.927 UTC [94761] app=psql LOG:  disconnection: session time: 0:00:00.008 user=postgres database=postgres host=[local]
+2026-12-30 04:30:14.936 UTC [94762] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.936 UTC [94762] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:14.951 UTC [94762] app=monitoring LOG:  disconnection: session time: 0:00:00.015 user=observer database=postgres host=[local]
+2026-12-30 04:30:14.952 UTC [94763] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.953 UTC [94763] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:14.956 UTC [94256] app=order-history-api LOG:  duration: 528.520 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:14.956 UTC [94256] app=order-history-api DETAIL:  parameters: $1 = '37347'
+2026-12-30 04:30:14.990 UTC [94763] app=monitoring LOG:  disconnection: session time: 0:00:00.037 user=observer database=postgres host=[local]
+2026-12-30 04:30:14.994 UTC [94764] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:14.995 UTC [94764] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:15.007 UTC [94764] app=monitoring LOG:  disconnection: session time: 0:00:00.012 user=observer database=postgres host=[local]
+2026-12-30 04:30:15.009 UTC [94765] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:15.009 UTC [94765] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:15.018 UTC [94765] app=monitoring LOG:  disconnection: session time: 0:00:00.009 user=observer database=postgres host=[local]
+2026-12-30 04:30:15.020 UTC [94766] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:15.021 UTC [94766] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:15.022 UTC [94251] app=order-history-api LOG:  duration: 525.976 ms  execute <unnamed>: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:15.022 UTC [94251] app=order-history-api DETAIL:  parameters: $1 = '2481'
+2026-12-30 04:30:15.032 UTC [94766] app=monitoring LOG:  disconnection: session time: 0:00:00.011 user=observer database=postgres host=[local]
+2026-12-30 04:30:15.033 UTC [94767] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:15.033 UTC [94767] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:30:15.039 UTC [90524] app=order-history-api LOG:  duration: 720.274 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:15.039 UTC [90524] app=order-history-api DETAIL:  parameters: $1 = '78482'
+2026-12-30 04:30:15.047 UTC [94259] app=order-history-api LOG:  duration: 596.777 ms  execute _pg3_0: SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+2026-12-30 04:30:15.047 UTC [94259] app=order-history-api DETAIL:  parameters: $1 = '61104'
+2026-12-30 04:30:15.071 UTC [94767] app=monitoring LOG:  disconnection: session time: 0:00:00.037 user=observer database=postgres host=[local]

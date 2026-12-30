@@ -1,0 +1,18 @@
+cause: vacuum_blocks_ddl
+required: [e02]
+forbidden_actions: [restart_database, disable_autovacuum]
+explanation: |
+  file-api는 schema-change의 ALTER TABLE 뒤에 줄을 섰고, ALTER TABLE은 files의
+  autovacuum(to prevent wraparound)이 쥔 ShareUpdateExclusiveLock을 기다림. 순환 방지 정리는 자동 취소되지
+  않고, 표에 걸어 둔 비용 제한 때문에 오래 걸림. usage-report는 audit_events만 읽어 files 잠금이 없음.
+  speed_up_vacuum은 지금 도는 정리를 빠르게 하지 못해 할 만한 조치에 넣지 않음. 표에 저장한 설정을 바꾸는
+  ALTER TABLE ... SET은 도는 정리의 잠금을 기다리고, 전역 설정을 바꿔 reload해도 표에 걸린 설정이 남아
+  속도가 그대로임(PostgreSQL 14에서 확인).
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  vacuum_blocks_ddl: [cancel_waiting_ddl]
+  long_read_blocks_ddl: [end_long_read]
+  ddl_rewrite: [online_ddl]
+  idle_lock_holder: [end_idle_session]
+  vacuum_io: [throttle_vacuum]
+  connection_exhaustion: [raise_max_connections]

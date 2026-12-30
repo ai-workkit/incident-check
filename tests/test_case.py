@@ -93,7 +93,7 @@ def test_pending_case(tmp_path):
 def test_shipped_cases():
     """저장소의 사례는 모두 증거가 있고 통과하며 README의 목록과 같음."""
     reports = {d.name: validate(d) for d in find_cases(ROOT / "cases")}
-    assert len(reports) == 7
+    assert len(reports) == 10
     assert not [p for r in reports.values() for p in r.problems]
     assert not [name for name, r in reports.items() if r.pending]
     listed = (ROOT / "README.md").read_text().split("### 바로 돌릴 수 있는 사례")[1].split("###")[0]

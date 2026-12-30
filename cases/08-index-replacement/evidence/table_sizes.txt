@@ -1,0 +1,12 @@
+-- SELECT relname, reltuples::bigint AS rows_estimate, pg_size_pretty(pg_table_size(oid)) AS table_size, pg_size_pretty(pg_indexes_size(oid)) AS indexes_size FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace ORDER BY relname
+relname | rows_estimate | table_size | indexes_size
+carts | 6500 | 368 kB | 416 kB
+coupons | 1 | 16 kB | 32 kB
+customers | 100000 | 5136 kB | 2856 kB
+events | 1500000 | 249 MB | 32 MB
+inventory | 200 | 216 kB | 16 kB
+orders | 2000000 | 131 MB | 43 MB
+payments | 100000 | 5928 kB | 5808 kB
+products | 0 | 8192 bytes | 16 kB
+reviews | 0 | 0 bytes | 24 kB
+shipments | 100000 | 5928 kB | 5064 kB

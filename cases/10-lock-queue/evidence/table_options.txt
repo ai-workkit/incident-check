@@ -1,0 +1,4 @@
+-- SELECT relname, reloptions, age(relfrozenxid) AS xid_age, pg_size_pretty(relpages * 8192::bigint) AS size FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace ORDER BY relname
+relname | reloptions | xid_age | size
+audit_events | NULL | 150280 | 10192 kB
+files | ["autovacuum_freeze_max_age=100000", "autovacuum_vacuum_cost_delay=100", "autovacuum_vacuum_cost_limit=1"] | 150282 | 62 MB

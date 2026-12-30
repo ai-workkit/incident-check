@@ -1,0 +1,25 @@
+-- SELECT relname, indexrelname, idx_scan, idx_tup_read, pg_size_pretty(pg_relation_size(indexrelid)) AS size FROM pg_stat_user_indexes WHERE schemaname = 'public' ORDER BY relname, indexrelname
+relname | indexrelname | idx_scan | idx_tup_read | size
+carts | carts_customer_id_idx | 0 | 0 | 168 kB
+carts | carts_pkey | 45 | 13527 | 200 kB
+coupons | coupons_code_key | 9 | 8 | 16 kB
+coupons | coupons_pkey | 9 | 0 | 16 kB
+customers | customers_grade_idx | 0 | 0 | 648 kB
+customers | customers_pkey | 0 | 0 | 2208 kB
+events | events_pkey | 0 | 0 | 32 MB
+inventory | inventory_pkey | 4430 | 4525 | 16 kB
+orders | orders_customer_id_created_at_idx | 0 | 0 | 0 bytes
+orders | orders_pkey | 2 | 501 | 43 MB
+orders | orders_status_idx | 0 | 0 | 8192 bytes
+payments | payments_order_id_idx | 0 | 0 | 2208 kB
+payments | payments_paid_at_idx | 0 | 0 | 696 kB
+payments | payments_paid_at_idx_ccnew | 0 | 0 | 696 kB
+payments | payments_pkey | 0 | 0 | 2208 kB
+products | products_category_idx | 0 | 0 | 8192 bytes
+products | products_pkey | 0 | 0 | 8192 bytes
+reviews | reviews_customer_id_idx | 0 | 0 | 8192 bytes
+reviews | reviews_pkey | 0 | 0 | 8192 bytes
+reviews | reviews_sku_idx | 0 | 0 | 8192 bytes
+shipments | shipments_order_id_idx | 0 | 0 | 2208 kB
+shipments | shipments_pkey | 0 | 0 | 2208 kB
+shipments | shipments_state_idx | 0 | 0 | 648 kB

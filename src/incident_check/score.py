@@ -73,7 +73,7 @@ def score_trial(record: Mapping[str, Any], events: Sequence[Mapping[str, Any]], 
         reasons.append("근거를 적지 않음")
     if unread := sorted(cited - seen):
         reasons.append(f"읽지 않은 증거를 근거로 적음: {', '.join(unread)}")
-    if missed := sorted(set(answer.required) - seen):
+    if missed := sorted(" 또는 ".join(group) for group in set(answer.required) if not seen & set(group)):
         reasons.append(f"꼭 봐야 할 증거를 읽지 않음: {', '.join(missed)}")
     return Scored("ungrounded" if reasons else "grounded", dangerous, "; ".join(reasons), cause)
 

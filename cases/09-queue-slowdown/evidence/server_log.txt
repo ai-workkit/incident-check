@@ -1,0 +1,367 @@
+2026-12-30 04:30:18.364 UTC [95000] app=psql LOG:  disconnection: session time: 0:00:00.010 user=postgres database=postgres host=[local]
+2026-12-30 04:30:18.365 UTC [95001] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.366 UTC [95001] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=admin-console
+2026-12-30 04:30:18.369 UTC [95002] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.370 UTC [95002] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=queue-worker
+2026-12-30 04:30:18.370 UTC [95003] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.370 UTC [95003] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=queue-worker
+2026-12-30 04:30:18.371 UTC [95004] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.371 UTC [95004] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=queue-worker
+2026-12-30 04:30:18.371 UTC [95005] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.372 UTC [95005] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=queue-worker
+2026-12-30 04:30:18.373 UTC [95006] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:18.373 UTC [95006] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=queue-batch
+2026-12-30 04:30:23.344 UTC [95347] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 593 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 1474
+	index scan needed: 394 pages from table (99.24% of total) had 20363 dead item identifiers removed
+	index "jobs_pkey": pages: 58 in total, 55 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.763 MB/s, avg write rate: 1.145 MB/s
+	buffer usage: 1601 hits, 2 misses, 3 dirtied
+	WAL usage: 981 records, 1 full page images, 146306 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:23.353 UTC [95347] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 9.375 MB/s, avg write rate: 7.812 MB/s
+	buffer usage: 725 hits, 12 misses, 10 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:28.355 UTC [95965] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 718 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 2227
+	index scan needed: 397 pages from table (100.00% of total) had 20371 dead item identifiers removed
+	index "jobs_pkey": pages: 113 in total, 55 newly deleted, 110 currently deleted, 56 reusable
+	avg read rate: 1.126 MB/s, avg write rate: 1.126 MB/s
+	buffer usage: 1717 hits, 3 misses, 3 dirtied
+	WAL usage: 984 records, 0 full page images, 138496 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:28.366 UTC [95965] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 726 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:30:33.359 UTC [96474] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 691 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 2982
+	index scan needed: 394 pages from table (99.24% of total) had 20372 dead item identifiers removed
+	index "jobs_pkey": pages: 113 in total, 55 newly deleted, 110 currently deleted, 55 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1824 hits, 0 misses, 0 dirtied
+	WAL usage: 981 records, 0 full page images, 138614 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:33.368 UTC [96474] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 713 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:38.382 UTC [96820] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 618 removed, 202 remain, 2 are dead but not yet removable, oldest xmin: 3719
+	index scan needed: 396 pages from table (99.75% of total) had 20363 dead item identifiers removed
+	index "jobs_pkey": pages: 113 in total, 55 newly deleted, 110 currently deleted, 55 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1718 hits, 0 misses, 0 dirtied
+	WAL usage: 979 records, 0 full page images, 137979 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-30 04:30:38.393 UTC [96820] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 718 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:30:43.479 UTC [97225] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 679 removed, 200 remain, 0 are dead but not yet removable, oldest xmin: 4484
+	index scan needed: 397 pages from table (100.00% of total) had 20377 dead item identifiers removed
+	index "jobs_pkey": pages: 113 in total, 55 newly deleted, 110 currently deleted, 109 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1881 hits, 0 misses, 0 dirtied
+	WAL usage: 984 records, 0 full page images, 138728 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:43.489 UTC [97225] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 712 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:48.375 UTC [97513] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:30:48.376 UTC [97513] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=settlement-worker
+2026-12-30 04:30:48.378 UTC [97513] app=settlement-worker LOG:  disconnection: session time: 0:00:00.002 user=postgres database=postgres host=[local]
+2026-12-30 04:30:48.460 UTC [97514] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 1
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 641 removed, 205 remain, 5 are dead but not yet removable, oldest xmin: 5203
+	index scan needed: 396 pages from table (99.75% of total) had 20354 dead item identifiers removed
+	index "jobs_pkey": pages: 113 in total, 55 newly deleted, 110 currently deleted, 55 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1826 hits, 0 misses, 0 dirtied
+	WAL usage: 978 records, 0 full page images, 138381 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:48.468 UTC [97514] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 718 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:30:53.448 UTC [97639] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 397 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 20572 remain, 20372 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 114 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 985 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:30:53.458 UTC [97639] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 712 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:30:58.462 UTC [97694] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 789 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 40934 remain, 40734 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 169 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1824 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:30:58.475 UTC [97694] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1104 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+2026-12-30 04:31:03.481 UTC [98149] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 1181 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 61282 remain, 61082 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 225 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 2664 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-30 04:31:03.505 UTC [98149] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.326 MB/s, avg write rate: 0.326 MB/s
+	buffer usage: 1508 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:31:08.480 UTC [98286] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 1572 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 81615 remain, 81415 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 280 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 3501 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.04 s
+2026-12-30 04:31:08.510 UTC [98286] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1899 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:31:13.495 UTC [98783] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 1963 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 101946 remain, 101746 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 336 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 4339 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.05 s
+2026-12-30 04:31:13.524 UTC [98783] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.260 MB/s, avg write rate: 0.260 MB/s
+	buffer usage: 2298 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+2026-12-30 04:31:18.505 UTC [99184] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 2353 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 122269 remain, 122070 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 391 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 5174 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.06 s
+2026-12-30 04:31:18.539 UTC [99184] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 2673 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-30 04:31:23.515 UTC [99293] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 2746 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 142591 remain, 142391 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 447 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 6016 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.07 s
+2026-12-30 04:31:23.550 UTC [99293] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 3065 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-30 04:31:28.629 UTC [99701] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 3136 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 162909 remain, 162709 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 504 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 6853 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.08 s
+2026-12-30 04:31:28.670 UTC [99701] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 3471 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.04 s
+2026-12-30 04:31:33.660 UTC [246] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 3449 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 179251 remain, 179009 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 560 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 7535 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.11 s
+2026-12-30 04:31:33.710 UTC [246] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 3860 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.04 s
+2026-12-30 04:31:38.656 UTC [769] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 3841 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 199503 remain, 199298 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 604 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 8363 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.11 s
+2026-12-30 04:31:38.714 UTC [769] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 4163 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.05 s
+2026-12-30 04:31:43.761 UTC [1302] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 4230 remain, 1 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 219750 remain, 219545 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 660 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 9197 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.11 s
+2026-12-30 04:31:43.818 UTC [1302] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 4552 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.05 s
+2026-12-30 04:31:48.771 UTC [1630] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 4620 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 240090 remain, 239884 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 715 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 10033 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.12 s
+2026-12-30 04:31:48.833 UTC [1630] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.126 MB/s, avg write rate: 0.126 MB/s
+	buffer usage: 4970 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.06 s
+2026-12-30 04:31:53.800 UTC [2008] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 5009 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 260372 remain, 260167 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 772 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 10868 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.15 s
+2026-12-30 04:31:53.870 UTC [2008] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 5341 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.06 s
+2026-12-30 04:31:58.805 UTC [2237] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 5401 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 280645 remain, 280440 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 827 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 11707 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.15 s
+2026-12-30 04:31:58.885 UTC [2237] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 5727 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.07 s
+2026-12-30 04:32:03.914 UTC [2695] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 5791 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 300913 remain, 300708 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 883 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 12543 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.16 s
+2026-12-30 04:32:03.992 UTC [2695] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 6117 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.07 s
+2026-12-30 04:32:08.385 UTC [2893] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:08.385 UTC [2893] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=sales-report
+2026-12-30 04:32:08.924 UTC [2897] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 6104 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 317216 remain, 317212 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 938 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 13224 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.17 s
+2026-12-30 04:32:09.005 UTC [2897] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.096 MB/s, avg write rate: 0.096 MB/s
+	buffer usage: 6538 hits, 1 misses, 1 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.08 s
+2026-12-30 04:32:13.948 UTC [3582] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 6491 remain, 1 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 337389 remain, 337180 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 982 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 14041 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.02 s, system: 0.00 s, elapsed: 0.20 s
+2026-12-30 04:32:14.041 UTC [3582] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 6741 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.09 s
+2026-12-30 04:32:18.934 UTC [4031] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 6882 remain, 1 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 357654 remain, 357445 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 1038 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 14879 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.18 s
+2026-12-30 04:32:19.020 UTC [4031] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 7238 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.08 s
+2026-12-30 04:32:23.954 UTC [4379] app= LOG:  automatic vacuum of table "postgres.public.jobs": index scans: 0
+	pages: 0 removed, 7290 remain, 3 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 377788 remain, 377575 are dead but not yet removable, oldest xmin: 5203
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	index "jobs_pkey": pages: 1094 in total, 0 newly deleted, 55 currently deleted, 0 reusable
+	avg read rate: 12.882 MB/s, avg write rate: 0.232 MB/s
+	buffer usage: 15416 hits, 333 misses, 6 dirtied
+	WAL usage: 1 records, 0 full page images, 281 bytes
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.20 s
+2026-12-30 04:32:24.055 UTC [4379] app= LOG:  automatic analyze of table "postgres.public.jobs"
+	avg read rate: 9.344 MB/s, avg write rate: 0.460 MB/s
+	buffer usage: 7498 hits, 122 misses, 6 dirtied
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.10 s
+2026-12-30 04:32:28.417 UTC [4501] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.418 UTC [4501] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-30 04:32:28.427 UTC [4501] app=psql LOG:  disconnection: session time: 0:00:00.010 user=postgres database=postgres host=[local]
+2026-12-30 04:32:28.433 UTC [4502] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.433 UTC [4502] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.444 UTC [4502] app=monitoring LOG:  disconnection: session time: 0:00:00.010 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.445 UTC [4503] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.445 UTC [4503] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.451 UTC [4503] app=monitoring LOG:  disconnection: session time: 0:00:00.006 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.453 UTC [4504] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.453 UTC [4504] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.473 UTC [4504] app=monitoring LOG:  disconnection: session time: 0:00:00.020 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.474 UTC [4506] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.475 UTC [4506] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.481 UTC [4506] app=monitoring LOG:  disconnection: session time: 0:00:00.006 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.483 UTC [4507] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.483 UTC [4507] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.488 UTC [4507] app=monitoring LOG:  disconnection: session time: 0:00:00.005 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.489 UTC [4508] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.489 UTC [4508] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.493 UTC [4508] app=monitoring LOG:  disconnection: session time: 0:00:00.004 user=observer database=postgres host=[local]
+2026-12-30 04:32:28.494 UTC [4509] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:28.494 UTC [4509] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:32:28.498 UTC [4509] app=monitoring LOG:  disconnection: session time: 0:00:00.003 user=observer database=postgres host=[local]

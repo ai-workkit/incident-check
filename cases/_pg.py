@@ -49,6 +49,10 @@ class Instance:
         )
         return collected(source)[0]
 
+    def rotate_log(self) -> None:
+        """준비 작업(표 만들기, 데이터 채우기)의 로그를 비움. 관찰 구간은 여기서 시작함."""
+        os.truncate(self.log, 0)
+
     def server_log(self) -> str:
         """전부 둠. 줄을 골라내면 LOG에 딸린 DETAIL, STATEMENT나 그 LOG 줄이 빠짐."""
         return self.log.read_text(errors="replace")

@@ -1,0 +1,300 @@
+2026-12-30 04:32:36.067 UTC [4974] app=psql LOG:  disconnection: session time: 0:00:01.233 user=postgres database=postgres host=[local]
+2026-12-30 04:32:36.069 UTC [4987] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.069 UTC [4987] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.070 UTC [4988] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.071 UTC [4988] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.071 UTC [4989] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.071 UTC [4989] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.073 UTC [4990] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.074 UTC [4990] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.075 UTC [4991] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.075 UTC [4993] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.075 UTC [4991] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.076 UTC [4993] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.076 UTC [4992] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.076 UTC [4992] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:36.077 UTC [4994] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:36.077 UTC [4994] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=file-api
+2026-12-30 04:32:39.799 UTC [5335] app= LOG:  automatic vacuum of table "postgres.public.audit_events": index scans: 0
+	pages: 0 removed, 1274 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 199982 remain, 0 are dead but not yet removable, oldest xmin: 807
+	index scan not needed: 0 pages from table (0.00% of total) had 0 dead item identifiers removed
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 79 hits, 0 misses, 0 dirtied
+	WAL usage: 1 records, 0 full page images, 188 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:32:39.837 UTC [5335] app= LOG:  automatic analyze of table "postgres.public.audit_events"
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 1524 hits, 0 misses, 0 dirtied
+	system usage: CPU: user: 0.01 s, system: 0.00 s, elapsed: 0.03 s
+2026-12-30 04:32:39.849 UTC [5335] app= LOG:  automatic vacuum of table "postgres.pg_catalog.pg_statistic": index scans: 1
+	pages: 0 removed, 33 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 114 removed, 425 remain, 0 are dead but not yet removable, oldest xmin: 808
+	index scan needed: 20 pages from table (60.61% of total) had 239 dead item identifiers removed
+	index "pg_statistic_relid_att_inh_index": pages: 5 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 103 hits, 0 misses, 0 dirtied
+	WAL usage: 78 records, 0 full page images, 5744 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:32:46.079 UTC [5754] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:46.079 UTC [5754] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=ingest-worker
+2026-12-30 04:32:46.487 UTC [5754] app=ingest-worker LOG:  disconnection: session time: 0:00:00.408 user=postgres database=postgres host=[local]
+2026-12-30 04:32:46.488 UTC [5804] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:32:46.489 UTC [5804] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-30 04:32:50.509 UTC [5804] app=psql LOG:  disconnection: session time: 0:00:04.021 user=postgres database=postgres host=[local]
+2026-12-30 04:32:54.814 UTC [6331] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150928
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:32:59.813 UTC [6750] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150968
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:00.518 UTC [6763] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:33:00.519 UTC [6763] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=usage-report
+2026-12-30 04:33:04.813 UTC [6973] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:05.556 UTC [7176] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:33:05.557 UTC [7176] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=schema-change
+2026-12-30 04:33:06.558 UTC [7176] app=schema-change LOG:  process 7176 still waiting for AccessExclusiveLock on relation 16385 of database 14225 after 1000.305 ms
+2026-12-30 04:33:06.558 UTC [7176] app=schema-change DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.558 UTC [7176] app=schema-change STATEMENT:  ALTER TABLE files ADD COLUMN checksum text;
+2026-12-30 04:33:06.630 UTC [4994] app=file-api LOG:  process 4994 still waiting for AccessShareLock on relation 16385 of database 14225 after 1002.489 ms
+2026-12-30 04:33:06.630 UTC [4994] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.630 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.642 UTC [4987] app=file-api LOG:  process 4987 still waiting for AccessShareLock on relation 16385 of database 14225 after 1008.446 ms
+2026-12-30 04:33:06.642 UTC [4987] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.642 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.643 UTC [4993] app=file-api LOG:  process 4993 still waiting for AccessShareLock on relation 16385 of database 14225 after 1008.613 ms
+2026-12-30 04:33:06.643 UTC [4993] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.643 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.644 UTC [4989] app=file-api LOG:  process 4989 still waiting for AccessShareLock on relation 16385 of database 14225 after 1006.581 ms
+2026-12-30 04:33:06.644 UTC [4989] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.644 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.654 UTC [4988] app=file-api LOG:  process 4988 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.058 ms
+2026-12-30 04:33:06.654 UTC [4988] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.654 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.655 UTC [4992] app=file-api LOG:  process 4992 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.853 ms
+2026-12-30 04:33:06.655 UTC [4992] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.655 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.682 UTC [4990] app=file-api LOG:  process 4990 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.078 ms
+2026-12-30 04:33:06.682 UTC [4990] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.682 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:06.708 UTC [4991] app=file-api LOG:  process 4991 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.951 ms
+2026-12-30 04:33:06.708 UTC [4991] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4987, 4993, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:06.708 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:09.820 UTC [7221] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:10.628 UTC [4994] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.628 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.634 UTC [4993] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.634 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.634 UTC [4987] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.634 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.639 UTC [4989] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.639 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.654 UTC [4988] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.654 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.654 UTC [4992] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.654 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.682 UTC [4990] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.682 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:10.708 UTC [4991] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:10.708 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.834 UTC [4994] app=file-api LOG:  process 4994 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.400 ms
+2026-12-30 04:33:11.834 UTC [4994] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.834 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.840 UTC [4993] app=file-api LOG:  process 4993 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.474 ms
+2026-12-30 04:33:11.840 UTC [4993] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.840 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.840 UTC [4987] app=file-api LOG:  process 4987 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.464 ms
+2026-12-30 04:33:11.840 UTC [4987] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.840 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.844 UTC [4989] app=file-api LOG:  process 4989 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.341 ms
+2026-12-30 04:33:11.844 UTC [4989] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.844 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.855 UTC [4992] app=file-api LOG:  process 4992 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.433 ms
+2026-12-30 04:33:11.855 UTC [4992] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.855 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.855 UTC [4988] app=file-api LOG:  process 4988 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.355 ms
+2026-12-30 04:33:11.855 UTC [4988] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.855 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.886 UTC [4990] app=file-api LOG:  process 4990 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.958 ms
+2026-12-30 04:33:11.886 UTC [4990] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.886 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:11.913 UTC [4991] app=file-api LOG:  process 4991 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.034 ms
+2026-12-30 04:33:11.913 UTC [4991] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4992, 4988, 4990, 4991.
+2026-12-30 04:33:11.913 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:14.828 UTC [7475] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:15.834 UTC [4994] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.834 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.842 UTC [4993] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.842 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.842 UTC [4987] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.842 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.853 UTC [4989] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.853 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.856 UTC [4992] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.856 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.856 UTC [4988] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.856 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.885 UTC [4990] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.885 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:15.913 UTC [4991] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:15.913 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.036 UTC [4994] app=file-api LOG:  process 4994 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.060 ms
+2026-12-30 04:33:17.036 UTC [4994] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.036 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.051 UTC [4993] app=file-api LOG:  process 4993 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.925 ms
+2026-12-30 04:33:17.051 UTC [4993] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.051 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.051 UTC [4987] app=file-api LOG:  process 4987 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.854 ms
+2026-12-30 04:33:17.051 UTC [4987] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.051 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.056 UTC [4989] app=file-api LOG:  process 4989 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.699 ms
+2026-12-30 04:33:17.056 UTC [4989] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.056 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.058 UTC [4988] app=file-api LOG:  process 4988 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.709 ms
+2026-12-30 04:33:17.058 UTC [4988] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.058 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.061 UTC [4992] app=file-api LOG:  process 4992 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.113 ms
+2026-12-30 04:33:17.061 UTC [4992] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.061 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.092 UTC [4990] app=file-api LOG:  process 4990 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.053 ms
+2026-12-30 04:33:17.092 UTC [4990] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.092 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:17.117 UTC [4991] app=file-api LOG:  process 4991 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.068 ms
+2026-12-30 04:33:17.117 UTC [4991] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4989, 4988, 4992, 4990, 4991.
+2026-12-30 04:33:17.117 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:19.820 UTC [7615] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:21.038 UTC [4994] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.038 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.051 UTC [4993] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.051 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.051 UTC [4987] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.051 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.057 UTC [4989] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.057 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.058 UTC [4988] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.058 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.063 UTC [4992] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.063 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.092 UTC [4990] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.092 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:21.117 UTC [4991] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:21.117 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.247 UTC [4994] app=file-api LOG:  process 4994 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.072 ms
+2026-12-30 04:33:22.247 UTC [4994] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.247 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.258 UTC [4993] app=file-api LOG:  process 4993 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.680 ms
+2026-12-30 04:33:22.258 UTC [4993] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.258 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.258 UTC [4987] app=file-api LOG:  process 4987 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.129 ms
+2026-12-30 04:33:22.258 UTC [4987] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.258 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.260 UTC [4988] app=file-api LOG:  process 4988 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.084 ms
+2026-12-30 04:33:22.260 UTC [4988] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.260 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.261 UTC [4989] app=file-api LOG:  process 4989 still waiting for AccessShareLock on relation 16385 of database 14225 after 1000.168 ms
+2026-12-30 04:33:22.261 UTC [4989] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.261 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.266 UTC [4992] app=file-api LOG:  process 4992 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.251 ms
+2026-12-30 04:33:22.266 UTC [4992] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.266 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.294 UTC [4990] app=file-api LOG:  process 4990 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.114 ms
+2026-12-30 04:33:22.294 UTC [4990] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.294 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:22.321 UTC [4991] app=file-api LOG:  process 4991 still waiting for AccessShareLock on relation 16385 of database 14225 after 1001.550 ms
+2026-12-30 04:33:22.321 UTC [4991] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4989, 4992, 4990, 4991.
+2026-12-30 04:33:22.321 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:24.832 UTC [7966] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:26.247 UTC [4994] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.247 UTC [4994] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.256 UTC [4993] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.256 UTC [4993] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.258 UTC [4987] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.258 UTC [4987] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.260 UTC [4988] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.260 UTC [4988] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.262 UTC [4989] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.262 UTC [4989] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.265 UTC [4992] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.265 UTC [4992] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.294 UTC [4990] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.294 UTC [4990] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:26.320 UTC [4991] app=file-api ERROR:  canceling statement due to statement timeout
+2026-12-30 04:33:26.320 UTC [4991] app=file-api STATEMENT:  SELECT name, size FROM files WHERE id = $1
+2026-12-30 04:33:27.452 UTC [4994] app=file-api LOG:  process 4994 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1001.048 ms
+2026-12-30 04:33:27.452 UTC [4994] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.452 UTC [4994] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.463 UTC [4993] app=file-api LOG:  process 4993 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1001.106 ms
+2026-12-30 04:33:27.463 UTC [4993] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.463 UTC [4993] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.464 UTC [4987] app=file-api LOG:  process 4987 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1000.440 ms
+2026-12-30 04:33:27.464 UTC [4987] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.464 UTC [4987] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.466 UTC [4988] app=file-api LOG:  process 4988 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1000.304 ms
+2026-12-30 04:33:27.466 UTC [4988] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.466 UTC [4988] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.468 UTC [4989] app=file-api LOG:  process 4989 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1000.518 ms
+2026-12-30 04:33:27.468 UTC [4989] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.468 UTC [4989] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.468 UTC [4992] app=file-api LOG:  process 4992 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1000.685 ms
+2026-12-30 04:33:27.468 UTC [4992] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.468 UTC [4992] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.498 UTC [4990] app=file-api LOG:  process 4990 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1000.277 ms
+2026-12-30 04:33:27.498 UTC [4990] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.498 UTC [4990] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:27.527 UTC [4991] app=file-api LOG:  process 4991 still waiting for RowExclusiveLock on relation 16385 of database 14225 after 1001.046 ms
+2026-12-30 04:33:27.527 UTC [4991] app=file-api DETAIL:  Process holding the lock: 5869. Wait queue: 7176, 4994, 4993, 4987, 4988, 4992, 4989, 4990, 4991.
+2026-12-30 04:33:27.527 UTC [4991] app=file-api STATEMENT:  UPDATE files SET size = size + 1 WHERE id = $1
+2026-12-30 04:33:29.818 UTC [8357] app= LOG:  automatic vacuum to prevent wraparound of table "postgres.pg_toast.pg_toast_16385": index scans: 0
+	pages: 0 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 0 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 150976
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	buffer usage: 47 hits, 0 misses, 0 dirtied
+	WAL usage: 0 records, 0 full page images, 0 bytes
+	system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-30 04:33:30.545 UTC [8419] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:33:30.545 UTC [8419] app=[unknown] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-30 04:33:30.548 UTC [8419] app=psql LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+2026-12-30 04:33:30.551 UTC [8420] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:33:30.551 UTC [8420] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:33:30.558 UTC [8420] app=monitoring LOG:  disconnection: session time: 0:00:00.007 user=observer database=postgres host=[local]
+2026-12-30 04:33:30.559 UTC [8421] app=[unknown] LOG:  connection received: host=[local]
+2026-12-30 04:33:30.560 UTC [8421] app=[unknown] LOG:  connection authorized: user=observer database=postgres application_name=monitoring
+2026-12-30 04:33:30.565 UTC [8421] app=monitoring LOG:  disconnection: session time: 0:00:00.005 user=observer database=postgres host=[local]

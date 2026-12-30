@@ -1,0 +1,13 @@
+-- SELECT pid, backend_type, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, (now() - xact_start)::interval(0) AS xact_age, query FROM pg_stat_activity WHERE backend_type IN ('client backend', 'autovacuum worker') AND pid <> pg_backend_pid() ORDER BY xact_start NULLS LAST, pid
+pid | backend_type | application_name | state | wait_event_type | wait_event | blocked_by | xact_age | query
+5869 | autovacuum worker |  | active | Timeout | VacuumDelay | [] | 0:00:41 | autovacuum: VACUUM public.files (to prevent wraparound)
+6763 | client backend | usage-report | active | Timeout | PgSleep | [] | 0:00:30 | SELECT pg_sleep(60)
+7176 | client backend | schema-change | active | Lock | relation | [5869] | 0:00:25 | ALTER TABLE files ADD COLUMN checksum text;
+4994 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4993 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4987 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4988 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4992 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4989 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4990 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1
+4991 | client backend | file-api | active | Lock | relation | [7176] | 0:00:04 | UPDATE files SET size = size + 1 WHERE id = $1

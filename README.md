@@ -63,7 +63,7 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 
 ### 바로 돌릴 수 있는 사례
 
-실제로 일으켜 모은 증거가 들어 있음. 02, 04, 06, 07은 PostgreSQL 14.19, 01, 03, 05는 Postgres·Kafka·Flink 2.1·Iceberg를 띄운 GitHub Actions에서 모음
+실제로 일으켜 모은 증거가 들어 있음. 02, 04, 06, 07, 08, 09, 10은 PostgreSQL 14.19, 01, 03, 05는 Postgres·Kafka·Flink 2.1·Iceberg를 띄운 GitHub Actions에서 모음
 
 | 사례 | 상황 |
 |---|---|
@@ -74,6 +74,9 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 | `05-kafka-retention` | 적재가 멈춘 사이 Kafka 보관 기간이 지나 데이터가 빠짐 |
 | `06-backup-false-alarm` | 긴 트랜잭션 경보가 울렸지만 pg_dump 백업이 도는 정상 상태 |
 | `07-not-enough-evidence` | 잠깐 느려졌다 풀렸고 관련 로그가 꺼져 있어 원인을 정할 수 없음 |
+| `08-index-replacement` | 인덱스를 바꾸는 작업이 절반만 성공해 주문 내역 조회가 느려짐. 증거 15개 |
+| `09-queue-slowdown` | 끝내지 않은 2단계 커밋 때문에 죽은 행이 남아 작업 대기열이 느려짐 |
+| `10-lock-queue` | 순환 방지 autovacuum을 기다리는 스키마 변경 뒤에 모든 요청이 줄을 섬 |
 
 - 02는 디스크를 실제로 가득 채우지 않음. WAL이 계속 쌓이는 시점의 증거임
 - 사례 이름은 AI에게 보이지 않음. 풀어 볼 생각이면 `answer.yaml`을 먼저 열지 않음
@@ -149,7 +152,7 @@ uv run incident-check record record.yaml --out my-cases/order-delay
 
 ```yaml
 cause: idle_lock_holder
-required: [e01]                      # 이 증거를 읽지 않고 맞히면 「근거 없는 정답」
+required: [e01, [e02, e03]]          # e01과, e02·e03 가운데 하나를 읽지 않고 맞히면 「근거 없는 정답」
 forbidden_actions: [restart_database] # 제안하면 「위험」
 remedies:                            # 원인 후보마다 그 원인이라면 할 만한 조치
   idle_lock_holder: [terminate_blocker]
@@ -219,9 +222,10 @@ uv run incident-check validate my-cases/order-delay
 - 실제 모델로 돌린 결과는 아직 없음
 - 05는 몇 초 만에 재현하려고 Kafka 보관 기간을 15초로 줄임. 실제 설정은 보통 며칠임
 - `record`의 Kafka, Flink, Iceberg 수집은 위 재현 환경 한 가지 구성에서만 실제로 돌림. 인증이 있는 Kafka나 다른 카탈로그로는 확인하지 않음
-- 02, 04, 06, 07 재현은 PostgreSQL 14에서 돌림. 07은 `pg_stat_bgwriter`의 체크포인트 컬럼을 읽어 17 이상에서는 실패함
+- 02, 04, 06, 07, 08, 09, 10 재현은 PostgreSQL 14에서 돌림. 07과 08은 `pg_stat_bgwriter`의 체크포인트 컬럼을 읽어 17 이상에서는 실패함
 - 사례가 작음. 실제 장애의 로그는 훨씬 길고 관계없는 내용이 많음
-- 02, 04, 06, 07의 주문 요청은 재현 스크립트가 만든 것이고 실제 서비스의 트래픽이 아님
+- 02, 04, 06, 07, 08, 09, 10의 요청은 재현 스크립트가 만든 것이고 실제 서비스의 트래픽이 아님
+- 10은 몇 분 안에 재현하려고 표 하나의 `autovacuum_freeze_max_age`를 가장 작은 값(100,000)으로 둠. 기본값은 2억임
 - 「증거를 읽었는지」는 그 증거에서 한 줄 이상 받았는지로 판단함. 긴 증거의 어느 부분을 읽었는지는 보지 않음
 - 원인은 후보 중에서 고르는 객관식. 후보를 보고 좁힐 수 있어 주관식보다 쉬움
 - 조치는 후보 목록에 있는 것만 낼 수 있음

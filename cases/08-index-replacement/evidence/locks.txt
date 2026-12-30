@@ -1,0 +1,8 @@
+-- SELECT l.pid, a.application_name, l.locktype, l.relation::regclass AS relation, l.mode, l.granted FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE NOT l.granted OR l.pid IN (SELECT unnest(pg_blocking_pids(pid)) FROM pg_stat_activity) ORDER BY l.granted, l.pid
+pid | application_name | locktype | relation | mode | granted
+94760 | maintenance-job | virtualxid | NULL | ShareLock | False
+94262 | order-history-api | relation | orders_customer_id_created_at_idx | AccessShareLock | True
+94262 | order-history-api | relation | orders_status_idx | AccessShareLock | True
+94262 | order-history-api | relation | orders_pkey | AccessShareLock | True
+94262 | order-history-api | relation | orders | AccessShareLock | True
+94262 | order-history-api | virtualxid | NULL | ExclusiveLock | True

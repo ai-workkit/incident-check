@@ -1,0 +1,12 @@
+-- SELECT relname, seq_scan, seq_tup_read, idx_scan, n_live_tup, n_dead_tup, n_mod_since_analyze, last_autovacuum::time(0), last_autoanalyze::time(0), last_analyze::time(0) FROM pg_stat_user_tables WHERE schemaname = 'public' ORDER BY relname
+relname | seq_scan | seq_tup_read | idx_scan | n_live_tup | n_dead_tup | n_mod_since_analyze | last_autovacuum | last_autoanalyze | last_analyze
+carts | 14 | 45000 | 45 | 5000 | 1500 | 1500 | 04:30:12 | 04:30:12 | 04:29:12
+coupons | 20 | 16 | 18 | 1 | 0 | 0 | NULL | NULL | 04:30:14
+customers | 2 | 0 | 0 | 100000 | 0 | 0 | 04:29:11 | NULL | 04:29:11
+events | 19 | 27000000 | 0 | 1500000 | 0 | 0 | NULL | NULL | 04:29:11
+inventory | 29 | 5600 | 4430 | 200 | 265 | 197 | 04:30:12 | 04:30:12 | 04:29:10
+orders | 463 | 925875864 | 2 | 2004458 | 500 | 4958 | NULL | NULL | 04:29:11
+payments | 21 | 1800000 | 0 | 100000 | 0 | 0 | 04:29:11 | NULL | 04:29:11
+products | 2 | 0 | 0 | 0 | 0 | 0 | NULL | NULL | 04:29:12
+reviews | 3 | 0 | 0 | 0 | 0 | 0 | NULL | NULL | 04:29:12
+shipments | 3 | 0 | 0 | 100000 | 0 | 0 | NULL | NULL | 04:29:12

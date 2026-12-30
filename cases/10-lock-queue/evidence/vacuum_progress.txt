@@ -1,0 +1,3 @@
+-- SELECT pid, relid::regclass AS relation, phase, heap_blks_total, heap_blks_scanned FROM pg_stat_progress_vacuum
+pid | relation | phase | heap_blks_total | heap_blks_scanned
+5869 | files | scanning heap | 7903 | 2614

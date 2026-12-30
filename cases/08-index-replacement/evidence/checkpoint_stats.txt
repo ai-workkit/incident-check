@@ -1,0 +1,3 @@
+-- SELECT checkpoints_timed, checkpoints_req, buffers_checkpoint, buffers_backend, maxwritten_clean FROM pg_stat_bgwriter
+checkpoints_timed | checkpoints_req | buffers_checkpoint | buffers_backend | maxwritten_clean
+0 | 2 | 7683 | 167265 | 39
