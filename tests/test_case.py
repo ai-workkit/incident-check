@@ -209,14 +209,34 @@ def test_escaped_and_cut_secrets(secret):
             "<name>a.password</name><value>\n  fake-pw\n</property>",
             "<name>a.password</name><value>\n  <가림>\n</property>",
         ),
-        ("<password><![CDATA[\n  fake-pw\n", "<password><![CDATA[\n  <가림>\n"),
+        ("<password><![CDATA[\n  fake-pw\n", "<password><가림>\n"),
         ('{"c": "<password>\\n  fake-pw', '{"c": "<password>\\n  <가림>'),
-        # 다음 줄에서 주석이나 감싸는 태그 뒤에 값이 있음. 진짜 줄바꿈과 글자 \n
-        ("<token>\n <value>fake-pw", "<token>\n <value><가림>"),
-        ("<token>\\n <value>fake-pw", "<token>\\n <value><가림>"),
-        ("<password>\n<!-- 주석 --> fake-pw", "<password>\n<!-- 주석 --> <가림>"),
-        ("<password>\\n<!-- 주석 --> fake-pw", "<password>\\n<!-- 주석 --> <가림>"),
-        ("<password>\n  <user>fake-pw</user>\n", "<password>\n  <user><가림></user>\n"),
+        # 닫는 태그가 없으면 줄을 통째로 가림. 진짜 줄바꿈과 글자 \n
+        ("<token>\n <value>fake-pw", "<token>\n <가림>"),
+        ("<token>\\n <value>fake-pw", "<token>\\n <가림>"),
+        ("<password>\n<!-- 주석 --> fake-pw", "<password>\n<가림>"),
+        ("<password>\\n<!-- 주석 --> fake-pw", "<password>\\n<가림>"),
+        ("<password>\n  <user>fake-pw</user>\n", "<password>\n  <가림>\n"),
+        ("<password>\n<![CDATA[가짜</b>값", "<password>\n<가림>"),
+        ("<password>\\n<![CDATA[가짜</b>값", "<password>\\n<가림>"),
+        ("<password><!-- 가짜값 -->\n다음", "<password><가림>"),
+        ("<password><!-- 가짜값 -->\\n다음", "<password><가림>"),
+        ("<password><Ab9 x>\n다음", "<password><가림>"),
+        ("<password><Ab9 x>\\n다음", "<password><가림>"),
+        ("<password>\n<!-- c -->\n</property>", "<password>\n<가림>\n</property>"),
+        # 살아 있는 값 앞에 주석으로 막은 태그
+        ("<password><!-- <password>옛값</password> --> 새값</password>", "<password><가림>"),
+        ("<password><!-- <password>옛값</password> --> 새값", "<password><가림>"),
+        (
+            "<password>\n<!-- <password>옛값</password> --> 새값\n</password>",
+            "<password>\n<가림>\n</password>",
+        ),
+        ("<password>\\n<!-- <password>옛값</password> --> 새값", "<password>\\n<가림>"),
+        (
+            "<password>\n<!-- <password>옛값</password> -->\n새값\n</password>",
+            "<password>\n<가림>\n</password>",
+        ),
+        ("<password>\\n<!-- <password>옛값</password> -->\\n새값", "<password>\\n<가림>"),
         # JSON 글 속의 XML
         ('{"c": "<password>fake-pw</password>", "n": 1}', '{"c": "<password><가림></password>", "n": 1}'),
         (
@@ -245,8 +265,6 @@ def test_xml_secrets(text, shown):
         '<password nil="true" /> ok',
         "<password></password> ok",
         "<password>\n  </property>\n",
-        "<password>\n<!-- c -->\n</property>",
-        "<password>\\n <value><\\/value>",
         "<name>a.password</name><value>\n</property>\n",
         '{"c": "<password>\\n<\\/property>"}',
         "<password>\n\n",
@@ -275,6 +293,8 @@ LONG_UNITS = [
     "<name>password</name>", "<name>password</name><value>", "<name>password", "<name>",
     "<password>\n<a ", "<password><![CDATA[\n", "<password>\\n",
     "<password>\n<a>", "<password>\n<!--", "<password>\n<!---->", "<password>\\n<a>",
+    "<password>\n<!---->\n", "<!---->\n<password>\n", "<password><a>\n", "<password>\n</a>",
+    "<password>\n<a>\n",
 ]  # fmt: skip
 
 
