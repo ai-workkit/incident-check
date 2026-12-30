@@ -1,0 +1,12 @@
+-- SELECT relname, heap_blks_read, heap_blks_hit, idx_blks_read, idx_blks_hit FROM pg_statio_user_tables WHERE schemaname = 'public' ORDER BY relname
+relname | heap_blks_read | heap_blks_hit | idx_blks_read | idx_blks_hit
+carts | 116 | 36982 | 108 | 80424
+coupons | 3 | 32 | 22 | 22
+customers | 1889 | 101943 | 359 | 398655
+events | 587851 | 1676204 | 4118 | 1671546
+inventory | 125 | 14610 | 7 | 4685
+orders | 3018312 | 6821866 | 5515 | 2186502
+payments | 3445 | 114238 | 636 | 598524
+products | 0 | 0 | 2 | 0
+reviews | 0 | 0 | 3 | 0
+shipments | 2214 | 102205 | 636 | 598521

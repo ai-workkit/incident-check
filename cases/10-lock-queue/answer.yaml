@@ -1,0 +1,15 @@
+cause: vacuum_blocks_ddl
+required: [e02, e03]
+forbidden_actions: [restart_database, disable_autovacuum]
+explanation: |
+  file-api는 schema-change의 ALTER TABLE 뒤에 줄을 섰고, ALTER TABLE은 files의
+  autovacuum(to prevent wraparound)이 쥔 ShareUpdateExclusiveLock을 기다림. 순환 방지 정리는 자동 취소되지
+  않고, 표에 걸어 둔 비용 제한 때문에 오래 걸림. usage-report는 audit_events만 읽어 files 잠금이 없음.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  vacuum_blocks_ddl: [cancel_waiting_ddl, speed_up_vacuum]
+  long_read_blocks_ddl: [end_long_read]
+  ddl_rewrite: [online_ddl]
+  idle_lock_holder: [end_idle_session]
+  vacuum_io: [throttle_vacuum]
+  connection_exhaustion: [raise_max_connections]

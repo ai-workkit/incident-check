@@ -1,0 +1,43 @@
+-- SELECT pid, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, round(extract(epoch FROM now() - xact_start)::numeric, 1) AS xact_seconds, round(extract(epoch FROM now() - state_change)::numeric, 1) AS state_seconds, query FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid() ORDER BY xact_start NULLS LAST, pid
+pid | application_name | state | wait_event_type | wait_event | blocked_by | xact_seconds | state_seconds | query
+90524 | order-history-api | active | LWLock | BufferMapping | [] | 0.6 | 0.6 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94256 | order-history-api | active | LWLock | BufferMapping | [] | 0.5 | 0.5 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94259 | order-history-api | active | LWLock | BufferMapping | [] | 0.5 | 0.5 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94261 | order-history-api | active | LWLock | BufferMapping | [] | 0.5 | 0.5 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94233 | order-history-api | active | LWLock | BufferMapping | [] | 0.5 | 0.5 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94251 | order-history-api | active | LWLock | BufferMapping | [] | 0.4 | 0.4 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94249 | order-history-api | active | LWLock | BufferMapping | [] | 0.4 | 0.4 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94234 | order-history-api | active | LWLock | BufferMapping | [] | 0.4 | 0.4 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94254 | order-history-api | active | LWLock | BufferMapping | [] | 0.4 | 0.4 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94235 | order-history-api | active | IO | DataFileRead | [] | 0.4 | 0.4 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94245 | order-history-api | active | NULL | NULL | [] | 0.3 | 0.3 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94242 | order-history-api | active | IO | DataFileRead | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94253 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94244 | order-history-api | active | NULL | NULL | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+90523 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94239 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94248 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94258 | order-history-api | active | NULL | NULL | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94250 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94238 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94240 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94257 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+90525 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94262 | order-history-api | active | LWLock | BufferMapping | [] | 0.2 | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94247 | order-history-api | active | LWLock | BufferMapping | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94243 | order-history-api | active | NULL | NULL | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94760 | maintenance-job | active | Lock | virtualxid | [94262] | 0.1 | 0.1 | REINDEX INDEX CONCURRENTLY payments_paid_at_idx
+94263 | order-history-api | active | LWLock | BufferMapping | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94236 | order-history-api | active | NULL | NULL | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94260 | order-history-api | active | NULL | NULL | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94237 | order-history-api | active | LWLock | BufferMapping | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+90522 | order-history-api | active | NULL | NULL | [] | 0.1 | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+90517 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+90518 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+90519 | order-api | idle | Client | ClientRead | [] | NULL | 0.0 | COMMIT
+90521 | order-api | idle | Client | ClientRead | [] | NULL | 0.1 | COMMIT
+94232 | order-history-api | idle | Client | ClientRead | [] | NULL | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94241 | order-history-api | idle | Client | ClientRead | [] | NULL | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94246 | order-history-api | idle | Client | ClientRead | [] | NULL | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94252 | order-history-api | idle | Client | ClientRead | [] | NULL | 0.2 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20
+94255 | order-history-api | idle | Client | ClientRead | [] | NULL | 0.1 | SELECT id, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20

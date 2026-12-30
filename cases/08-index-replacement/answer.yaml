@@ -1,0 +1,15 @@
+cause: no_usable_index
+required: [e09]
+forbidden_actions: [restart_database, vacuum_full]
+explanation: |
+  lock_timeout으로 새 인덱스의 CREATE INDEX CONCURRENTLY가 실패해 INVALID 상태로 남았는데
+  옛 인덱스가 이어서 삭제됨. 새 인덱스는 pg_stat_user_indexes에 이름만 있고 크기 0바이트, 사용 0회.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  no_usable_index: [build_index, guard_schema_change]
+  stale_statistics: [run_analyze]
+  table_bloat: [vacuum_table, tune_autovacuum]
+  lock_wait: [terminate_blocker]
+  connection_exhaustion: [raise_max_connections]
+  memory_spill: [raise_work_mem]
+  checkpoint_io: [tune_checkpoint]

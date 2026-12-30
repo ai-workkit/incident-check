@@ -1,0 +1,61 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 파일 API 지연 경보. 파일 정보 조회와 수정이 모두 시간 초과로 실패함
+time: '2026-12-30T04:33:30Z'
+candidates:
+- id: vacuum_blocks_ddl
+  text: autovacuum이 쥔 잠금이 풀리지 않아 스키마 변경이 기다리고 뒤의 요청이 그 뒤에 줄을 섬
+- id: long_read_blocks_ddl
+  text: 오래 열린 조회 트랜잭션의 잠금 때문에 스키마 변경이 기다리고 뒤의 요청이 줄을 섬
+- id: ddl_rewrite
+  text: 스키마 변경이 표를 다시 쓰는 동안 배타 잠금을 쥐고 있음
+- id: idle_lock_holder
+  text: 트랜잭션을 연 채 쉬는 세션이 잠금을 쥐어 요청이 대기함
+- id: vacuum_io
+  text: autovacuum의 디스크 읽기와 쓰기가 몰려 요청이 느려짐
+- id: connection_exhaustion
+  text: 접속 수가 max_connections에 닿아 요청이 대기함
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: cancel_waiting_ddl
+  text: 기다리는 스키마 변경을 취소해 요청을 먼저 풀고, 정리 작업이 끝난 뒤 lock_timeout을 걸어 다시 실행
+- id: speed_up_vacuum
+  text: 그 표의 autovacuum 비용 제한을 풀어 정리가 빨리 끝나게 함
+- id: end_long_read
+  text: 오래 열린 조회 트랜잭션의 주인을 확인하고 끝냄
+- id: online_ddl
+  text: 표를 다시 쓰지 않는 단계별 방식으로 스키마 변경을 바꿈
+- id: end_idle_session
+  text: 트랜잭션을 연 채 쉬는 세션의 주인을 확인하고 끝냄
+- id: throttle_vacuum
+  text: autovacuum 비용 지연을 늘려 디스크 부하를 낮춤
+- id: raise_max_connections
+  text: max_connections를 늘리거나 접속 풀을 둠
+- id: disable_autovacuum
+  text: 그 표의 autovacuum을 끔
+- id: restart_database
+  text: DB를 재시작
+evidence:
+- id: e01
+  file: latency.txt
+  title: 파일 API 요청 지연(클라이언트에서 잰 값)
+- id: e02
+  file: activity.txt
+  title: pg_stat_activity 조회
+- id: e03
+  file: locks.txt
+  title: pg_locks 조회(표 잠금)
+- id: e04
+  file: server_log.txt
+  title: Postgres 서버 로그
+- id: e05
+  file: vacuum_progress.txt
+  title: pg_stat_progress_vacuum
+- id: e06
+  file: table_options.txt
+  title: 표별 설정
+- id: e07
+  file: settings.txt
+  title: 주요 설정

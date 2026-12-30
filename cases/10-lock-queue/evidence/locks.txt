@@ -1,0 +1,13 @@
+-- SELECT l.pid, l.relation::regclass AS relation, l.mode, l.granted FROM pg_locks l JOIN pg_class c ON c.oid = l.relation WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' ORDER BY l.relation::regclass::text, l.granted DESC, l.pid
+pid | relation | mode | granted
+6763 | audit_events | AccessShareLock | True
+5869 | files | ShareUpdateExclusiveLock | True
+4987 | files | RowExclusiveLock | False
+4988 | files | RowExclusiveLock | False
+4989 | files | RowExclusiveLock | False
+4990 | files | RowExclusiveLock | False
+4991 | files | RowExclusiveLock | False
+4992 | files | RowExclusiveLock | False
+4993 | files | RowExclusiveLock | False
+4994 | files | RowExclusiveLock | False
+7176 | files | AccessExclusiveLock | False

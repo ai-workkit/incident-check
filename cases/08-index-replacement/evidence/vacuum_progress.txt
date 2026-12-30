@@ -1,0 +1,3 @@
+-- SELECT (SELECT count(*) FROM pg_stat_progress_vacuum) AS vacuum_running, (SELECT count(*) FROM pg_stat_progress_create_index) AS create_index_running, (SELECT count(*) FROM pg_stat_progress_analyze) AS analyze_running
+vacuum_running | create_index_running | analyze_running
+0 | 1 | 0
