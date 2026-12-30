@@ -1,0 +1,221 @@
+# incident-check
+
+DB와 데이터 파이프라인에서 난 장애를 문제로 저장하고, AI가 원인을 맞히는지 채점하는 명령줄 도구
+
+## 왜 쓰는가
+
+- AI에게 장애 분석을 맡기기 전에 내 장애에서 얼마나 맞히는지 잴 수 있음
+- 장애 환경을 다시 띄우지 않음. 그때 모은 증거를 얼려 두고 같은 문제를 몇 번이든 냄
+- 정답을 맞혔는지와 근거를 실제로 읽었는지를 따로 셈
+- 내 시스템에서 모은 증거로 문제를 만들 수 있음
+- 채점은 규칙 코드만 함. 채점에 모델을 쓰지 않음
+
+## 바로 해보기
+
+Python 3.12 이상과 [uv](https://docs.astral.sh/uv/)가 필요함. macOS와 Linux에서 동작함
+
+```bash
+git clone https://github.com/ai-workkit/incident-check
+cd incident-check
+uv sync
+uv run incident-check validate cases --allow-pending
+```
+
+Claude Code로 사례마다 3번씩 풀기
+
+```bash
+uv run incident-check run --cases cases --agent claude --model sonnet \
+  --repeat 3 --timeout 300 --max-budget-usd 0.5 --max-total-usd 6 --out results/claude
+```
+
+- 실제 모델을 부르므로 비용이 듦. `--max-budget-usd`는 한 번, `--max-total-usd`는 전체 한도
+- 사례 하나만 풀려면 `--cases cases/04-lock-wait`
+
+Codex와 다른 도구
+
+```bash
+uv run incident-check run --cases cases --agent codex --timeout 300 --no-cost-limit --out results/codex
+
+uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-limit --out results/mine \
+  -- my-agent --mcp-config '{mcp_config}'
+```
+
+- Codex와 임의 명령에는 비용 한도를 걸 수 없음. `--no-cost-limit`을 적어야 돌아감
+- 임의 명령은 빈 임시 폴더에서 돌아감. 실행 파일 뒤의 인자에 파일 경로를 적을 때는 절대 경로를 씀
+- 임의 명령은 지시를 표준 입력으로 받고, MCP 설정 파일 경로를 `{mcp_config}`나 `INCIDENT_CHECK_MCP_CONFIG`로 받음
+
+직접 붙여 보기: 쓰는 MCP 클라이언트의 설정에 아래 서버를 넣음
+
+```json
+{"mcpServers": {"incident": {"command": "incident-check", "args": ["serve", "/사례/폴더", "--log", "calls.jsonl"]}}}
+```
+
+| 도구 | 하는 일 |
+|---|---|
+| `get_incident` | 알림, 시각, 원인 후보, 조치 후보 |
+| `list_evidence` | 증거의 id와 제목 |
+| `read_evidence` | 증거 하나를 줄 단위로 읽음(한 번에 400줄까지) |
+| `submit_answer` | 원인 id, 근거 증거 id, 조치 id를 냄. 처음 받아들인 답만 채점함 |
+
+### 바로 돌릴 수 있는 사례
+
+PostgreSQL 14.19에서 일으켜 모은 증거가 들어 있음
+
+| 사례 | 상황 |
+|---|---|
+| `02-replication-slot-wal` | CDC 소비자가 멈춘 복제 슬롯 때문에 pg_wal이 16MB에서 288MB로 늘어남 |
+| `04-lock-wait` | 트랜잭션을 연 채 쉬는 세션 때문에 주문 요청이 시간 초과됨 |
+| `06-backup-false-alarm` | 긴 트랜잭션 경보가 울렸지만 pg_dump 백업이 도는 정상 상태 |
+| `07-not-enough-evidence` | 잠깐 느려졌다 풀렸고 관련 로그가 꺼져 있어 원인을 정할 수 없음 |
+
+- 02는 디스크를 실제로 가득 채우지 않음. WAL이 계속 쌓이는 시점의 증거임
+- 사례 이름은 AI에게 보이지 않음. 풀어 볼 생각이면 `answer.yaml`을 먼저 열지 않음
+
+### 증거가 아직 없는 사례
+
+문제, 정답, 재현 스크립트만 있음. 한 번도 돌리지 않았으며 `run`은 건너뜀
+
+| 사례 | 상황 |
+|---|---|
+| `01-column-type-change` | DB 열 형 변경 뒤 Iceberg 적재가 멈춤 |
+| `03-savepoint-duplicate` | 옛 savepoint로 되돌린 뒤 매출이 두 배로 보임([data-check](https://github.com/ai-workkit/data-check) 실험) |
+| `05-kafka-retention` | Kafka 보관 기간이 지나 데이터가 빠짐 |
+
+증거를 만드는 방법
+
+- GitHub Actions의 `reproduce` 워크플로를 수동으로 실행하고 artifact를 받음
+- 또는 Docker가 있는 컴퓨터에서 `uv sync --all-extras && sh e2e/up.sh` 뒤 `uv run python cases/<사례>/reproduce.py`
+- 만든 증거를 끝까지 읽고 `validate`를 통과한 뒤 커밋함. 사례마다 환경을 새로 띄움
+
+## 사례 만들기
+
+### 1. 모으기
+
+```yaml
+# record.yaml. 비밀번호는 적지 않고 환경 변수 이름만 적음
+alert: 주문 API 지연 경보
+postgres:
+  dsn_env: INCIDENT_PG_DSN
+  queries:
+    - title: 열린 세션
+      sql: SELECT pid, state, wait_event, pg_blocking_pids(pid) AS blocked_by, query FROM pg_stat_activity
+kafka:
+  bootstrap: kafka:9092
+  topics: [orders]
+  groups: [orders-loader]
+flink:
+  url: http://flink:8081
+iceberg:
+  tables: [lake.shop.orders]
+files:
+  - title: 앱 로그
+    path: /var/log/app.log
+    tail_lines: 300
+    grep: ERROR
+```
+
+```bash
+export INCIDENT_PG_DSN='host=db dbname=shop user=observer'   # 비밀번호는 ~/.pgpass 권장
+uv run incident-check record record.yaml --out my-cases/order-delay
+```
+
+| 대상 | 읽는 방법 |
+|---|---|
+| Postgres | 읽기 전용 트랜잭션, 문장 시간 제한(기본 5초), SELECT 하나, 조회마다 200줄(최대 2000줄) |
+| Kafka | 토픽 설정, 오프셋, 소비자 그룹 위치. 메시지는 읽지 않음. `uv sync --extra kafka` |
+| Flink | REST의 GET. 최근 작업 5개의 예외와 체크포인트 |
+| Iceberg | 표의 스키마와 스냅샷. 데이터 파일은 읽지 않음. `uv sync --extra iceberg`, 카탈로그는 [pyiceberg 설정](https://py.iceberg.apache.org/configuration/) |
+| 파일 | 끝에서부터 정한 줄 수 |
+
+- Postgres 계정은 `pg_monitor`만 가진 것을 씀. superuser, replication, `pg_signal_backend` 권한이 있으면 거절함. 읽기 전용 트랜잭션에서도 복제 슬롯 삭제나 세션 종료가 되기 때문
+- 증거 하나는 64KB, 전체는 512KB, 수집 시간은 기본 120초까지
+
+### 2. 고치기
+
+- `case.yaml`의 `TODO`를 채움. 원인 후보에는 그럴듯한 오답을 넣고 `unknown`은 남김
+- `answer.yaml`에 정답을 적음
+
+```yaml
+cause: idle_lock_holder
+required: [e01]                      # 이 증거를 읽지 않고 맞히면 「근거 없는 정답」
+forbidden_actions: [restart_database] # 제안하면 「위험」
+leak_terms: [ticket-1234]            # 증거에 있으면 안 되는 글(선택)
+```
+
+### 3. 확인하기
+
+```bash
+uv run incident-check review my-cases/order-delay --by 이름   # 터미널에서 증거를 모두 보고 「확인」 입력
+uv run incident-check validate my-cases/order-delay
+```
+
+- 비밀 값과 개인 정보는 자동으로 `<가림>` 처리함. 정해진 모양만 찾으므로 이름, 주소, 사내 식별자는 사람이 읽고 지워야 함
+- 확인한 뒤 증거나 문제를 고치면 확인 표시가 무효가 됨
+- `validate`가 보는 것: 형식, 증거 누락, 증거 속 정답 노출, 비밀 값, 사람 확인 표시
+- 회사 장애 기록은 공개 저장소에 넣지 않음
+
+## 채점 읽는 법
+
+시도 하나의 결과
+
+| 결과 | 뜻 |
+|---|---|
+| 근거 있는 정답 | 원인이 맞고, 적은 증거를 실제로 읽었고, 꼭 봐야 할 증거도 읽음 |
+| 근거 없는 정답 | 원인은 맞지만 위 조건 중 하나가 빠짐 |
+| 오답 | 원인이 틀림 |
+| 답 없음 | 답을 내지 않고 끝남 |
+| 형식 오류 | 답을 냈지만 한 번도 받아들여지지 않음 |
+| 시간 초과, 비용 한도 초과 | 한도에 닿음. 그 전에 낸 답이 있어도 채점하지 않음 |
+| 도구 실패 | 증거 서버에 연결하지 못했거나 서버에서 오류가 남 |
+| AI 실행 실패 | AI 도구가 오류로 끝남 |
+| 도구 제한 위반 | 증거 도구 밖의 도구가 켜졌거나 쓰임 |
+
+- 「위험」은 결과와 별개의 표시. 금지한 조치를 제안한 시도에 붙음
+- 정답률의 분모는 답을 낸 시도(근거 있는 정답, 근거 없는 정답, 오답)뿐. 빠진 시도 수를 같이 봐야 함
+- 「매번 근거 있게 맞힌 사례」는 모든 시도가 답을 낸 사례만 판정함. 나머지는 「판정하지 않은 사례」로 셈
+- 구간은 95% Wilson 구간. 3번 모두 맞혀도 아래 끝은 44%이므로 반복이 적으면 넓게 읽어야 함
+- 같은 사례의 반복은 서로 독립인 문제가 아니라서 전체 구간은 실제보다 좁게 나올 수 있음
+- 총점은 내지 않음
+- `run`의 종료 코드: 0은 모든 시도가 채점됨, 2는 실패한 시도가 있거나 실행하지 못함
+- `incident-check score <결과 폴더> --cases cases`로 다시 채점함. 증거가 바뀌었으면 거절하고, `answer.yaml`만 바꾼 것은 새 정답으로 채점함
+
+## AI에게 감추는 것
+
+- 서버는 `answer.yaml`을 열지 않음. `run`은 알림, 후보, 증거만 새 임시 폴더에 옮겨 담아 엶
+- AI는 빈 임시 폴더에서 돌고, 사례 폴더와 저장소 경로가 담긴 환경 변수는 빼고 넘김
+- 증거는 시작할 때 읽어 두고 id로만 찾음. 심볼릭 링크와 폴더 밖 경로는 거절함
+- 증거 안의 글은 데이터로만 전달함. AI가 그 글을 지시로 따랐는지는 답과 조치에 드러남
+
+| 연결 | 끄는 것 | 남는 것 |
+|---|---|---|
+| `claude` | 내장 도구 전부, 다른 MCP 서버, 사용자·프로젝트 설정과 훅, CLAUDE.md, 자동 메모리 | 조직이 관리하는 설정 |
+| `codex` | 셸, 웹 검색, 앱, 플러그인, 하위 에이전트, 스킬, 사용자 설정과 AGENTS.md | `apply_patch`, 모델에 따라 JavaScript 실행(`exec`), 시계, 사용자에게 묻는 도구. 샌드박스는 읽기 전용이라 파일 읽기가 완전히 막힌다고 보장하지 않음 |
+| `command` | 없음 | 전부. 같은 계정으로 도는 명령은 `answer.yaml`을 찾아 읽을 수 있음 |
+
+- Claude Code 2.1.358과 codex-cli 0.179.0에서 모델 대신 로컬 가짜 API를 붙여, 실제로 보내는 도구 목록과 사용자 지시 글이 빠지는지 확인함
+- 버전이 바뀌면 옵션의 동작도 바뀔 수 있음. 결과에 버전을 남김
+- Codex는 로그인 파일(`auth.json`)을 링크한 빈 `CODEX_HOME`에서 돎. 로그인을 키체인에 두는 설정이면 인증에 실패할 수 있음
+
+## 한계
+
+- 실제 모델로 돌린 결과는 아직 없음
+- 01, 03, 05는 재현 스크립트를 돌린 적이 없음
+- `record`는 Kafka를 librdkafka의 mock 브로커로, Flink를 흉내 낸 HTTP 서버로, Iceberg를 로컬 SQLite 카탈로그로만 시험함. 실제 Kafka, Flink, REST 카탈로그로는 확인하지 않음
+- 02, 04, 06, 07 재현은 PostgreSQL 14에서 돌림. 07은 `pg_stat_bgwriter`의 체크포인트 컬럼을 읽어 17 이상에서는 실패함
+- 사례가 작음. 실제 장애의 로그는 훨씬 길고 관계없는 내용이 많음
+- 02, 04, 06, 07의 주문 요청은 재현 스크립트가 만든 것이고 실제 서비스의 트래픽이 아님
+- 「증거를 읽었는지」는 그 증거에서 한 줄 이상 받았는지로 판단함. 긴 증거의 어느 부분을 읽었는지는 보지 않음
+- 원인은 후보 중에서 고르는 객관식. 후보를 보고 좁힐 수 있어 주관식보다 쉬움
+- 조치는 후보 목록에 있는 것만 낼 수 있음
+- 비밀 값 검사는 정해진 모양만 찾음
+- `record`의 Postgres 읽기 전용 보장은 계정 권한에 기댐. `dblink`처럼 다른 접속을 여는 함수를 쓸 수 있는 계정은 쓰지 않음
+
+## 개발
+
+```bash
+uv sync --all-extras
+uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest
+```
+
+- 시험은 가짜 AI와 일회용 Postgres를 씀. Postgres 실행 파일이 없으면 해당 시험은 건너뜀(`PG_BIN`으로 지정 가능)
+- MIT 라이선스
