@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-workkit-incident-check"
+version = "0.1.0"
+description = "DB와 데이터 파이프라인 장애를 문제로 저장하고 AI가 원인을 맞히는지 채점함"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "mcp>=2.4.1,<3",
+  "pyyaml>=6.0.2,<7",
+  "psycopg[binary]>=3.2,<4",
+]
+
+[project.optional-dependencies]
+kafka = ["confluent-kafka>=2.6,<3"]
+iceberg = ["pyiceberg[sql-postgres,sql-sqlite,pyarrow]>=0.12,<0.13"]
+
+[project.scripts]
+incident-check = "incident_check.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8", "ruff>=0.12", "mypy>=1.17", "types-pyyaml>=6",
+  "confluent-kafka>=2.6,<3", "pyiceberg[sql-sqlite,pyarrow]>=0.12,<0.13",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/incident_check"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+# 한글 문장의 문자 폭 경고를 끔. 하위 프로세스 경고(S603)는 셸 없이 인자 목록으로만 실행하므로 끔
+ignore = ["RUF001", "RUF002", "RUF003", "S603"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"e2e/*" = ["S"]
+"cases/*" = ["S", "E501"]
+# 정규식 한 줄씩이 규칙 하나라 나누지 않음
+"src/incident_check/redact.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["confluent_kafka.*", "pyiceberg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

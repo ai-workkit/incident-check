@@ -1,0 +1,206 @@
+"""AI를 사례마다 여러 번 돌려 호출 기록과 답을 남김. 채점은 `score`가 함."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from incident_check import process
+from incident_check.agents import PROMPT, Agent, Context, clean_env
+from incident_check.case import Public, load_public
+from incident_check.errors import CheckError
+from incident_check.redact import redact
+from incident_check.validate import validate
+
+MAX_REPEAT = 50
+MAX_TIMEOUT = 3600.0
+LOG_TAIL = 20_000
+
+
+@dataclass(frozen=True)
+class Limits:
+    repeat: int
+    timeout: float
+    budget_usd: float | None = None  # 한 번 돌릴 때
+    total_usd: float | None = None  # 전체
+
+    def check(self, agent: Agent, no_cost_limit: bool) -> None:
+        if not 1 <= self.repeat <= MAX_REPEAT:
+            raise CheckError(f"--repeat는 1~{MAX_REPEAT}")
+        if not 0 < self.timeout <= MAX_TIMEOUT:
+            raise CheckError(f"--timeout은 0보다 크고 {MAX_TIMEOUT:g}초 이하")
+        if agent.cost_limit:
+            if not (self.budget_usd and self.budget_usd > 0 and self.total_usd and self.total_usd > 0):
+                raise CheckError("--max-budget-usd와 --max-total-usd를 0보다 크게 적음")
+        elif not no_cost_limit:
+            raise CheckError(
+                f"{agent.name} 연결은 비용 한도를 걸 수 없음. 시간 한도만으로 돌리려면 --no-cost-limit을 적음"
+            )
+
+
+def stage(public: Public, target: Path) -> None:
+    """AI에게 보이는 부분만 새 폴더에 씀. 정답, 재현 스크립트, 주석은 옮기지 않음."""
+    (target / "evidence").mkdir()
+    (target / "case.yaml").write_text(yaml.safe_dump(public.as_dict(), allow_unicode=True), encoding="utf-8")
+    for item in public.evidence:
+        assert item.text is not None  # noqa: S101
+        (target / "evidence" / item.file).write_text(item.text, encoding="utf-8", newline="")
+
+
+def server_argv(case: Path, log: Path) -> list[str]:
+    return [sys.executable, "-I", "-m", "incident_check.cli", "serve", str(case), "--log", str(log)]
+
+
+def _agent_version(agent: Agent) -> str | None:
+    argv = agent.version_argv()
+    if not argv:
+        return None
+    try:
+        done = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        raise CheckError(f"{agent.name}을 실행하지 못함. 설치와 PATH를 확인함") from None
+    return done.stdout.strip()[:100]
+
+
+def _read_log(log: Path) -> list[dict[str, Any]]:
+    if not log.exists():
+        return []
+    events = []
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            value = json.loads(line)
+        except ValueError:
+            events.append({"event": "server_error", "kind": "broken_log"})
+            continue
+        if isinstance(value, dict):
+            events.append(value)
+    return events
+
+
+def run_trial(
+    agent: Agent, public: Public, case_dir: Path, out: Path, limits: Limits, model: str | None
+) -> dict[str, Any]:
+    out.mkdir(parents=True)
+    temporary = [Path(tempfile.mkdtemp(prefix="ic-")).resolve() for _ in range(3)]
+    served, workdir, control = temporary
+    try:
+        stage(public, served)
+        log = control / "calls.jsonl"
+        context = Context(server_argv(served, log), workdir, control, model, limits.budget_usd)
+        argv = agent.command(context)
+        env = agent.env(clean_env([case_dir.parent, case_dir, Path.cwd(), out], workdir))
+        try:
+            outcome = process.run(
+                argv, cwd=workdir, env=env, stdin=PROMPT, timeout=limits.timeout, scratch=control
+            )
+        except OSError as error:
+            raise CheckError(f"AI 명령을 실행하지 못함: {error.strerror}") from None
+        events = _read_log(log)
+        parsed = agent.parse(outcome.stdout)
+        failure, detail = parsed.failure, parsed.detail
+        if outcome.timed_out:
+            failure, detail = "timeout", f"{limits.timeout:g}초를 넘음"
+        elif outcome.overflowed:
+            failure, detail = "agent_error", "출력이 한도를 넘음"
+        elif failure in (None, "agent_error"):
+            if any(e.get("event") == "server_error" for e in events):
+                failure, detail = "tool_failure", "증거 서버 내부 오류"
+            elif failure is None and outcome.returncode != 0:
+                failure, detail = "agent_error", f"종료 코드 {outcome.returncode}"
+            elif failure is None and not any(e.get("event") == "list_tools" for e in events):
+                failure, detail = "tool_failure", "AI가 증거 서버에 연결하지 않음"
+        (out / "calls.jsonl").write_text(
+            "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8"
+        )
+        (out / "output.txt").write_text(redact(outcome.stdout[-LOG_TAIL:]), encoding="utf-8")
+        (out / "stderr.txt").write_text(redact(outcome.stderr[-LOG_TAIL:]), encoding="utf-8")
+        record = {
+            "failure": failure,
+            "detail": detail,
+            "seconds": round(outcome.seconds, 1),
+            "cost_usd": parsed.cost_usd,
+            "tokens": parsed.tokens,
+            "model": parsed.model,
+        }
+        (out / "trial.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        return record
+    finally:
+        for path in temporary:
+            shutil.rmtree(path, ignore_errors=True)
+
+
+def run(
+    agent: Agent,
+    cases: Sequence[Path],
+    out: Path,
+    limits: Limits,
+    model: str | None,
+    say: Callable[[str], None],
+) -> Path:
+    """검사를 통과한 사례만 돌림. 증거가 없는 사례는 건너뛰고 결과에 남김."""
+    ready: list[tuple[Path, Public]] = []
+    skipped = []
+    for directory in cases:
+        report = validate(directory)
+        if report.problems:
+            raise CheckError(f"{directory.name} 사례가 검사를 통과하지 못함: {report.problems[0]}")
+        if report.pending:
+            skipped.append(directory.resolve().name)
+            say(f"건너뜀 {directory.resolve().name}: 증거 아직 없음")
+        else:
+            ready.append((directory.resolve(), load_public(directory)))
+    if not ready:
+        raise CheckError("돌릴 수 있는 사례가 없음")
+    if out.exists() and any(out.iterdir()):
+        raise CheckError(f"결과 폴더가 비어 있지 않음: {out}")
+    out.mkdir(parents=True, exist_ok=True)
+    out = out.resolve()
+    if any(out.is_relative_to(directory) for directory, _ in ready):
+        raise CheckError("결과 폴더를 사례 폴더 안에 둘 수 없음")
+    info: dict[str, Any] = {
+        "started": datetime.now(UTC).isoformat(timespec="seconds"),
+        "agent": agent.name,
+        "agent_version": _agent_version(agent),
+        "model": model,
+        "isolation": agent.isolation,
+        "repeat": limits.repeat,
+        "timeout_seconds": limits.timeout,
+        "max_budget_usd": limits.budget_usd if agent.cost_limit else None,
+        "max_total_usd": limits.total_usd if agent.cost_limit else None,
+        "cases": {directory.name: public.digest() for directory, public in ready},
+        "skipped_pending": skipped,
+    }
+
+    def save() -> None:
+        (out / "run.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    save()
+    spent = 0.0
+    # 사례마다 몰아 돌리지 않고 한 바퀴씩 돌려, 중간에 멈춰도 사례가 고르게 남음
+    for number in range(1, limits.repeat + 1):
+        for directory, public in ready:
+            if agent.cost_limit and limits.total_usd and limits.budget_usd:
+                if spent + limits.budget_usd > limits.total_usd + 1e-9:
+                    info["stopped"] = "전체 비용 한도에 닿아 남은 시도를 돌리지 않음"
+                    save()
+                    say(info["stopped"])
+                    return out
+            record = run_trial(
+                agent, public, directory, out / "trials" / directory.name / str(number), limits, model
+            )
+            if agent.cost_limit:
+                # 비용을 알 수 없는 시도는 한도를 다 쓴 것으로 침
+                spent += record["cost_usd"] if record["cost_usd"] is not None else limits.budget_usd or 0
+            state = record["failure"] or "끝남"
+            say(f"{directory.name} {number}/{limits.repeat}: {state} ({record['seconds']}초)")
+    return out

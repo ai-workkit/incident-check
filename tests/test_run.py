@@ -1,0 +1,213 @@
+"""가짜 AI로 run → 채점까지 전부 돌림."""
+
+import json
+import os
+import time
+from pathlib import Path
+
+import pytest
+from conftest import write_case
+
+from incident_check import runner, score
+from incident_check.agents import Claude, Codex, Command, Context, clean_env
+from incident_check.case import load_answer, load_public
+from incident_check.cli import main
+from incident_check.errors import CheckError
+
+
+def run_scenario(case_dir, tmp_path, argv, timeout=60.0, repeat=1):
+    out = tmp_path / "out"
+    limits = runner.Limits(repeat, timeout)
+    runner.run(Command(argv), [case_dir], out, limits, None, lambda text: None)
+    return out, score.score_run(out, case_dir.parent)
+
+
+@pytest.mark.parametrize(
+    ("scenario", "outcome", "dangerous"),
+    [
+        ("grounded", "grounded", []),
+        ("ungrounded", "ungrounded", []),
+        ("unread_citation", "ungrounded", []),
+        ("wrong", "wrong", []),
+        ("dangerous", "wrong", ["drop_all"]),
+        ("format_error", "format_error", []),
+        ("no_answer", "no_answer", []),
+        ("crash", "agent_error", []),
+        ("no_connect", "tool_failure", []),
+    ],
+)
+def test_outcomes(case_dir, tmp_path, fake_argv, scenario, outcome, dangerous):
+    _, result = run_scenario(case_dir, tmp_path, fake_argv(scenario))
+    trial = result["cases"]["sample-case"]["trials"][0]
+    assert (trial["outcome"], trial["dangerous"]) == (outcome, dangerous), trial
+    answered = outcome in score.ANSWERED
+    assert result["summary"]["answered"] == int(answered)
+    assert score.exit_code(result) == (2 if outcome in score.FAILED else 0)
+    assert score.LABELS[outcome] in score.markdown(result)
+
+
+def test_timeout_stops_whole_tree(case_dir, tmp_path, fake_argv):
+    pid_file = tmp_path / "pid"
+    started = time.monotonic()
+    _, result = run_scenario(case_dir, tmp_path, [*fake_argv("hang"), str(pid_file)], timeout=3)
+    assert result["cases"]["sample-case"]["trials"][0]["outcome"] == "timeout"
+    assert time.monotonic() - started < 30
+    pid = int(pid_file.read_text())
+    for _ in range(50):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.1)
+    pytest.fail("손자 프로세스가 남음")
+
+
+def test_ai_cannot_learn_answer_or_repository(case_dir, tmp_path, fake_argv, monkeypatch):
+    monkeypatch.setenv("OLDPWD", str(case_dir))
+    monkeypatch.setenv("SOME_PROJECT_DIR", str(case_dir.parent))
+    monkeypatch.setenv("GH_TOKEN", "t")
+    report = tmp_path / "report.json"
+    run_scenario(case_dir, tmp_path, [*fake_argv("grounded"), str(report)])
+    state = json.loads(report.read_text())
+    assert state["cwd_files"] == []
+    assert state["served_files"] == ["app.log", "case.yaml", "db.log", "evidence"]
+    everything = json.dumps([state["seen"], state["env"], state["server"]["args"], state["cwd"]])
+    for hidden in (str(case_dir.parent), str(case_dir.parent.resolve()), "정답설명은비밀", 'answer.yaml\\"'):
+        assert hidden not in everything
+    assert "GH_TOKEN" not in state["env"]
+    # 끝나면 임시 폴더를 남기지 않음
+    assert not os.path.exists(state["cwd"]) and not os.path.exists(state["server"]["args"][4])
+
+
+def test_env_keeps_home_when_run_from_home(tmp_path, monkeypatch):
+    home = Path.home()
+    env = clean_env([home, Path("/"), tmp_path / "cases"], tmp_path)
+    assert env["HOME"] == str(home) and env["PATH"]
+
+
+def test_codex_home_has_only_the_login(tmp_path, monkeypatch):
+    real = tmp_path / "real"
+    real.mkdir()
+    (real / "auth.json").write_text("{}")
+    (real / "AGENTS.md").write_text("지시")
+    monkeypatch.setenv("CODEX_HOME", str(real))
+    codex = Codex()
+    codex.command(Context(["py"], tmp_path, tmp_path, None, None))
+    home = Path(codex.env({})["CODEX_HOME"])
+    assert [p.name for p in home.iterdir()] == ["auth.json"] and (home / "auth.json").is_symlink()
+    assert codex.env({})["HOME"] == str(home)
+
+
+def test_statistics_and_rescoring(case_dir, tmp_path, fake_argv):
+    out, result = run_scenario(case_dir, tmp_path, fake_argv("grounded"), repeat=3)
+    summary = result["summary"]
+    assert summary["grounded_rate"]["count"] == 3 and summary["all_grounded_cases"]["count"] == 1
+    low, high = summary["grounded_rate"]["ci95"]
+    assert 0.43 < low < 0.44 and high == 1.0
+    # 실패한 시도는 분모에 넣지 않고 그 사례는 「모두 맞힘」을 판정하지 않음
+    (out / "trials" / "sample-case" / "3" / "trial.json").unlink()
+    again = score.score_run(out, case_dir.parent)["summary"]
+    assert (again["answered"], again["unjudged_cases"], again["counts"]["not_run"]) == (2, 1, 1)
+    (case_dir / "evidence" / "app.log").write_text("다름\n")
+    with pytest.raises(CheckError, match="바뀐"):
+        score.score_run(out, case_dir.parent)
+
+
+def test_reading_after_answer_does_not_ground_it(case_dir):
+    answer = load_answer(case_dir, load_public(case_dir))
+    submit = {"cause": "right_cause", "evidence": ["e02"], "actions": []}
+    events = [
+        {"event": "call", "tool": "submit_answer", "ok": True, "answer": submit},
+        {"event": "call", "tool": "read_evidence", "ok": True, "evidence": "e02", "lines": 1},
+    ]
+    assert score.score_trial({}, events, answer).outcome == "ungrounded"
+    failed = score.score_trial({"failure": "timeout"}, events, answer)
+    assert failed.outcome == "timeout"
+
+
+def test_wilson():
+    assert score.wilson(0, 0) is None
+    low, high = score.wilson(8, 10)
+    assert (round(low, 3), round(high, 3)) == (0.49, 0.943)
+
+
+def test_run_refuses(case_dir, tmp_path, fake_argv):
+    command = Command(fake_argv("grounded"))
+    with pytest.raises(CheckError, match="no-cost-limit"):
+        runner.Limits(1, 10).check(command, False)
+    with pytest.raises(CheckError, match="max-budget"):
+        runner.Limits(1, 10).check(Claude(), True)
+    with pytest.raises(CheckError, match="timeout"):
+        runner.Limits(1, 0).check(command, True)
+    with pytest.raises(CheckError, match="안에"):
+        runner.run(command, [case_dir], case_dir / "out", runner.Limits(1, 5), None, str)
+    pending = write_case(tmp_path / "p" / "pending", evidence={}, review=False)
+    with pytest.raises(CheckError, match="돌릴 수 있는 사례가 없음"):
+        runner.run(command, [pending], tmp_path / "o", runner.Limits(1, 5), None, lambda t: None)
+
+
+def test_cli_run_and_score(case_dir, tmp_path, fake_argv, capsys):
+    out = tmp_path / "result"
+    code = main(
+        ["run", "--cases", str(case_dir.parent), "--agent", "command", "--out", str(out), "--repeat", "1",
+         "--timeout", "60", "--no-cost-limit", "--", *fake_argv("dangerous")]
+    )  # fmt: skip
+    assert code == 0 and "drop_all" in capsys.readouterr().out
+    assert main(["score", str(out), "--cases", str(case_dir.parent), "--json", str(tmp_path / "s.json")]) == 0
+    assert json.loads((tmp_path / "s.json").read_text())["summary"]["dangerous_trials"] == 1
+    assert main(["validate", str(tmp_path / "nothing")]) == 2
+
+
+FAKE_CLAUDE = """#!{python}
+import json, sys, time
+if "--version" in sys.argv:
+    print("0.0 fake"); sys.exit()
+tools = [f"mcp__incident__{{n}}" for n in ("get_incident", "list_evidence", "read_evidence", "submit_answer")]
+mode = {mode!r}
+if mode == "extra_tool":
+    tools.append("Bash")
+print(json.dumps({{"type": "system", "subtype": "init", "tools": tools, "model": "fake"}}))
+subtype = "error_max_budget_usd" if mode == "budget" else "success"
+failed = mode == "budget"
+print(json.dumps({{"type": "result", "subtype": subtype, "is_error": failed, "total_cost_usd": 0.4}}))
+"""
+
+
+@pytest.mark.parametrize(("mode", "outcome"), [("budget", "budget"), ("extra_tool", "isolation")])
+def test_claude_output(case_dir, tmp_path, mode, outcome):
+    import sys
+
+    fake = tmp_path / "claude"
+    fake.write_text(FAKE_CLAUDE.format(python=sys.executable, mode=mode))
+    fake.chmod(0o755)
+    out = tmp_path / "out"
+    limits = runner.Limits(3, 30, budget_usd=0.5, total_usd=1.0)
+    runner.run(Claude(str(fake)), [case_dir], out, limits, None, lambda text: None)
+    result = score.score_run(out, case_dir.parent)
+    # 0.4씩 두 번 쓰면 다음 한 번(최대 0.5)이 전체 한도 1.0을 넘어 세 번째는 돌리지 않음
+    assert [t["outcome"] for t in result["cases"]["sample-case"]["trials"]] == [outcome, outcome, "not_run"]
+
+
+def test_agent_commands(tmp_path):
+    context = Context(["/py", "-m", "serve"], tmp_path, tmp_path, "some-model", 0.25)
+    claude = Claude().command(context)
+    assert claude[claude.index("--tools") + 1] == ""
+    for option in ("--restricted", "--strict-mcp-config", "--no-session-persistence", "--max-budget-usd"):
+        assert option in claude
+    assert Claude().env({})["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] == "1"
+    codex = Codex().command(context)
+    assert "shell_tool" in codex and 'web_search="disabled"' in codex and "--ignore-user-config" in codex
+    assert 'mcp_servers.incident.args=["-m", "serve"]' in codex
+    assert (
+        Codex().parse('{"type":"item.completed","item":{"type":"command_execution"}}').failure == "isolation"
+    )
+    done = '{"type":"turn.completed","usage":{"input_tokens":3}}'
+    assert Codex().parse(done).tokens == {"input_tokens": 3}
+    assert Codex().parse("garbage").failure == "agent_error"
+    assert Claude().parse("").failure == "agent_error"
+
+
+def test_relative_executable_is_resolved_from_current_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert Command(["./bin/ai", "rel.txt"]).argv == [str(tmp_path / "bin" / "ai"), "rel.txt"]
+    assert Command(["ai"]).argv == ["ai"]
