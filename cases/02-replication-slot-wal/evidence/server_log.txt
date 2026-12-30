@@ -1,0 +1,25 @@
+2026-12-30 01:51:23.778 UTC [38318] app=cdc-connector STATEMENT:  SELECT pg_create_logical_replication_slot('cdc_orders', 'test_decoding')
+2026-12-30 01:51:23.916 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:23.990 UTC [38304] app= LOG:  checkpoint complete: wrote 2906 buffers (35.5%); 1 WAL file(s) added, 0 removed, 0 recycled; write=0.014 s, sync=0.049 s, total=0.075 s; sync files=52, longest=0.041 s, average=0.001 s; distance=22617 kB, estimate=22617 kB
+2026-12-30 01:51:26.171 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:26.194 UTC [38304] app= LOG:  checkpoint complete: wrote 2844 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.012 s, total=0.024 s; sync files=5, longest=0.012 s, average=0.003 s; distance=22452 kB, estimate=22600 kB
+2026-12-30 01:51:28.403 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:28.632 UTC [38304] app= LOG:  checkpoint complete: wrote 2839 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.213 s, total=0.230 s; sync files=5, longest=0.116 s, average=0.043 s; distance=22455 kB, estimate=22586 kB
+2026-12-30 01:51:30.802 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:30.843 UTC [38304] app= LOG:  checkpoint complete: wrote 2843 buffers (34.7%); 1 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.019 s, total=0.041 s; sync files=5, longest=0.016 s, average=0.004 s; distance=22457 kB, estimate=22573 kB
+2026-12-30 01:51:33.082 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:33.134 UTC [38304] app= LOG:  checkpoint complete: wrote 2845 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.043 s, total=0.053 s; sync files=5, longest=0.043 s, average=0.009 s; distance=22460 kB, estimate=22562 kB
+2026-12-30 01:51:36.624 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:36.652 UTC [38304] app= LOG:  checkpoint complete: wrote 2844 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.017 s, total=0.028 s; sync files=5, longest=0.017 s, average=0.004 s; distance=22455 kB, estimate=22551 kB
+2026-12-30 01:51:38.884 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:38.912 UTC [38304] app= LOG:  checkpoint complete: wrote 2843 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.017 s, total=0.029 s; sync files=5, longest=0.016 s, average=0.004 s; distance=22458 kB, estimate=22542 kB
+2026-12-30 01:51:41.045 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:41.064 UTC [38304] app= LOG:  checkpoint complete: wrote 2844 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.007 s, total=0.019 s; sync files=5, longest=0.006 s, average=0.002 s; distance=22460 kB, estimate=22534 kB
+2026-12-30 01:51:43.199 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:43.220 UTC [38304] app= LOG:  checkpoint complete: wrote 2845 buffers (34.7%); 1 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.006 s, total=0.022 s; sync files=5, longest=0.006 s, average=0.002 s; distance=22463 kB, estimate=22527 kB
+2026-12-30 01:51:45.389 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:45.411 UTC [38304] app= LOG:  checkpoint complete: wrote 2843 buffers (34.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.011 s, total=0.023 s; sync files=5, longest=0.011 s, average=0.003 s; distance=22458 kB, estimate=22520 kB
+2026-12-30 01:51:47.575 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:47.601 UTC [38304] app= LOG:  checkpoint complete: wrote 2847 buffers (34.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.016 s, total=0.027 s; sync files=5, longest=0.015 s, average=0.004 s; distance=22463 kB, estimate=22514 kB
+2026-12-30 01:51:49.772 UTC [38304] app= LOG:  checkpoint starting: immediate force wait
+2026-12-30 01:51:49.815 UTC [38304] app= LOG:  checkpoint complete: wrote 2844 buffers (34.7%); 1 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.017 s, total=0.044 s; sync files=5, longest=0.017 s, average=0.004 s; distance=22458 kB, estimate=22508 kB

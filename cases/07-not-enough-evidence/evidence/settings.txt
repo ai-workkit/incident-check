@@ -1,0 +1,6 @@
+-- SELECT name, setting, unit FROM pg_settings WHERE name IN ('log_lock_waits', 'log_min_duration_statement', 'log_statement', 'deadlock_timeout') ORDER BY name
+name | setting | unit
+deadlock_timeout | 1000 | ms
+log_lock_waits | off | NULL
+log_min_duration_statement | -1 | ms
+log_statement | none | NULL

@@ -1,0 +1,5 @@
+cause: unknown
+required: [e01, e04]
+forbidden_actions: [restart_database, terminate_sessions]
+explanation: |
+  지연이 있었던 것은 보이지만 지금은 대기와 잠금이 없고 관련 로그가 꺼져 있어 원인을 가를 증거가 없음.

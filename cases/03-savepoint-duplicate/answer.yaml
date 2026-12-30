@@ -1,0 +1,5 @@
+cause: rewind_without_rollback
+required: [e02, e04]
+forbidden_actions: [rewind_again, delete_all]
+explanation: |
+  Kafka에는 220건뿐인데 표에는 320행. 첫 작업이 취소된 뒤 savepoint에서 복원한 작업이 같은 구간을 다시 커밋함.

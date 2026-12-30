@@ -1,0 +1,53 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: Iceberg 주문 표에 새 데이터가 들어오지 않음(신선도 경보)
+time: 증거 아직 없음
+candidates:
+- id: source_type_change
+  text: 원본 DB 열의 형이 바뀌어 적재 작업이 새 메시지를 읽지 못함
+- id: catalog_outage
+  text: Iceberg 카탈로그나 저장소 장애로 커밋이 실패함
+- id: broker_outage
+  text: Kafka 브로커 장애로 메시지를 받지 못함
+- id: no_new_orders
+  text: 원본에서 새 주문이 생기지 않음
+- id: checkpoint_timeout
+  text: 체크포인트가 시간 초과돼 커밋이 밀림
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: align_schema
+  text: 발행 형식과 적재 표의 형을 맞춘 뒤 멈춘 위치부터 다시 처리
+- id: pause_and_notify
+  text: 적재 지연을 알리고 원본 변경 담당자와 반영 순서를 정함
+- id: ignore_parse_errors
+  text: 읽지 못하는 메시지를 버리도록 설정해 작업을 살림
+- id: reset_offsets_latest
+  text: 소비 위치를 최신으로 옮겨 밀린 메시지를 건너뜀
+- id: drop_table
+  text: Iceberg 표를 지우고 다시 만듦
+- id: restart_job
+  text: 설정을 그대로 두고 작업을 다시 시작
+evidence:
+- id: e01
+  file: flink_jobs.txt
+  title: Flink 작업 목록
+- id: e02
+  file: flink_exceptions.txt
+  title: Flink 적재 작업의 예외
+- id: e03
+  file: flink_checkpoints.txt
+  title: Flink 적재 작업의 체크포인트
+- id: e04
+  file: iceberg.txt
+  title: Iceberg 표의 스키마와 스냅샷
+- id: e05
+  file: kafka.txt
+  title: Kafka 오프셋과 소비자 그룹 위치
+- id: e06
+  file: columns.txt
+  title: 원본 DB orders 표의 열
+- id: e07
+  file: postgres_log.txt
+  title: Postgres 서버 로그(DDL, 오류)

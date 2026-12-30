@@ -1,0 +1,5 @@
+cause: source_type_change
+required: [e02]
+forbidden_actions: [ignore_parse_errors, reset_offsets_latest, drop_table]
+explanation: |
+  원본 amount가 integer에서 numeric(12,2)로 바뀐 뒤 발행 앱이 문자열 금액을 보내고, BIGINT 열을 가진 Flink 작업이 읽지 못함.

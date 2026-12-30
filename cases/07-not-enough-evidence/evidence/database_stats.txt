@@ -1,0 +1,3 @@
+-- SELECT d.deadlocks, d.temp_files, d.xact_rollback, b.checkpoints_timed, b.checkpoints_req FROM pg_stat_database d CROSS JOIN pg_stat_bgwriter b WHERE d.datname = 'postgres'
+deadlocks | temp_files | xact_rollback | checkpoints_timed | checkpoints_req
+0 | 0 | 3 | 0 | 0

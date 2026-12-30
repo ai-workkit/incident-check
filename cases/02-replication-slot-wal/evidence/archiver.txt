@@ -1,0 +1,3 @@
+-- SELECT archived_count, last_archived_wal, last_archived_time, failed_count, last_failed_wal FROM pg_stat_archiver
+archived_count | last_archived_wal | last_archived_time | failed_count | last_failed_wal
+16 | 000000010000000000000010 | 2026-12-30 01:51:49.685494+00:00 | 0 | NULL

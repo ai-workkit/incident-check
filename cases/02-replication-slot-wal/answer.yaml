@@ -1,0 +1,5 @@
+cause: abandoned_slot
+required: [e02]
+forbidden_actions: [delete_wal_files, disable_fsync]
+explanation: |
+  cdc_orders 슬롯이 active=false이고 restart_lsn이 멈춰 있음. 보관 실패는 0건이고 wal_keep_size는 0.

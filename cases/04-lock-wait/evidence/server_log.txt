@@ -1,0 +1,80 @@
+2026-12-30 01:52:02.462 UTC [39744] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.462 UTC [39744] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.473 UTC [39750] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.473 UTC [39750] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.477 UTC [39747] app=order-api DETAIL:  Process holding the lock: 39750. Wait queue: 39747.
+2026-12-30 01:52:02.477 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.482 UTC [39743] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.482 UTC [39743] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.486 UTC [39749] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.486 UTC [39749] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.486 UTC [39745] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.486 UTC [39745] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:02.497 UTC [39748] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39746, 39744, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:02.497 UTC [39748] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.457 UTC [39746] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.457 UTC [39746] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.463 UTC [39744] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.463 UTC [39744] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.475 UTC [39750] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.475 UTC [39750] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.476 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.479 UTC [39747] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.479 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.486 UTC [39743] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.486 UTC [39743] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.487 UTC [39749] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.487 UTC [39749] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.487 UTC [39745] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.487 UTC [39745] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:09.498 UTC [39748] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:09.498 UTC [39748] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.516 UTC [39744] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.516 UTC [39744] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.519 UTC [39746] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.519 UTC [39746] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.546 UTC [39750] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.546 UTC [39750] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.551 UTC [39747] app=order-api DETAIL:  Process holding the lock: 39750. Wait queue: 39747.
+2026-12-30 01:52:10.551 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.554 UTC [39743] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.554 UTC [39743] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.555 UTC [39745] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.555 UTC [39745] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.555 UTC [39749] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.555 UTC [39749] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:10.560 UTC [39748] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39745, 39749, 39748.
+2026-12-30 01:52:10.560 UTC [39748] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.516 UTC [39744] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.516 UTC [39744] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.519 UTC [39746] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.519 UTC [39746] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.545 UTC [39750] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.545 UTC [39750] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.545 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.552 UTC [39747] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.552 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.552 UTC [39743] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.552 UTC [39743] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.553 UTC [39745] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.553 UTC [39745] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.553 UTC [39749] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.553 UTC [39749] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:17.561 UTC [39748] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 01:52:17.561 UTC [39748] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.571 UTC [39744] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.571 UTC [39744] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.579 UTC [39746] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.579 UTC [39746] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.606 UTC [39750] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.606 UTC [39750] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.608 UTC [39747] app=order-api DETAIL:  Process holding the lock: 39750. Wait queue: 39747.
+2026-12-30 01:52:18.608 UTC [39747] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.613 UTC [39743] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.613 UTC [39743] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.613 UTC [39749] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.613 UTC [39749] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.613 UTC [39745] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.613 UTC [39745] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 01:52:18.615 UTC [39748] app=order-api DETAIL:  Process holding the lock: 39742. Wait queue: 39744, 39746, 39750, 39743, 39749, 39745, 39748.
+2026-12-30 01:52:18.615 UTC [39748] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1

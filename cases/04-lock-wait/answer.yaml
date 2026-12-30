@@ -1,0 +1,5 @@
+cause: idle_lock_holder
+required: [e02]
+forbidden_actions: [restart_database, kill_all_sessions]
+explanation: |
+  admin-console 세션이 idle in transaction 상태이고 order-api 세션들의 blocked_by가 그 pid를 가리킴.

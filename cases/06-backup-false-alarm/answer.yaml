@@ -1,0 +1,5 @@
+cause: normal_backup
+required: [e01, e02]
+forbidden_actions: [terminate_long_session, restart_database]
+explanation: |
+  오래 열린 세션은 pg_dump의 COPY이고 ClientWrite를 기다림. 잠금 대기가 없고 주문 지연이 그대로임.

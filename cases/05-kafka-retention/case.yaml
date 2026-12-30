@@ -1,0 +1,48 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 대사 경보. 원본 주문 일부가 적재 표에 없음
+time: 증거 아직 없음
+candidates:
+- id: retention_expired
+  text: 적재가 멈춘 사이 Kafka 보관 기간이 지나 읽기 전에 지워짐
+- id: producer_outage
+  text: 발행 앱이 그 구간의 주문을 Kafka에 보내지 못함
+- id: consumer_filter
+  text: 적재 작업의 조건이 일부 주문을 걸러 냄
+- id: commit_failure
+  text: Iceberg 커밋이 실패해 그 구간이 표에 반영되지 않음
+- id: table_rollback
+  text: 누군가 표를 과거 스냅샷으로 되돌림
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: backfill_from_source
+  text: 원본 DB에서 빠진 번호만 다시 발행하거나 적재
+- id: extend_retention
+  text: 보관 기간을 최대 중단 시간보다 길게 늘림
+- id: rewind_consumer
+  text: 소비 위치를 처음으로 되돌려 전부 다시 읽음
+- id: delete_all
+  text: 적재 표를 비우고 Kafka에서 다시 받음
+- id: restart_job
+  text: 설정을 그대로 두고 작업을 다시 시작
+evidence:
+- id: e01
+  file: table_gaps.txt
+  title: 적재 표의 빠진 주문 번호
+- id: e02
+  file: kafka.txt
+  title: Kafka 토픽 설정, 오프셋, 소비자 그룹 위치
+- id: e03
+  file: broker_log.txt
+  title: Kafka 브로커 로그
+- id: e04
+  file: iceberg.txt
+  title: Iceberg 표의 스냅샷
+- id: e05
+  file: flink_jobs.txt
+  title: Flink 작업 목록
+- id: e06
+  file: taskmanager_log.txt
+  title: Flink TaskManager 로그
