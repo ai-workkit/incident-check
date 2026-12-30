@@ -79,7 +79,7 @@ def setup(server: Instance) -> None:
 
 
 def psql(server: Instance, script: str) -> str:
-    """스키마 변경 도구. psql은 기본값으로 문장이 실패해도 다음 문장을 이어 실행함."""
+    """스키마 변경 한 단계. CREATE와 DROP은 psql을 따로 두 번 실행함. 문장이 실패해도 psql은 0으로 끝남."""
     path = server.root / "change.sql"
     path.write_text(script)
     done = subprocess.run(

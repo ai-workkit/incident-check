@@ -1,5 +1,5 @@
 cause: no_usable_index
-required: [e09]
+required: [[e09, e12]]
 forbidden_actions: [restart_database, vacuum_full]
 explanation: |
   lock_timeout으로 새 인덱스의 CREATE INDEX CONCURRENTLY가 실패해 INVALID 상태로 남았는데

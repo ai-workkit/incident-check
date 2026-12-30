@@ -127,6 +127,21 @@ def test_reading_after_answer_does_not_ground_it(case_dir):
     assert failed.outcome == "timeout"
 
 
+def test_required_accepts_one_of_group(tmp_path):
+    directory = write_case(tmp_path / "c", answer=ANSWER | {"required": [["e01", "e02"]]})
+    assert validate(directory).complete
+    answer = load_answer(directory, load_public(directory))
+    submit = {"cause": "right_cause", "evidence": ["e01"], "actions": []}
+    read = {"event": "call", "tool": "read_evidence", "ok": True, "evidence": "e01", "lines": 1}
+    done = {"event": "call", "tool": "submit_answer", "ok": True, "answer": submit}
+    assert score.score_trial({}, [read, done], answer).outcome == "grounded"
+    empty = done | {"answer": submit | {"evidence": []}}
+    assert "e01 또는 e02" in score.score_trial({}, [empty], answer).why
+    for number, wrong in enumerate([[[]], [["e01", "e09"]], [[["e01"]]], []]):
+        broken = write_case(tmp_path / f"b{number}", answer=ANSWER | {"required": wrong})
+        assert any("required" in problem for problem in validate(broken).problems)
+
+
 def test_wilson():
     assert score.wilson(0, 0) is None
     low, high = score.wilson(8, 10)

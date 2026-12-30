@@ -20,7 +20,7 @@ candidates:
   text: 주어진 증거로는 원인을 정할 수 없음
 actions:
 - id: cancel_waiting_ddl
-  text: 기다리는 스키마 변경을 취소해 요청을 먼저 풀고, 정리 작업이 끝난 뒤 lock_timeout을 걸어 다시 실행
+  text: 기다리는 스키마 변경을 취소해 요청을 먼저 풀고, 막은 작업이 끝난 뒤 lock_timeout을 걸어 다시 실행
 - id: speed_up_vacuum
   text: 그 표의 autovacuum 비용 제한을 풀어 정리가 빨리 끝나게 함
 - id: end_long_read

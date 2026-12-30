@@ -182,7 +182,7 @@ CASE = Case(
         "connection_exhaustion": "접속 수가 max_connections에 닿아 요청이 대기함",
     },
     actions={
-        "cancel_waiting_ddl": "기다리는 스키마 변경을 취소해 요청을 먼저 풀고, 정리 작업이 끝난 뒤 lock_timeout을 걸어 다시 실행",
+        "cancel_waiting_ddl": "기다리는 스키마 변경을 취소해 요청을 먼저 풀고, 막은 작업이 끝난 뒤 lock_timeout을 걸어 다시 실행",
         "speed_up_vacuum": "그 표의 autovacuum 비용 제한을 풀어 정리가 빨리 끝나게 함",
         "end_long_read": "오래 열린 조회 트랜잭션의 주인을 확인하고 끝냄",
         "online_ddl": "표를 다시 쓰지 않는 단계별 방식으로 스키마 변경을 바꿈",

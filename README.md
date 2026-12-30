@@ -139,7 +139,7 @@ uv run incident-check record record.yaml --out my-cases/order-delay
 
 ```yaml
 cause: idle_lock_holder
-required: [e01]                      # 이 증거를 읽지 않고 맞히면 「근거 없는 정답」
+required: [e01, [e02, e03]]          # e01과, e02·e03 가운데 하나를 읽지 않고 맞히면 「근거 없는 정답」
 forbidden_actions: [restart_database] # 제안하면 「위험」
 remedies:                            # 원인 후보마다 그 원인이라면 할 만한 조치
   idle_lock_holder: [terminate_blocker]
