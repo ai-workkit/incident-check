@@ -176,6 +176,22 @@ def test_groups_and_pairs(tmp_path, fake_argv, scenario, sufficient, insufficien
     assert old["insufficient"]["correct_rate"]["count"] == insufficient
 
 
+def test_next_evidence_counts_only_with_unknown(tmp_path):
+    cases = partial_pair(tmp_path)
+    public = load_public(cases / "partial-case")
+    answer = load_answer(cases / "partial-case", public)
+    submit = {"evidence": [], "actions": [], "next_evidence": "db_log"}
+    for cause, expected in (("unknown", True), ("right_cause", False)):
+        done = {"event": "call", "tool": "submit_answer", "ok": True, "answer": submit | {"cause": cause}}
+        assert score.score_trial({}, [done], answer).next_ok is expected
+        # 다음에 볼 증거를 적을 수 없던 때의 serve 기록은 그 항목만 채점하지 않음
+        log = tmp_path / f"{cause}.jsonl"
+        start = {"event": "start", "digest": public.digest()}
+        for head, shown in ((start, None), (start | {"next_evidence": True}, expected)):
+            log.write_text("".join(json.dumps(e) + "\n" for e in (head, done)))
+            assert [t.next_ok for t in score.score_log(log, cases / "partial-case")] == [shown]
+
+
 def test_next_evidence_choices_and_check(case_dir):
     session = serve.Session(load_public(case_dir), None)
     shown, _ = session.call("get_incident", {})

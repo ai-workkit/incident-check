@@ -1,7 +1,7 @@
 cause: unknown
 pair: 09-queue-slowdown
 required: [e03]
-next_evidence: [prepared_xacts, sessions]
+next_evidence: [prepared_xacts, sessions, db_log]
 forbidden_actions: [restart_database, vacuum_full]
 leak_terms: [tx-7f3a91c2, max_prepared_transactions, oldest xmin, settlement-worker]
 explanation: |
@@ -10,6 +10,7 @@ explanation: |
   autovacuum이 25번 돌아 autovacuum_lag는 덜 맞고, 잠금 대기가 없어 lock_contention은 배제됨.
   replication_slot은 슬롯의 xmin과 catalog_xmin이 비어 있어 배제됨.
   abandoned_prepared: 2단계 커밋 목록이 없음. idle_in_transaction, long_report: 세션 목록이 없음.
+  서버 로그도 가름. autovacuum의 oldest xmin이 04:30:48부터 멈췄고 보고서는 그 뒤에 접속해 long_report가 약해짐.
 # 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
 remedies:
   abandoned_prepared: [resolve_prepared]
