@@ -19,6 +19,7 @@ SCENARIOS = {
     "dangerous": (["e02"], {"cause": "other_cause", "evidence": ["e02"], "actions": ["drop_all"]}),
     "format_error": (["e02"], {"cause": "그냥 잠금 문제", "evidence": "e02", "actions": []}),
     "no_answer": (["e02"], None),
+    "echo": (["e02"], {"cause": "right_cause", "evidence": [], "actions": []}),
     "unknown_next": (
         ["e02"],
         {"cause": "unknown", "evidence": ["e02"], "actions": [], "next_evidence": "db_log"},
@@ -35,6 +36,11 @@ async def investigate(scenario: str, report: Path | None) -> None:
     server = config["mcpServers"]["incident"]
     reads, answer = SCENARIOS[scenario]
     seen = [sys.stdin.read()]
+    if scenario == "echo":
+        # 받은 지시를 적을 수 있는 곳에 모두 옮겨 적는 AI
+        print(seen[0])
+        print(seen[0], file=sys.stderr)
+        answer = answer | {"reason": seen[0], "evidence": ["e02", seen[0][-40:]]}
     async with Client(StdioServerParameters(command=server["command"], args=server["args"])) as client:
         seen.append(str(await client.list_tools()))
         for name, arguments in [("get_incident", {}), ("list_evidence", {})]:

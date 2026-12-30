@@ -251,6 +251,19 @@ def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
     }
 
 
+def models(run_dir: Path, info: Mapping[str, Any]) -> list[str]:
+    """시도 기록에 남은, 실제로 답한 모델. 알려 주지 않는 연결이면 빈 목록."""
+    found = set()
+    for path in run_dir.glob("trials/*/*/trial.json"):
+        try:
+            model = json.loads(path.read_text(encoding="utf-8")).get("model")
+        except (OSError, ValueError):
+            continue
+        if model:
+            found.add(str(model))
+    return sorted(found)
+
+
 def _show(rate: Mapping[str, Any]) -> str:
     if not rate["of"]:
         return "해당 없음"
@@ -280,6 +293,8 @@ def markdown(result: Mapping[str, Any]) -> str:
         f"- 도구 제한: {info['isolation']}",
         f"- 반복 {info['repeat']}번, 한 번에 {info['timeout_seconds']:g}초까지",
     ]
+    if info.get("rules_sha256"):
+        lines.append(f"- 더한 규칙 파일의 해시: {info['rules_sha256'][:12]}")
     if info.get("stopped"):
         lines.append(f"- {info['stopped']}")
     if info.get("skipped_pending"):

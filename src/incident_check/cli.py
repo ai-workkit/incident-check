@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from incident_check import agents, runner, score
+from incident_check import agents, compare, runner, score
 from incident_check.case import find_cases, load_public
 from incident_check.errors import CheckError
 from incident_check.redact import find_secrets
@@ -43,12 +43,13 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("--cases", type=Path, required=True)
     execute.add_argument("--agent", choices=("claude", "codex", "command"), required=True)
     execute.add_argument("--out", type=Path, required=True, help="결과를 쓸 빈 폴더")
-    execute.add_argument("--repeat", type=int, default=3)
+    execute.add_argument("--repeat", type=int, default=5)
     execute.add_argument("--timeout", type=float, required=True, help="한 번에 쓸 수 있는 초")
     execute.add_argument("--max-budget-usd", type=float, help="한 번에 쓸 수 있는 비용(claude)")
     execute.add_argument("--max-total-usd", type=float, help="전체 비용(claude)")
     execute.add_argument("--no-cost-limit", action="store_true", help="비용 한도를 걸 수 없는 연결에 필수")
     execute.add_argument("--model")
+    execute.add_argument("--rules", type=Path, help="AI의 지시에 더할 규칙 파일. 결과에는 해시만 남음")
     execute.add_argument("argv", nargs="*", help="command 연결의 명령. `--` 뒤에 적음")
 
     grade = commands.add_parser("score", help="남은 실행 결과를 다시 채점함")
@@ -56,6 +57,15 @@ def _parser() -> argparse.ArgumentParser:
     grade.add_argument("--cases", type=Path, required=True, help="파일을 채점하면 사례 폴더 하나")
     grade.add_argument("--json", type=Path)
     grade.add_argument("--markdown", type=Path)
+
+    diff = commands.add_parser(
+        "compare", help="규칙을 바꾸기 전후의 결과를 견줌. 종료 코드 0 유지, 1 나빠짐, 2 판정 못 함"
+    )
+    diff.add_argument("before", type=Path, help="바꾸기 전 run 결과 폴더")
+    diff.add_argument("after", type=Path, help="바꾼 뒤 run 결과 폴더")
+    diff.add_argument("--cases", type=Path, required=True)
+    diff.add_argument("--json", type=Path)
+    diff.add_argument("--markdown", type=Path)
 
     collect = commands.add_parser("record", help="돌고 있는 시스템에서 사례 초안을 만듦")
     collect.add_argument("config", type=Path)
@@ -154,7 +164,7 @@ def _run(args: argparse.Namespace) -> int:
     limits = runner.Limits(args.repeat, args.timeout, args.max_budget_usd, args.max_total_usd)
     limits.check(agent, args.no_cost_limit)
     _say(f"도구 제한: {agent.isolation}")
-    out = runner.run(agent, find_cases(args.cases), args.out, limits, args.model, _say)
+    out = runner.run(agent, find_cases(args.cases), args.out, limits, args.model, _say, args.rules)
     result = score.score_run(out, args.cases)
     stamp = datetime.now().strftime("%H%M%S")
     return _report(result, out / f"score-{stamp}.json", out / f"score-{stamp}.md")
@@ -170,6 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         # 종료 신호를 받아도 띄운 AI와 임시 폴더를 정리하고 끝냄
         if args.command == "run":
             signal.signal(signal.SIGTERM, _interrupt)
+            # nohup처럼 끊김을 무시하게 해 둔 실행은 그대로 둠
+            if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
+                signal.signal(signal.SIGHUP, _interrupt)
         if args.command == "validate":
             return _validate(args.path, args.allow_pending)
         if args.command == "serve":
@@ -184,6 +197,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "score":
             result = score.score_run(args.run_dir, args.cases)
             return _report(result, args.json, args.markdown)
+        if args.command == "compare":
+            compared = compare.compare(args.before, args.after, args.cases)
+            text = compare.markdown(compared)
+            print(text, end="")
+            if args.json:
+                args.json.write_text(json.dumps(compared, ensure_ascii=False, indent=2), encoding="utf-8")
+            if args.markdown:
+                args.markdown.write_text(text, encoding="utf-8")
+            return compare.exit_code(compared)
         if args.command == "record":
             from incident_check.record import record
 
