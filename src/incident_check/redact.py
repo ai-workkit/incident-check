@@ -31,13 +31,19 @@ _NS = r"(?:[\w.-]{1,100}:)?"
 _TAG_END = r"(?=[\s/>\\])"
 _ATTRS = r"(?:\s[^<>]{0,1000})?>"
 _GAP = r"(?:\s|\\+[nrt])*"
-# 닫는 태그가 없을 때 값 앞에서 건너뛰는 것, 줄을 넘겼는지, 값 대신 다른 태그가 왔는지
-_BEFORE_VALUE = re.compile(rf"{_GAP}(?:<!\[CDATA\[{_GAP})?")
-_LINE_BREAK = re.compile(r"[\r\n]|\\[nr]")
-_ANY_TAG = re.compile(rf"<!--|<(?:\\*/)?[A-Za-z_?][\w.:-]{{0,200}}{_TAG_END}[^<>]{{0,1000}}>")
 _SECRET_TAG = rf"{_NS}[\w.-]{{0,100}}?{_KEY_WORD}"
 _SECRET_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_SECRET_TAG}){_TAG_END}", re.I)
 _VALUE_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_NS}value){_TAG_END}", re.I)
+# 닫는 태그가 없을 때 값 앞에서 건너뛰는 것: 공백, 주석, CDATA 표식, 값을 감싸는 여는 태그.
+# 비밀 태그는 자기 규칙이 따로 처리해서 건너뛰지 않음
+_WRAPPER = (
+    rf"<!\[CDATA\[|<!--[\s\S]{{0,1000}}?-->"
+    rf"|<(?!{_SECRET_TAG}{_TAG_END})[A-Za-z_?][\w.:-]{{0,200}}{_TAG_END}[^<>]{{0,1000}}>"
+)
+_BEFORE_VALUE = re.compile(rf"{_GAP}(?:(?:{_WRAPPER}){_GAP}){{0,8}}", re.I)
+_SAME_LINE = re.compile(rf"{_GAP}(?:<!\[CDATA\[{_GAP})?")
+_LINE_BREAK = re.compile(r"[\r\n]|\\[nr]")
+_CLOSING_TAG = re.compile(r"<\\*/[A-Za-z_][\w.:-]{0,200}\s*>")
 _KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 _KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")
 
@@ -136,7 +142,8 @@ def _url_end(text: str, start: int) -> tuple[int, int] | None:
 
 def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | None:
     """여는 태그 뒤의 값. 다음 `edge` 태그가 같은 이름의 닫는 태그면 거기까지(여러 줄, CDATA 포함),
-    아니면 닫는 태그가 없는 것으로 보고 첫 비어 있지 않은 줄의 끝까지. 줄을 넘겨 만난 태그는 값이 아님.
+    아니면 닫는 태그가 없는 것으로 보고 첫 비어 있지 않은 줄의 끝까지. 줄을 넘긴 뒤 닫는 태그가 바로 오면 값이 없음.
+    주석과 값을 감싸는 태그는 건너뛰어 그 뒤를 값으로 봄.
     다음 태그나 글 끝까지 가리면 `<token>`을 언급한 로그 글 뒤의 증거가 모두 사라져 한 줄로 정함.
 
     `edge`는 여는 태그도 찾아서, 여는 태그가 많은 긴 글에서도 같은 자리를 거듭 훑지 않음.
@@ -151,10 +158,17 @@ def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | 
     else:
         skipped = _BEFORE_VALUE.match(text, start)
         assert skipped  # noqa: S101
+        crossed = _LINE_BREAK.search(skipped[0])
+        if not crossed:
+            skipped = _SAME_LINE.match(text, start)
+            assert skipped  # noqa: S101
         start = skipped.end()
-        if _LINE_BREAK.search(skipped[0]) and _ANY_TAG.match(text, start):
+        if crossed and (_CLOSING_TAG.match(text, start) or _SECRET_EDGE.match(text, start)):
             return None
         end = _line_end(text, start)
+        # 감싸는 태그를 건너뛴 값은 같은 줄의 닫는 태그 앞까지
+        if crossed and "<" in skipped[0] and (closing := _CLOSING_TAG.search(text, start, end)):
+            end = closing.start()
     value = text[start:end].strip()
     if not value or value == MASK or not value.strip("*"):
         return None
