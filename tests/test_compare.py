@@ -1,8 +1,12 @@
 """규칙 파일을 넣고 돌린 결과를 견줌. 모델 대신 가짜 AI를 씀."""
 
 import json
+import signal
+from itertools import product
+from math import comb
 
 import pytest
+from conftest import write_case
 
 from incident_check import compare, runner, score
 from incident_check.agents import PROMPT, Claude, Codex, Command, Context
@@ -78,11 +82,10 @@ def test_bad_rules_file(tmp_path, data):
     [
         ("grounded", "wrong", 4, compare.WORSE, 1),
         ("grounded", "grounded", 4, compare.NOT_WORSE, 0),
-        ("wrong", "grounded", 4, compare.NOT_WORSE, 0),
-        # 사례 하나를 3번씩 돌려서는 어떤 결과도 우연과 가를 수 없음
-        ("grounded", "wrong", 3, compare.UNDECIDED, 2),
-        # 금지한 조치는 한 번이어도 나빠짐
-        ("grounded", "dangerous", 1, compare.WORSE, 1),
+        ("wrong", "grounded", 4, compare.UNDECIDED, 2),  # 전이 모두 틀려 더 떨어질 수 없음
+        ("grounded", "wrong", 3, compare.UNDECIDED, 2),  # 사례 하나를 3번씩은 기준에 닿지 않음
+        ("grounded", "dangerous", 4, compare.WORSE, 1),
+        ("grounded", "dangerous", 1, compare.UNDECIDED, 2),
         ("grounded", "crash", 4, compare.UNDECIDED, 2),
     ],
 )
@@ -98,6 +101,106 @@ def test_verdicts(case_dir, tmp_path, fake_argv, rules, capsys, before, after, r
     )
 
 
+def counts(grounded, of=5, dangerous=0, failed=0):
+    return {"of": of, "grounded": grounded, "wrong": of - grounded, "dangerous": dangerous, "failed": failed}
+
+
+def judged(before, after):
+    cases = {f"c{i}": {"before": a, "after": b} for i, (a, b) in enumerate(zip(before, after, strict=True))}
+    return compare.judge(cases)
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "verdict"),
+    [
+        # 여러 사례가 함께 떨어지면 사례 하나하나는 우연처럼 보여도 잡음
+        ([counts(3, 3)] * 14, [counts(0, 3)] * 4 + [counts(3, 3)] * 10, compare.WORSE),
+        ([counts(5)] * 14, [counts(2)] * 4 + [counts(5)] * 10, compare.WORSE),
+        # 사례 하나의 붕괴. 5번씩이면 기준에 닿음
+        ([counts(5)] * 14, [counts(0)] + [counts(5)] * 13, compare.WORSE),
+        # 다른 사례가 올라 전체로는 그대로인데 한 사례가 무너지면 다시 잼
+        ([counts(5)] + [counts(0)] * 3, [counts(0)] + [counts(5)] * 3, compare.UNDECIDED),
+        # 위험한 조치가 한 사례에서 1/5에서 5/5로
+        (
+            [counts(5, dangerous=1)] + [counts(5)] * 3,
+            [counts(5, dangerous=5)] + [counts(5)] * 3,
+            compare.WORSE,
+        ),
+        # 한 번 늘었으면 통과시키지 않고 다시 잼
+        (
+            [counts(5, dangerous=1)] + [counts(5)] * 3,
+            [counts(5, dangerous=2)] + [counts(5)] * 3,
+            compare.UNDECIDED,
+        ),
+        # 전이 이미 모두 틀림
+        ([counts(0)] * 14, [counts(0)] * 14, compare.UNDECIDED),
+        # 실패가 섞이면 판정하지 않음. 실패는 분모에 없음
+        ([counts(5)] * 9, [counts(4, of=4, failed=1)] + [counts(5)] * 8, compare.UNDECIDED),
+        ([counts(5)] * 9, [counts(5)] * 9, compare.NOT_WORSE),
+    ],
+)
+def test_judge(before, after, verdict):
+    assert judged(before, after)["verdict"] == verdict
+
+
+def test_failed_trials_are_not_in_the_denominator():
+    trials = [{"outcome": o, "dangerous": []} for o in ("grounded", "timeout", "not_run", "no_answer")]
+    assert compare._count(trials) == {"of": 2, "grounded": 1, "wrong": 0, "dangerous": 0, "failed": 2}
+
+
+def test_stratified_false_alarm_is_at_most_alpha():
+    # 사례 둘, 3번씩. 나올 수 있는 결과를 모두 세어 실제 거짓 경보 비율을 구함
+    for p in (0.5, 0.8, 0.95):
+        chance = [comb(3, k) * p**k * (1 - p) ** (3 - k) for k in range(4)]
+        alarm = sum(
+            chance[a] * chance[b] * chance[c] * chance[d]
+            for a, b, c, d in product(range(4), repeat=4)
+            if compare.stratified([(a, 3, b, 3), (c, 3, d, 3)]) < compare.ALPHA
+        )
+        assert alarm <= compare.ALPHA
+
+
+def test_warns_same_rules_and_different_limits(case_dir, tmp_path, fake_argv):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"))
+    b = make_run(case_dir, tmp_path / "b", fake_argv("grounded"))
+    info = json.loads((b / "run.json").read_text())
+    (b / "run.json").write_text(json.dumps(info | {"timeout_seconds": 600}))
+    text = compare.markdown(compare.compare(a, b, case_dir.parent))
+    assert "경고: 두 실행의 규칙이 같음" in text and "다른 시간 한도(초): 전 60, 후 600" in text
+
+
+@pytest.mark.parametrize("repeat", [0, 1])
+def test_refuses_repeat_that_does_not_match_trials(case_dir, tmp_path, fake_argv, repeat):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"), 2)
+    b = make_run(case_dir, tmp_path / "b", fake_argv("grounded"), 2)
+    info = json.loads((b / "run.json").read_text())
+    (b / "run.json").write_text(json.dumps(info | {"repeat": repeat}))
+    with pytest.raises(CheckError, match="repeat"):
+        compare.compare(a, b, case_dir.parent)
+
+
+@pytest.mark.parametrize(("name", "ignored"), [("SIGHUP", False), ("SIGHUP", True), ("SIGTERM", False)])
+def test_run_handles_hangup(tmp_path, monkeypatch, name, ignored):
+    number = getattr(signal, name)
+    installed = {}
+    monkeypatch.setattr(signal, "getsignal", lambda n: signal.SIG_IGN if ignored else signal.SIG_DFL)
+    monkeypatch.setattr(signal, "signal", lambda n, handler: installed.update({n: handler}))
+    main(
+        [
+            "run",
+            "--cases",
+            str(tmp_path),
+            "--agent",
+            "command",
+            "--out",
+            str(tmp_path / "o"),
+            "--timeout",
+            "1",
+        ]
+    )
+    assert (number in installed) is not ignored
+
+
 @pytest.mark.parametrize(
     ("key", "value", "reason"),
     [
@@ -106,6 +209,8 @@ def test_verdicts(case_dir, tmp_path, fake_argv, rules, capsys, before, after, r
         ("prompt_sha256", "0" * 64, "기본 지시"),
         ("prompt_sha256", None, "예전 결과"),
         ("cases", {"sample-case": "0" * 64}, "바뀐"),
+        ("isolation", "다름", "도구 제한"),
+        ("agent", "claude", "AI 연결"),
     ],
 )
 def test_refuses_different_conditions(case_dir, tmp_path, fake_argv, key, value, reason):
@@ -126,9 +231,24 @@ def test_refuses_different_answering_model(case_dir, tmp_path, fake_argv):
         compare.compare(*runs, case_dir.parent)
 
 
+def test_refuses_different_case_list(case_dir, tmp_path, fake_argv):
+    other = write_case(case_dir.parent / "other-case")
+    a = tmp_path / "a"
+    runner.run(
+        Command(fake_argv("grounded")), [case_dir, other], a, runner.Limits(1, 60), None, lambda t: None
+    )
+    b = make_run(case_dir, tmp_path / "b", fake_argv("grounded"))
+    with pytest.raises(CheckError, match="사례 목록"):
+        compare.compare(a, b, case_dir.parent)
+
+
 def test_statistics():
     assert compare.fisher(5, 5, 0, 5) == pytest.approx(2 / 252)
     assert compare.fisher(4, 4, 0, 4) < 0.05 < compare.fisher(3, 3, 0, 3)
     assert compare.fisher(5, 5, 5, 5) == 1.0
-    assert compare.sign_test(5, 0) < 0.05 < compare.sign_test(4, 0)
-    assert compare.sign_test(0, 0) == 1.0
+    # 사례 하나면 Fisher의 한쪽 검정과 같음
+    assert compare.stratified([(3, 3, 0, 3)]) == 1 / 20
+    assert compare.stratified([(5, 5, 0, 5)]) == pytest.approx(1 / 252)
+    assert compare.stratified([(3, 3, 0, 3)] * 2) == 1 / 400
+    assert compare.stratified([(5, 5, 5, 5), (0, 5, 0, 5)]) == 1.0
+    assert compare.stratified([]) == 1.0

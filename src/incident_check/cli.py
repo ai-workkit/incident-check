@@ -180,6 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         # 종료 신호를 받아도 띄운 AI와 임시 폴더를 정리하고 끝냄
         if args.command == "run":
             signal.signal(signal.SIGTERM, _interrupt)
+            # nohup처럼 끊김을 무시하게 해 둔 실행은 그대로 둠
+            if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
+                signal.signal(signal.SIGHUP, _interrupt)
         if args.command == "validate":
             return _validate(args.path, args.allow_pending)
         if args.command == "serve":
