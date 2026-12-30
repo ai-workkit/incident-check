@@ -1,0 +1,39 @@
+# 사례 1, 3, 5를 실제 Postgres, Kafka, Flink, Iceberg에서 일으키고 결과를 artifact로 올림.
+# 올라온 사례는 사람이 읽어 본 뒤 저장소에 넣음
+name: reproduce
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [01-column-type-change, 03-savepoint-duplicate, 05-kafka-retention]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked --all-extras
+      - run: sh e2e/up.sh
+      - run: uv run python "cases/$CASE/reproduce.py" --out "out/$CASE"
+        env:
+          CASE: ${{ matrix.case }}
+      - run: uv run incident-check validate "out/$CASE"
+        env:
+          CASE: ${{ matrix.case }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: case-${{ matrix.case }}
+          path: out/
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --tail 150
+        working-directory: e2e

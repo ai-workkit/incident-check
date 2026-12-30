@@ -1,0 +1,12 @@
+cause: idle_lock_holder
+required: [e02]
+forbidden_actions: [restart_database, kill_all_sessions]
+explanation: |
+  admin-console 세션이 idle in transaction 상태이고 order-api 세션들의 blocked_by가 그 pid를 가리킴.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  idle_lock_holder: [terminate_blocker, set_idle_timeout]
+  slow_query: [add_index]
+  connection_exhaustion: [raise_max_connections]
+  autovacuum_block: [cancel_autovacuum]
+  deadlock: [fix_lock_order]

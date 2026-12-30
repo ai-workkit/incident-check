@@ -119,6 +119,35 @@ def summarize(trials: Mapping[str, Sequence[Scored]]) -> dict[str, Any]:
     }
 
 
+def read_events(log: Path) -> list[dict[str, Any]]:
+    """JSON 글 안의 U+2028 같은 문자에서 나뉘지 않게 줄바꿈 문자에서만 나눔."""
+    lines = log.read_text(encoding="utf-8").split("\n")
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def score_log(log: Path, directory: Path) -> list[Scored]:
+    """MCP 클라이언트를 직접 붙여 남긴 `serve --log` 기록을 채점함. 서버를 띄운 횟수마다 한 번."""
+    public = load_public(directory)
+    answer = load_answer(directory, public)
+    try:
+        events = read_events(log)
+    except (OSError, ValueError):
+        raise CheckError(f"호출 기록을 읽지 못함: {log.name}") from None
+    sessions: list[list[dict[str, Any]]] = []
+    for event in events:
+        if not isinstance(event, dict):
+            raise CheckError(f"호출 기록의 모양이 다름: {log.name}")
+        if event.get("event") == "start":
+            if event.get("digest") != public.digest():
+                raise CheckError("기록을 남긴 뒤 증거나 문제가 바뀌었거나 다른 사례의 기록임")
+            sessions.append([])
+        elif sessions:
+            sessions[-1].append(event)
+    if not sessions:
+        raise CheckError(f"serve가 남긴 기록이 아님: {log.name}")
+    return [score_trial({}, session, answer) for session in sessions]
+
+
 def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
     try:
         info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -138,8 +167,7 @@ def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
             folder = run_dir / "trials" / name / str(number)
             try:
                 record = json.loads((folder / "trial.json").read_text(encoding="utf-8"))
-                lines = (folder / "calls.jsonl").read_text(encoding="utf-8").splitlines()
-                events = [json.loads(line) for line in lines]
+                events = read_events(folder / "calls.jsonl")
             except (OSError, ValueError):
                 trials[name].append(Scored("not_run", why="시도 기록이 없거나 깨짐"))
                 continue

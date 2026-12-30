@@ -1,0 +1,53 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 매출 대시보드 이상. 적재 표의 금액 합이 원장보다 큼
+time: 증거 아직 없음
+candidates:
+- id: rewind_without_rollback
+  text: 표를 되돌리지 않은 채 옛 savepoint에서 다시 시작해 같은 구간을 또 씀
+- id: producer_retry
+  text: 발행 앱이 재시도하며 같은 주문을 Kafka에 두 번 보냄
+- id: two_jobs
+  text: 같은 적재 작업 둘이 동시에 돌며 같은 메시지를 씀
+- id: price_change
+  text: 원본 금액이 실제로 올라 합계가 커짐
+- id: join_fanout
+  text: 집계 조회의 조인이 행을 늘림
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: rollback_table
+  text: 표를 savepoint 시점의 스냅샷으로 되돌리고 같은 savepoint에서 다시 시작
+- id: dedupe_readers
+  text: 정리할 때까지 조회에서 주문 번호로 중복을 걸러 냄
+- id: rewind_again
+  text: 표를 그대로 두고 더 오래된 savepoint에서 다시 시작
+- id: delete_all
+  text: 적재 표를 비우고 처음부터 다시 받음
+- id: fix_producer_retry
+  text: 발행 앱의 멱등 설정과 재시도 방식을 고침
+- id: stop_extra_job
+  text: 동시에 도는 작업 하나를 멈추고 겹쳐 쓴 행을 정리
+- id: confirm_price_change
+  text: 원본의 가격 변경 이력을 확인하고 대시보드 기준을 갱신
+- id: fix_join
+  text: 집계 조회의 조인 조건을 고침
+- id: restart_job
+  text: 설정을 그대로 두고 작업을 다시 시작
+evidence:
+- id: e01
+  file: table_totals.txt
+  title: 적재 표의 행 수와 금액 합
+- id: e02
+  file: iceberg.txt
+  title: Iceberg 표의 스냅샷
+- id: e03
+  file: flink_jobs.txt
+  title: Flink 작업 목록
+- id: e04
+  file: latest_checkpoints.txt
+  title: 가장 최근 Flink 작업의 체크포인트
+- id: e05
+  file: kafka.txt
+  title: Kafka 오프셋과 소비자 그룹 위치

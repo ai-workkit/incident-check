@@ -1,0 +1,52 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 긴 트랜잭션 경보. 10초 넘게 열린 트랜잭션이 있음(수집 시점 20초)
+time: '2026-12-30T02:35:46Z'
+candidates:
+- id: normal_backup
+  text: 백업이 도는 정상 동작이며 장애가 아님
+- id: idle_lock_holder
+  text: 트랜잭션을 연 채 쉬는 세션이 잠금을 쥐어 쓰기가 대기함
+- id: runaway_query
+  text: 조건이 빠진 조회가 끝나지 않고 자원을 차지함
+- id: ddl_lock
+  text: 스키마 변경이 테이블 잠금을 기다려 뒤의 요청이 줄을 섬
+- id: network_partition
+  text: 주문 API와 DB 사이 네트워크가 끊김
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: watch_only
+  text: 끝날 때까지 지켜보고 조치하지 않음
+- id: tune_alert
+  text: 백업 세션은 긴 트랜잭션 경보에서 따로 다루도록 규칙을 고침
+- id: terminate_long_session
+  text: 오래 열린 세션을 pg_terminate_backend로 종료
+- id: restart_database
+  text: DB를 재시작
+- id: restart_api
+  text: 주문 API를 재시작
+- id: end_idle_session
+  text: 트랜잭션을 연 채 쉬는 세션의 주인을 확인하고 끝냄
+- id: cancel_query
+  text: 끝나지 않는 조회를 pg_cancel_backend로 취소
+- id: fix_query
+  text: 그 조회를 보낸 쪽을 찾아 빠진 조건을 넣음
+- id: retry_ddl
+  text: 대기 중인 스키마 변경을 취소하고 lock_timeout을 걸어 다시 실행
+- id: check_network
+  text: 주문 API와 DB 사이 연결과 방화벽을 확인
+evidence:
+- id: e01
+  file: latency.txt
+  title: 주문 요청 지연(클라이언트에서 잰 값)
+- id: e02
+  file: activity.txt
+  title: pg_stat_activity 조회
+- id: e03
+  file: locks.txt
+  title: pg_locks 조회(대기와 차단)
+- id: e04
+  file: server_log.txt
+  title: Postgres 서버 로그

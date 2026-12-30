@@ -53,6 +53,21 @@ def _leaks(directory: Path, public: Public, answer: Answer) -> list[str]:
     return problems
 
 
+def _balance(public: Public, answer: Answer) -> list[str]:
+    """원인 후보마다 할 만한 조치가 비슷한 수로 있어야 조치 목록이 정답을 알려 주지 않음."""
+    remedies = dict(answer.remedies)
+    counts = {
+        c.id: len(set(remedies.get(c.id, ())) - set(answer.forbidden_actions))
+        for c in public.candidates
+        if c.id != UNKNOWN
+    }
+    if missing := [cause for cause, count in counts.items() if not count]:
+        return [f"answer.yaml의 remedies에 금지가 아닌 조치가 없는 원인: {', '.join(missing)}"]
+    if counts and max(counts.values()) - min(counts.values()) > 1:
+        return ["answer.yaml의 remedies에서 조치가 특정 원인에 몰림. 원인끼리 하나 넘게 차이 나지 않게 함"]
+    return []
+
+
 def _review(directory: Path, public: Public) -> list[str]:
     path = directory / "review.yaml"
     if not path.exists():
@@ -67,7 +82,7 @@ def validate(directory: Path) -> Report:
     try:
         public = load_public(directory)
         answer = load_answer(directory, public)
-        problems = _leaks(directory, public, answer)
+        problems = _leaks(directory, public, answer) + _balance(public, answer)
         ids = {c.id for c in public.candidates}
         if UNKNOWN not in ids:
             problems.append(f"candidates에 「증거로는 알 수 없음」({UNKNOWN})이 없음")

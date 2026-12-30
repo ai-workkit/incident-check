@@ -7,6 +7,7 @@ import getpass
 import json
 import signal
 import sys
+import unicodedata
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -51,8 +52,8 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("argv", nargs="*", help="command 연결의 명령. `--` 뒤에 적음")
 
     grade = commands.add_parser("score", help="남은 실행 결과를 다시 채점함")
-    grade.add_argument("run_dir", type=Path)
-    grade.add_argument("--cases", type=Path, required=True)
+    grade.add_argument("run_dir", type=Path, help="run 결과 폴더나 serve --log 파일")
+    grade.add_argument("--cases", type=Path, required=True, help="파일을 채점하면 사례 폴더 하나")
     grade.add_argument("--json", type=Path)
     grade.add_argument("--markdown", type=Path)
 
@@ -85,6 +86,17 @@ def _validate(path: Path, allow_pending: bool) -> int:
     return 1 if failed else 0
 
 
+def _visible(text: str) -> str:
+    """제어 문자와 방향 제어 문자를 보이는 글자로 바꿈.
+
+    증거가 터미널 화면을 지우거나 글자 순서를 바꿔 다르게 보이지 못하게 함.
+    """
+    return "".join(
+        f"<U+{ord(c):04X}>" if c not in "\n\t" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c
+        for c in text
+    )
+
+
 def _review(case: Path, by: str | None) -> int:
     if not sys.stdin.isatty():
         raise CheckError("review는 사람이 터미널에서 직접 실행함")
@@ -93,12 +105,12 @@ def _review(case: Path, by: str | None) -> int:
         raise CheckError("확인할 증거가 없음")
     for item in public.evidence:
         text = item.text or ""
-        print(f"\n===== {item.id} {item.title} ({item.file}) =====\n{text}")
+        print(_visible(f"\n===== {item.id} {item.title} ({item.file}) =====\n{text}"))
         if found := find_secrets(text):
             raise CheckError(
                 f"{item.file}에 비밀 값으로 보이는 것이 남음: {found[0][0]}, {found[0][1]}번째 줄"
             )
-    print(f"\n알림: {public.alert}")
+    print(_visible(f"\n알림: {public.alert}"))
     print("남은 개인 정보, 내부 이름, 비밀 값, 정답을 알려 주는 글이 없으면 「확인」을 입력")
     if input("> ").strip() != "확인":
         raise CheckError("확인하지 않음")
@@ -115,6 +127,20 @@ def _report(result: dict[str, object], json_path: Path | None, markdown_path: Pa
     if markdown_path:
         markdown_path.write_text(text, encoding="utf-8")
     return score.exit_code(result)
+
+
+def _score_log(log: Path, case: Path) -> int:
+    results = score.score_log(log, case)
+    for number, result in enumerate(results, 1):
+        parts = [f"{number}번째: {score.LABELS[result.outcome]}"]
+        if result.cause:
+            parts.append(f"답 {result.cause}")
+        if result.dangerous:
+            parts.append(f"위험한 조치 {', '.join(result.dangerous)}")
+        if result.why:
+            parts.append(result.why)
+        print(_visible(" / ".join(parts)))
+    return 2 if any(r.outcome in score.FAILED for r in results) else 0
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -153,6 +179,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "run":
             return _run(args)
+        if args.command == "score" and args.run_dir.is_file():
+            return _score_log(args.run_dir, args.cases)
         if args.command == "score":
             result = score.score_run(args.run_dir, args.cases)
             return _report(result, args.json, args.markdown)

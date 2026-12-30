@@ -1,0 +1,12 @@
+cause: retention_expired
+required: [e02]
+forbidden_actions: [delete_all]
+explanation: |
+  토픽의 retention.ms가 짧고 earliest 오프셋이 savepoint 위치보다 앞으로 넘어가 있음.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  retention_expired: [backfill_from_source, extend_retention]
+  producer_outage: [recover_publisher]
+  consumer_filter: [fix_filter]
+  commit_failure: [fix_commit]
+  table_rollback: [restore_snapshot]

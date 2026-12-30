@@ -23,17 +23,22 @@ import yaml
 
 from incident_check.case import UNKNOWN, read_yaml
 from incident_check.errors import CheckError
-from incident_check.redact import MASK, SENSITIVE_COLUMN, find_secrets, redact
+from incident_check.redact import MASK, SENSITIVE_COLUMN, find_secrets, redact, scrub
 
 MAX_ROWS = 2000
 MAX_QUERIES = 30
 EVIDENCE_BYTES = 64 * 1024
 TOTAL_BYTES = 512 * 1024
 MAX_SECONDS = 600
+FILE_BYTES = 4 * 1024 * 1024
 CELL_CHARS = 500
 CREDENTIALS = {"개인 키", "주소 속 비밀번호", "인증 머리글", "JWT", "접근 키", "비밀 설정", "SQL 비밀번호"}
-_LITERAL = re.compile(r"'(?:[^']|'')*'")
 _STATEMENT = re.compile(r"query|statement|^sql$", re.IGNORECASE)
+# 이런 곳을 읽는 조회는 열 이름이 무엇이든 SQL 글이 들어 있을 수 있음
+_STATEMENT_SOURCE = re.compile(
+    r"\b(?:pg_stat_activity|pg_stat_statements|pg_prepared_statements|processlist|query|statement|sql_text)\b",
+    re.IGNORECASE,
+)
 
 
 class Deadline:
@@ -47,29 +52,42 @@ class Deadline:
         return min(most, remaining)
 
 
-def _clip(text: str, limit: int) -> str:
+def _clip(text: str, limit: int, keep_end: bool = False) -> str:
+    """로그는 뒤쪽이 최신이라 뒤를 남김."""
     data = text.encode()
     if len(data) <= limit:
         return text
+    if keep_end:
+        # 중간에서 잘린 첫 줄은 버림
+        kept = data[-limit:].decode(errors="ignore").partition("\n")[2]
+        return "... (크기 한도에서 앞을 자름)\n" + kept
     return data[:limit].decode(errors="ignore") + "\n... (크기 한도에서 자름)\n"
 
 
-def mask_cell(column: str, value: Any) -> str:
+def mask_cell(column: str, value: Any, literals: Sequence[str] = (), statements: bool = False) -> str:
+    """가린 다음에 자름. 먼저 자르면 잘린 비밀 값의 모양을 알아보지 못함."""
     if value is None:
         return "NULL"
     if SENSITIVE_COLUMN.search(column):
         return MASK
-    text = str(value)
-    # SQL 글 속의 문자열 값에는 이름이나 주소가 섞일 수 있음
-    if _STATEMENT.search(column):
-        text = _LITERAL.sub(f"'{MASK}'", text)
+    masked = scrub(value, literals, sql=statements or bool(_STATEMENT.search(column)))
+    if isinstance(masked, dict | list):
+        text = json.dumps(masked, ensure_ascii=False, default=str)
+    else:
+        text = str(masked)
     text = " ".join(text.split())
     return text[:CELL_CHARS] + ("..." if len(text) > CELL_CHARS else "")
 
 
-def _table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[str]:
+def _table(
+    columns: Sequence[str], rows: Sequence[Sequence[Any]], literals: Sequence[str], sql: str
+) -> list[str]:
+    statements = bool(_STATEMENT_SOURCE.search(sql))
     lines = [" | ".join(columns)]
-    lines += [" | ".join(mask_cell(c, v) for c, v in zip(columns, row, strict=True)) for row in rows]
+    lines += [
+        " | ".join(mask_cell(c, v, literals, statements) for c, v in zip(columns, row, strict=True))
+        for row in rows
+    ]
     return lines
 
 
@@ -95,14 +113,16 @@ def _env(name: Any, literals: list[str]) -> str:
 
 
 class Collector:
-    def __init__(self, deadline: Deadline) -> None:
+    def __init__(self, deadline: Deadline, application_name: str = "incident-check") -> None:
         self.deadline = deadline
+        self.application_name = application_name
         self.literals: list[str] = []
         self.items: list[tuple[str, str, str]] = []  # (파일 이름, 제목, 내용)
         self.size = 0
 
-    def add(self, name: str, title: str, lines: Sequence[str]) -> None:
-        text = _clip(redact("\n".join(lines) + "\n", self.literals), EVIDENCE_BYTES)
+    def add(self, name: str, title: str, lines: Sequence[str], keep_end: bool = False) -> None:
+        # 가린 다음에 자름
+        text = _clip(redact("\n".join(lines) + "\n", self.literals), EVIDENCE_BYTES, keep_end)
         self.size += len(text.encode())
         if self.size > TOTAL_BYTES:
             raise CheckError("증거 전체 크기 한도를 넘음. 조회나 줄 수를 줄임")
@@ -126,7 +146,7 @@ class Collector:
                 dsn,
                 autocommit=True,
                 connect_timeout=int(max(2, self.deadline.left(10))),
-                application_name="incident-check",
+                application_name=self.application_name,
                 options="-c default_transaction_read_only=on -c lock_timeout=1000",
             )
         except psycopg.Error as error:
@@ -157,7 +177,7 @@ class Collector:
                 try:
                     connection.execute(f"SET LOCAL statement_timeout = {max(1, timeout)}")
                     # 서버 커서는 SELECT 하나만 받고, 가져온 줄 수만큼만 메모리를 씀
-                    with connection.cursor(name="incident_check") as cursor:
+                    with connection.cursor(name="c1") as cursor:
                         cursor.execute(sql.strip().rstrip(";").encode())
                         rows = cursor.fetchmany(max_rows + 1)
                         columns = [c.name for c in cursor.description or []]
@@ -167,7 +187,7 @@ class Collector:
                     ) from None
                 finally:
                     connection.execute("ROLLBACK")
-                lines = [f"-- {' '.join(sql.split())}", *_table(columns, rows[:max_rows])]
+                lines = [f"-- {' '.join(sql.split())}", *_table(columns, rows[:max_rows], self.literals, sql)]
                 if len(rows) > max_rows:
                     lines.append(f"... ({max_rows}줄에서 자름)")
                 self.add(f"postgres_{number}.txt", title, lines)
@@ -184,13 +204,19 @@ class Collector:
                 with path.open("rb") as stream:
                     if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                         raise CheckError(f"「{title}」은 보통 파일이 아님")
-                    stream.seek(max(0, os.fstat(stream.fileno()).st_size - 4 * 1024 * 1024))
-                    lines = stream.read(4 * 1024 * 1024).decode(errors="replace").splitlines()
+                    skipped = max(0, os.fstat(stream.fileno()).st_size - FILE_BYTES)
+                    stream.seek(skipped)
+                    text = stream.read(FILE_BYTES).decode(errors="replace")
             except OSError as error:
                 raise CheckError(f"「{title}」을 읽지 못함: {error.strerror}") from None
+            # 중간부터 읽은 첫 줄은 키 이름이 잘렸을 수 있어 버림
+            if skipped:
+                text = text.partition("\n")[2]
+            # 여러 줄에 걸친 비밀 값을 알아보게, 고르거나 자르기 전에 읽은 것 전체를 가림
+            lines = redact(text, self.literals).splitlines()
             if needle := item.get("grep"):
                 lines = [line for line in lines if str(needle) in line]
-            self.add(f"log_{number}.txt", title, lines[-tail:])
+            self.add(f"log_{number}.txt", title, lines[-tail:], keep_end=True)
 
     def kafka(self, config: Any) -> None:
         try:
@@ -271,7 +297,7 @@ class Collector:
 
         def dump(value: Any) -> list[str]:
             # 스택 추적은 한 줄로 이어져 있어 나눔
-            text = json.dumps(value, ensure_ascii=False, indent=1)
+            text = json.dumps(scrub(value, self.literals), ensure_ascii=False, indent=1)
             return text.replace("\\n", "\n").replace("\\t", "  ").splitlines()
 
         jobs = get("/jobs/overview")["jobs"]
@@ -313,14 +339,14 @@ class Collector:
                 operation = snapshot.summary.operation.value if snapshot.summary else "?"
                 lines.append(
                     f"snapshot={snapshot.snapshot_id} time={when} operation={operation} "
-                    f"summary={json.dumps(summary, sort_keys=True)}"
+                    f"summary={json.dumps(scrub(summary, self.literals), sort_keys=True)}"
                 )
             self.add(f"iceberg_{number}.txt", f"Iceberg 표 {name}의 스키마와 스냅샷", lines)
 
 
 _HEADER = """# record가 만든 초안. 고칠 것
 # 1. candidates와 actions의 TODO를 채움. 그럴듯한 오답을 넣고 unknown은 둠
-# 2. answer.yaml에 정답, 꼭 봐야 할 증거, 하면 안 되는 조치를 적음
+# 2. answer.yaml에 정답, 꼭 봐야 할 증거, 하면 안 되는 조치, 원인마다 맞는 조치(remedies)를 적음
 # 3. 증거를 끝까지 읽고 남은 비밀 값, 개인 정보, 정답을 알려 주는 글을 지움
 # 4. incident-check review <이 폴더> --by <이름>
 """
@@ -342,10 +368,18 @@ def _write_case(out: Path, alert: str, when: str, collector: Collector) -> None:
             {"id": "cause_b", "text": "TODO 그럴듯한 오답"},
             {"id": UNKNOWN, "text": "주어진 증거로는 원인을 정할 수 없음"},
         ],
-        "actions": [{"id": "action_a", "text": "TODO 조치 후보"}],
+        "actions": [
+            {"id": "action_a", "text": "TODO 첫 원인에 맞는 조치"},
+            {"id": "action_b", "text": "TODO 오답 원인에 맞는 조치"},
+        ],
         "evidence": evidence,
     }
-    answer = {"cause": "cause_a", "required": ["e01"], "forbidden_actions": []}
+    answer = {
+        "cause": "cause_a",
+        "required": ["e01"],
+        "forbidden_actions": [],
+        "remedies": {"cause_a": ["action_a"], "cause_b": ["action_b"]},
+    }
     (out / "case.yaml").write_text(
         _HEADER + yaml.safe_dump(case, allow_unicode=True, sort_keys=False), "utf-8"
     )

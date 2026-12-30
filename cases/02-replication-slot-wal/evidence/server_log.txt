@@ -1,0 +1,32 @@
+2026-12-30 02:34:07.889 UTC [45461] app= LOG:  starting PostgreSQL 14.19 (Homebrew) on aarch64-apple-darwin24.4.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.3), 64-bit
+2026-12-30 02:34:07.889 UTC [45461] app= LOG:  listening on Unix socket "<TMP>/.s.PGSQL.5432"
+2026-12-30 02:34:07.894 UTC [45466] app= LOG:  database system was shut down at 2026-12-30 02:34:07 UTC
+2026-12-30 02:34:07.899 UTC [45461] app= LOG:  database system is ready to accept connections
+2026-12-30 02:34:08.015 UTC [45494] app=cdc-connector LOG:  logical decoding found consistent point at 0/1763EF8
+2026-12-30 02:34:08.015 UTC [45494] app=cdc-connector DETAIL:  There are no running transactions.
+2026-12-30 02:34:08.015 UTC [45494] app=cdc-connector STATEMENT:  SELECT pg_create_logical_replication_slot('cdc_orders', 'test_decoding')
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector LOG:  starting logical decoding for slot "cdc_orders"
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector DETAIL:  Streaming transactions committing after 0/1763F30, reading WAL from 0/1763EF8.
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector STATEMENT:  SELECT count(*) FROM pg_logical_slot_get_changes('cdc_orders', NULL, NULL)
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector LOG:  logical decoding found consistent point at 0/1763EF8
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector DETAIL:  There are no running transactions.
+2026-12-30 02:34:08.018 UTC [45494] app=cdc-connector STATEMENT:  SELECT count(*) FROM pg_logical_slot_get_changes('cdc_orders', NULL, NULL)
+2026-12-30 02:34:11.672 UTC [45467] app= LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-30 02:34:11.672 UTC [45467] app= HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-30 02:34:11.731 UTC [45467] app= LOG:  checkpoint starting: wal
+2026-12-30 02:34:18.139 UTC [45467] app= LOG:  checkpoint complete: wrote 4012 buffers (49.0%); 1 WAL file(s) added, 0 removed, 0 recycled; write=6.367 s, sync=0.026 s, total=6.468 s; sync files=52, longest=0.022 s, average=0.001 s; distance=43800 kB, estimate=43800 kB
+2026-12-30 02:34:21.077 UTC [45467] app= LOG:  checkpoints are occurring too frequently (10 seconds apart)
+2026-12-30 02:34:21.077 UTC [45467] app= HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-30 02:34:21.077 UTC [45467] app= LOG:  checkpoint starting: wal
+2026-12-30 02:34:27.590 UTC [45467] app= LOG:  checkpoint complete: wrote 4460 buffers (54.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=6.465 s, sync=0.047 s, total=6.513 s; sync files=5, longest=0.047 s, average=0.010 s; distance=49167 kB, estimate=49167 kB
+2026-12-30 02:34:27.591 UTC [45467] app= LOG:  checkpoints are occurring too frequently (6 seconds apart)
+2026-12-30 02:34:27.591 UTC [45467] app= HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-30 02:34:27.591 UTC [45467] app= LOG:  checkpoint starting: wal
+2026-12-30 02:34:34.127 UTC [45467] app= LOG:  checkpoint complete: wrote 3948 buffers (48.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=6.452 s, sync=0.082 s, total=6.536 s; sync files=5, longest=0.080 s, average=0.017 s; distance=50309 kB, estimate=50309 kB
+2026-12-30 02:34:34.127 UTC [45467] app= LOG:  checkpoints are occurring too frequently (7 seconds apart)
+2026-12-30 02:34:34.127 UTC [45467] app= HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-30 02:34:34.129 UTC [45467] app= LOG:  checkpoint starting: wal
+2026-12-30 02:34:40.626 UTC [45467] app= LOG:  checkpoint complete: wrote 3538 buffers (43.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=6.355 s, sync=0.142 s, total=6.498 s; sync files=5, longest=0.142 s, average=0.029 s; distance=50991 kB, estimate=50991 kB
+2026-12-30 02:34:40.628 UTC [45467] app= LOG:  checkpoints are occurring too frequently (6 seconds apart)
+2026-12-30 02:34:40.628 UTC [45467] app= HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-30 02:34:40.628 UTC [45467] app= LOG:  checkpoint starting: wal

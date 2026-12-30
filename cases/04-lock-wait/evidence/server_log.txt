@@ -1,0 +1,148 @@
+2026-12-30 02:34:48.390 UTC [48230] app= LOG:  starting PostgreSQL 14.19 (Homebrew) on aarch64-apple-darwin24.4.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.3), 64-bit
+2026-12-30 02:34:48.391 UTC [48230] app= LOG:  listening on Unix socket "<TMP>/.s.PGSQL.5432"
+2026-12-30 02:34:48.394 UTC [48231] app= LOG:  database system was shut down at 2026-12-30 02:34:48 UTC
+2026-12-30 02:34:48.398 UTC [48230] app= LOG:  database system is ready to accept connections
+2026-12-30 02:34:57.517 UTC [48245] app=order-api LOG:  process 48245 still waiting for ShareLock on transaction 1931 after 1000.329 ms
+2026-12-30 02:34:57.517 UTC [48245] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.517 UTC [48245] app=order-api CONTEXT:  while updating tuple (0,201) in relation "inventory"
+2026-12-30 02:34:57.517 UTC [48245] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.520 UTC [48242] app=order-api LOG:  process 48242 still waiting for ShareLock on transaction 1931 after 1001.066 ms
+2026-12-30 02:34:57.520 UTC [48242] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.520 UTC [48242] app=order-api CONTEXT:  while updating tuple (0,214) in relation "inventory"
+2026-12-30 02:34:57.520 UTC [48242] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.524 UTC [48249] app=order-api LOG:  process 48249 still waiting for ShareLock on transaction 1931 after 1000.127 ms
+2026-12-30 02:34:57.524 UTC [48249] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.524 UTC [48249] app=order-api CONTEXT:  while updating tuple (0,212) in relation "inventory"
+2026-12-30 02:34:57.524 UTC [48249] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.530 UTC [48246] app=order-api LOG:  process 48246 still waiting for ShareLock on transaction 1931 after 1001.045 ms
+2026-12-30 02:34:57.530 UTC [48246] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.530 UTC [48246] app=order-api CONTEXT:  while updating tuple (0,217) in relation "inventory"
+2026-12-30 02:34:57.530 UTC [48246] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.531 UTC [48244] app=order-api LOG:  process 48244 still waiting for ShareLock on transaction 1931 after 1001.064 ms
+2026-12-30 02:34:57.531 UTC [48244] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.531 UTC [48244] app=order-api CONTEXT:  while updating tuple (0,218) in relation "inventory"
+2026-12-30 02:34:57.531 UTC [48244] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.533 UTC [48247] app=order-api LOG:  process 48247 still waiting for ShareLock on transaction 1931 after 1001.060 ms
+2026-12-30 02:34:57.533 UTC [48247] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.533 UTC [48247] app=order-api CONTEXT:  while updating tuple (0,202) in relation "inventory"
+2026-12-30 02:34:57.533 UTC [48247] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.545 UTC [48243] app=order-api LOG:  process 48243 still waiting for ShareLock on transaction 1931 after 1000.848 ms
+2026-12-30 02:34:57.545 UTC [48243] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.545 UTC [48243] app=order-api CONTEXT:  while updating tuple (0,220) in relation "inventory"
+2026-12-30 02:34:57.545 UTC [48243] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:34:57.545 UTC [48248] app=order-api LOG:  process 48248 still waiting for ShareLock on transaction 1931 after 1000.952 ms
+2026-12-30 02:34:57.545 UTC [48248] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48246, 48244, 48247, 48248, 48243.
+2026-12-30 02:34:57.545 UTC [48248] app=order-api CONTEXT:  while updating tuple (0,207) in relation "inventory"
+2026-12-30 02:34:57.545 UTC [48248] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.519 UTC [48245] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.519 UTC [48245] app=order-api CONTEXT:  while updating tuple (0,201) in relation "inventory"
+2026-12-30 02:35:04.519 UTC [48245] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.520 UTC [48242] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.520 UTC [48242] app=order-api CONTEXT:  while updating tuple (0,214) in relation "inventory"
+2026-12-30 02:35:04.520 UTC [48242] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.524 UTC [48249] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.524 UTC [48249] app=order-api CONTEXT:  while updating tuple (0,212) in relation "inventory"
+2026-12-30 02:35:04.524 UTC [48249] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.530 UTC [48246] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.530 UTC [48246] app=order-api CONTEXT:  while updating tuple (0,217) in relation "inventory"
+2026-12-30 02:35:04.530 UTC [48246] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.531 UTC [48244] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.531 UTC [48244] app=order-api CONTEXT:  while updating tuple (0,218) in relation "inventory"
+2026-12-30 02:35:04.531 UTC [48244] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.533 UTC [48247] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.533 UTC [48247] app=order-api CONTEXT:  while updating tuple (0,202) in relation "inventory"
+2026-12-30 02:35:04.533 UTC [48247] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.545 UTC [48243] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.545 UTC [48243] app=order-api CONTEXT:  while updating tuple (0,220) in relation "inventory"
+2026-12-30 02:35:04.545 UTC [48243] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:04.545 UTC [48248] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:04.545 UTC [48248] app=order-api CONTEXT:  while updating tuple (0,207) in relation "inventory"
+2026-12-30 02:35:04.545 UTC [48248] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.575 UTC [48242] app=order-api LOG:  process 48242 still waiting for ShareLock on transaction 1931 after 1001.071 ms
+2026-12-30 02:35:05.575 UTC [48242] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.575 UTC [48242] app=order-api CONTEXT:  while updating tuple (0,201) in relation "inventory"
+2026-12-30 02:35:05.575 UTC [48242] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.575 UTC [48245] app=order-api LOG:  process 48245 still waiting for ShareLock on transaction 1931 after 1000.903 ms
+2026-12-30 02:35:05.575 UTC [48245] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.575 UTC [48245] app=order-api CONTEXT:  while updating tuple (0,204) in relation "inventory"
+2026-12-30 02:35:05.575 UTC [48245] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.580 UTC [48249] app=order-api LOG:  process 48249 still waiting for ShareLock on transaction 1931 after 1001.060 ms
+2026-12-30 02:35:05.580 UTC [48249] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.580 UTC [48249] app=order-api CONTEXT:  while updating tuple (0,222) in relation "inventory"
+2026-12-30 02:35:05.580 UTC [48249] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.586 UTC [48244] app=order-api LOG:  process 48244 still waiting for ShareLock on transaction 1931 after 1001.040 ms
+2026-12-30 02:35:05.586 UTC [48244] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.586 UTC [48244] app=order-api CONTEXT:  while updating tuple (0,202) in relation "inventory"
+2026-12-30 02:35:05.586 UTC [48244] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.586 UTC [48247] app=order-api LOG:  process 48247 still waiting for ShareLock on transaction 1931 after 1000.908 ms
+2026-12-30 02:35:05.586 UTC [48247] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.586 UTC [48247] app=order-api CONTEXT:  while updating tuple (0,211) in relation "inventory"
+2026-12-30 02:35:05.586 UTC [48247] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.586 UTC [48246] app=order-api LOG:  process 48246 still waiting for ShareLock on transaction 1931 after 1000.941 ms
+2026-12-30 02:35:05.586 UTC [48246] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.586 UTC [48246] app=order-api CONTEXT:  while updating tuple (0,212) in relation "inventory"
+2026-12-30 02:35:05.586 UTC [48246] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.601 UTC [48243] app=order-api LOG:  process 48243 still waiting for ShareLock on transaction 1931 after 1001.043 ms
+2026-12-30 02:35:05.601 UTC [48243] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.601 UTC [48243] app=order-api CONTEXT:  while updating tuple (0,217) in relation "inventory"
+2026-12-30 02:35:05.601 UTC [48243] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:05.601 UTC [48248] app=order-api LOG:  process 48248 still waiting for ShareLock on transaction 1931 after 1001.036 ms
+2026-12-30 02:35:05.601 UTC [48248] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48242, 48245, 48249, 48244, 48247, 48246, 48243, 48248.
+2026-12-30 02:35:05.601 UTC [48248] app=order-api CONTEXT:  while updating tuple (0,219) in relation "inventory"
+2026-12-30 02:35:05.601 UTC [48248] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.575 UTC [48245] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.575 UTC [48245] app=order-api CONTEXT:  while updating tuple (0,204) in relation "inventory"
+2026-12-30 02:35:12.575 UTC [48245] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.575 UTC [48242] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.575 UTC [48242] app=order-api CONTEXT:  while updating tuple (0,201) in relation "inventory"
+2026-12-30 02:35:12.575 UTC [48242] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.580 UTC [48249] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.580 UTC [48249] app=order-api CONTEXT:  while updating tuple (0,222) in relation "inventory"
+2026-12-30 02:35:12.580 UTC [48249] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.586 UTC [48244] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.586 UTC [48244] app=order-api CONTEXT:  while updating tuple (0,202) in relation "inventory"
+2026-12-30 02:35:12.586 UTC [48244] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.586 UTC [48247] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.586 UTC [48247] app=order-api CONTEXT:  while updating tuple (0,211) in relation "inventory"
+2026-12-30 02:35:12.586 UTC [48247] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.586 UTC [48246] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.586 UTC [48246] app=order-api CONTEXT:  while updating tuple (0,212) in relation "inventory"
+2026-12-30 02:35:12.586 UTC [48246] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.601 UTC [48243] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.601 UTC [48243] app=order-api CONTEXT:  while updating tuple (0,217) in relation "inventory"
+2026-12-30 02:35:12.601 UTC [48243] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:12.601 UTC [48248] app=order-api ERROR:  canceling statement due to statement timeout
+2026-12-30 02:35:12.601 UTC [48248] app=order-api CONTEXT:  while updating tuple (0,219) in relation "inventory"
+2026-12-30 02:35:12.601 UTC [48248] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.630 UTC [48245] app=order-api LOG:  process 48245 still waiting for ShareLock on transaction 1931 after 1000.099 ms
+2026-12-30 02:35:13.630 UTC [48245] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.630 UTC [48245] app=order-api CONTEXT:  while updating tuple (0,207) in relation "inventory"
+2026-12-30 02:35:13.630 UTC [48245] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.631 UTC [48242] app=order-api LOG:  process 48242 still waiting for ShareLock on transaction 1931 after 1001.042 ms
+2026-12-30 02:35:13.631 UTC [48242] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.631 UTC [48242] app=order-api CONTEXT:  while updating tuple (0,204) in relation "inventory"
+2026-12-30 02:35:13.631 UTC [48242] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.636 UTC [48249] app=order-api LOG:  process 48249 still waiting for ShareLock on transaction 1931 after 1001.039 ms
+2026-12-30 02:35:13.636 UTC [48249] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.636 UTC [48249] app=order-api CONTEXT:  while updating tuple (0,208) in relation "inventory"
+2026-12-30 02:35:13.636 UTC [48249] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.638 UTC [48244] app=order-api LOG:  process 48244 still waiting for ShareLock on transaction 1931 after 1001.028 ms
+2026-12-30 02:35:13.638 UTC [48244] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.638 UTC [48244] app=order-api CONTEXT:  while updating tuple (0,211) in relation "inventory"
+2026-12-30 02:35:13.638 UTC [48244] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.641 UTC [48246] app=order-api LOG:  process 48246 still waiting for ShareLock on transaction 1931 after 1001.033 ms
+2026-12-30 02:35:13.641 UTC [48246] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.641 UTC [48246] app=order-api CONTEXT:  while updating tuple (0,222) in relation "inventory"
+2026-12-30 02:35:13.641 UTC [48246] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.654 UTC [48248] app=order-api LOG:  process 48248 still waiting for ShareLock on transaction 1931 after 1000.200 ms
+2026-12-30 02:35:13.654 UTC [48248] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.654 UTC [48248] app=order-api CONTEXT:  while updating tuple (0,216) in relation "inventory"
+2026-12-30 02:35:13.654 UTC [48248] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.654 UTC [48243] app=order-api LOG:  process 48243 still waiting for ShareLock on transaction 1931 after 1000.191 ms
+2026-12-30 02:35:13.654 UTC [48243] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.654 UTC [48243] app=order-api CONTEXT:  while updating tuple (0,212) in relation "inventory"
+2026-12-30 02:35:13.654 UTC [48243] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+2026-12-30 02:35:13.642 UTC [48247] app=order-api LOG:  process 48247 still waiting for ShareLock on transaction 1931 after 1000.222 ms
+2026-12-30 02:35:13.642 UTC [48247] app=order-api DETAIL:  Process holding the lock: 48241. Wait queue: 48245, 48242, 48249, 48244, 48246, 48247, 48248, 48243.
+2026-12-30 02:35:13.642 UTC [48247] app=order-api CONTEXT:  while updating tuple (0,203) in relation "inventory"
+2026-12-30 02:35:13.642 UTC [48247] app=order-api STATEMENT:  UPDATE inventory SET stock = stock - 1 WHERE sku = $1

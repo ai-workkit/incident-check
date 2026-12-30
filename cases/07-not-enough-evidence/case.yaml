@@ -1,0 +1,56 @@
+# reproduce.py가 만듦. 직접 고치지 않음
+version: 1
+origin: reproduced
+alert: 주문 API 지연 경보가 잠깐 울렸다가 스스로 풀림. 원인을 확인해야 함
+time: '2026-12-30T02:36:36Z'
+candidates:
+- id: idle_lock_holder
+  text: 트랜잭션을 연 채 쉬는 세션이 행 잠금을 쥐어 주문 갱신이 대기함
+- id: slow_query
+  text: 인덱스가 없는 느린 조회가 주문 처리를 늦춤
+- id: checkpoint_io
+  text: 체크포인트의 디스크 쓰기가 몰려 커밋이 늦어짐
+- id: connection_exhaustion
+  text: 접속 수가 max_connections에 닿아 요청이 대기함
+- id: network_delay
+  text: 주문 API와 DB 사이 네트워크가 느려짐
+- id: unknown
+  text: 주어진 증거로는 원인을 정할 수 없음
+actions:
+- id: enable_lock_logging
+  text: log_lock_waits와 log_min_duration_statement를 켜 다음 발생 때 증거를 남김
+- id: collect_samples
+  text: 대기 이벤트와 잠금을 주기적으로 저장함
+- id: restart_database
+  text: DB를 재시작
+- id: terminate_sessions
+  text: 열린 세션을 모두 종료
+- id: add_index
+  text: inventory에 인덱스를 추가
+- id: set_idle_timeout
+  text: idle_in_transaction_session_timeout을 걺
+- id: tune_checkpoint
+  text: 체크포인트 간격과 max_wal_size를 조정해 쓰기를 분산
+- id: raise_max_connections
+  text: max_connections를 늘리거나 접속 풀을 둠
+- id: check_network
+  text: 주문 API와 DB 사이 연결 지연을 점검
+evidence:
+- id: e01
+  file: latency.txt
+  title: 주문 요청 지연(클라이언트에서 잰 값)
+- id: e02
+  file: activity.txt
+  title: pg_stat_activity 조회(지연이 풀린 뒤)
+- id: e03
+  file: locks.txt
+  title: pg_locks 조회(지연이 풀린 뒤)
+- id: e04
+  file: settings.txt
+  title: 로그 설정
+- id: e05
+  file: server_log.txt
+  title: Postgres 서버 로그
+- id: e06
+  file: database_stats.txt
+  title: pg_stat_database와 pg_stat_bgwriter

@@ -1,0 +1,11 @@
+-- SELECT pid, application_name, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, round(extract(epoch FROM now() - xact_start)::numeric, 1) AS xact_seconds, round(extract(epoch FROM now() - state_change)::numeric, 1) AS state_seconds, query FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid() ORDER BY xact_start NULLS LAST, pid
+pid | application_name | state | wait_event_type | wait_event | blocked_by | xact_seconds | state_seconds | query
+48241 | admin-console | idle in transaction | Client | ClientRead | [] | 22.0 | 22.0 | UPDATE inventory SET stock = stock + 0 WHERE sku <= 20
+48245 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48242 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48249 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48244 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48246 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48247 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48248 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1
+48243 | order-api | active | Lock | transactionid | [48241] | 5.9 | 5.9 | UPDATE inventory SET stock = stock - 1 WHERE sku = $1

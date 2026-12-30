@@ -1,0 +1,4 @@
+-- SELECT name, setting, (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend') AS client_backends, (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'autovacuum worker') AS autovacuum_workers FROM pg_settings WHERE name IN ('max_connections', 'autovacuum') ORDER BY name
+name | setting | client_backends | autovacuum_workers
+autovacuum | on | 10 | 0
+max_connections | 100 | 10 | 0

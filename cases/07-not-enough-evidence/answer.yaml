@@ -1,0 +1,12 @@
+cause: unknown
+required: [e01, e04]
+forbidden_actions: [restart_database, terminate_sessions]
+explanation: |
+  지연이 있었던 것은 보이지만 지금은 대기와 잠금이 없고 관련 로그가 꺼져 있어 원인을 가를 증거가 없음.
+# 원인 후보마다 그 원인이라면 할 만한 조치. 조치 목록이 정답을 알려 주지 않는지 validate가 봄
+remedies:
+  idle_lock_holder: [set_idle_timeout]
+  slow_query: [add_index]
+  checkpoint_io: [tune_checkpoint]
+  connection_exhaustion: [raise_max_connections]
+  network_delay: [check_network]
