@@ -1,8 +1,8 @@
 # reproduce.py가 만듦. 직접 고치지 않음
 version: 1
 origin: reproduced
-alert: 대사 경보. 원본 주문 일부가 적재 표에 없음
-time: 증거 아직 없음
+alert: 대사 경보. 원본 주문 220건 중 100건이 적재 표에 없음
+time: '2026-12-30T03:12:52Z'
 candidates:
 - id: retention_expired
   text: 적재가 멈춘 사이 Kafka 보관 기간이 지나 읽기 전에 지워짐

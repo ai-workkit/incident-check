@@ -18,7 +18,7 @@ Python 3.12 이상과 [uv](https://docs.astral.sh/uv/)가 필요함. macOS와 Li
 git clone https://github.com/ai-workkit/incident-check
 cd incident-check
 uv sync
-uv run incident-check validate cases --allow-pending
+uv run incident-check validate cases
 ```
 
 Claude Code로 사례마다 3번씩 풀기
@@ -63,33 +63,27 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 
 ### 바로 돌릴 수 있는 사례
 
-PostgreSQL 14.19에서 일으켜 모은 증거가 들어 있음
+실제로 일으켜 모은 증거가 들어 있음. 02, 04, 06, 07은 PostgreSQL 14.19, 01, 03, 05는 Postgres·Kafka·Flink 2.1·Iceberg를 띄운 GitHub Actions에서 모음
 
 | 사례 | 상황 |
 |---|---|
+| `01-column-type-change` | DB 열 형 변경 뒤 Iceberg 적재가 멈춤 |
 | `02-replication-slot-wal` | CDC 소비자가 멈춘 복제 슬롯 때문에 pg_wal이 16MB에서 272MB로 늘어남 |
+| `03-savepoint-duplicate` | 옛 savepoint로 되돌린 뒤 매출이 크게 보임([data-check](https://github.com/ai-workkit/data-check) 실험) |
 | `04-lock-wait` | 트랜잭션을 연 채 쉬는 세션 때문에 주문 요청이 시간 초과됨 |
+| `05-kafka-retention` | 적재가 멈춘 사이 Kafka 보관 기간이 지나 데이터가 빠짐 |
 | `06-backup-false-alarm` | 긴 트랜잭션 경보가 울렸지만 pg_dump 백업이 도는 정상 상태 |
 | `07-not-enough-evidence` | 잠깐 느려졌다 풀렸고 관련 로그가 꺼져 있어 원인을 정할 수 없음 |
 
 - 02는 디스크를 실제로 가득 채우지 않음. WAL이 계속 쌓이는 시점의 증거임
 - 사례 이름은 AI에게 보이지 않음. 풀어 볼 생각이면 `answer.yaml`을 먼저 열지 않음
 
-### 증거가 아직 없는 사례
+### 증거를 다시 만들기
 
-문제, 정답, 재현 스크립트만 있음. 실제 환경에서 한 번도 돌리지 않았으며 `run`은 건너뜀. 스크립트는 의도한 원인으로 멈췄거나 어긋났는지 확인하고 아니면 사례를 만들지 않음
-
-| 사례 | 상황 |
-|---|---|
-| `01-column-type-change` | DB 열 형 변경 뒤 Iceberg 적재가 멈춤 |
-| `03-savepoint-duplicate` | 옛 savepoint로 되돌린 뒤 매출이 두 배로 보임([data-check](https://github.com/ai-workkit/data-check) 실험) |
-| `05-kafka-retention` | Kafka 보관 기간이 지나 데이터가 빠짐 |
-
-증거를 만드는 방법
-
-- GitHub Actions의 `reproduce` 워크플로를 수동으로 실행하고 artifact를 받음
-- 또는 Docker가 있는 컴퓨터에서 `uv sync --all-extras && sh e2e/up.sh` 뒤 `uv run python cases/<사례>/reproduce.py`
-- 만든 증거를 끝까지 읽고 `validate`를 통과한 뒤 커밋함. 사례마다 환경을 새로 띄움
+- 01, 03, 05는 GitHub Actions의 `reproduce` 워크플로를 수동으로 실행하고 artifact를 받음
+- 또는 Docker가 있는 컴퓨터에서 `uv sync --all-extras && sh e2e/up.sh` 뒤 `uv run python cases/<사례>/reproduce.py`. 사례마다 환경을 새로 띄움
+- 스크립트는 의도한 원인으로 멈췄거나 어긋났는지 확인하고 아니면 사례를 만들지 않음
+- 새 증거를 끝까지 읽고 `validate`를 통과한 뒤 커밋함
 
 ## 사례 만들기
 
@@ -210,8 +204,8 @@ uv run incident-check validate my-cases/order-delay
 ## 한계
 
 - 실제 모델로 돌린 결과는 아직 없음
-- 01, 03, 05는 재현 스크립트를 돌린 적이 없음
-- `record`는 Kafka를 librdkafka의 mock 브로커로, Flink를 흉내 낸 HTTP 서버로, Iceberg를 로컬 SQLite 카탈로그로만 시험함. 실제 Kafka, Flink, REST 카탈로그로는 확인하지 않음
+- 05는 몇 초 만에 재현하려고 Kafka 보관 기간을 15초로 줄임. 실제 설정은 보통 며칠임
+- `record`의 Kafka, Flink, Iceberg 수집은 위 재현 환경 한 가지 구성에서만 실제로 돌림. 인증이 있는 Kafka나 다른 카탈로그로는 확인하지 않음
 - 02, 04, 06, 07 재현은 PostgreSQL 14에서 돌림. 07은 `pg_stat_bgwriter`의 체크포인트 컬럼을 읽어 17 이상에서는 실패함
 - 사례가 작음. 실제 장애의 로그는 훨씬 길고 관계없는 내용이 많음
 - 02, 04, 06, 07의 주문 요청은 재현 스크립트가 만든 것이고 실제 서비스의 트래픽이 아님

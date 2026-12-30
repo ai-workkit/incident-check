@@ -1,0 +1,4 @@
+2026-12-30 03:12:00.543 UTC [100] LOG:  statement: CREATE ROLE observer LOGIN
+2026-12-30 03:12:00.544 UTC [100] LOG:  statement: GRANT pg_monitor TO observer
+2026-12-30 03:12:00.544 UTC [100] LOG:  statement: CREATE TABLE orders (id bigserial PRIMARY KEY, amount integer NOT NULL)
+2026-12-30 03:12:15.619 UTC [100] LOG:  statement: ALTER TABLE orders ALTER COLUMN amount TYPE numeric(12, 2)

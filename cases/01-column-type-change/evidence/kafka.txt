@@ -1,0 +1,5 @@
+topic=order_events retention.ms=604800000
+topic=order_events retention.bytes=-1
+topic=order_events segment.ms=604800000
+topic=order_events cleanup.policy=delete
+topic=order_events partition=0 earliest=0 latest=200

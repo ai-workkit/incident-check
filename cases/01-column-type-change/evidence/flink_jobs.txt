@@ -1,0 +1,25 @@
+[
+ {
+  "jid": "9ab710960e42c0dd7ea90df3314c1965",
+  "name": "orders-load",
+  "start-time": 1798600329717,
+  "end-time": -1,
+  "duration": 56512,
+  "state": "RESTARTING",
+  "last-modification": 1798600373267,
+  "tasks": {
+   "running": 0,
+   "canceling": 0,
+   "canceled": 0,
+   "total": 1,
+   "created": 0,
+   "scheduled": 0,
+   "deploying": 0,
+   "reconciling": 0,
+   "finished": 0,
+   "initializing": 0,
+   "failed": 1
+  },
+  "pending-operators": 0
+ }
+]

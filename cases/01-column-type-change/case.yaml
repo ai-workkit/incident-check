@@ -2,7 +2,7 @@
 version: 1
 origin: reproduced
 alert: Iceberg 주문 표에 새 데이터가 들어오지 않음(신선도 경보)
-time: 증거 아직 없음
+time: '2026-12-30T03:13:06Z'
 candidates:
 - id: source_type_change
   text: 원본 DB 열의 형이 바뀌어 적재 작업이 새 메시지를 읽지 못함

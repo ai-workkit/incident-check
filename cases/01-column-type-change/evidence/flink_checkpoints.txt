@@ -1,0 +1,60 @@
+{
+ "counts": {
+  "restored": 7,
+  "total": 4,
+  "in_progress": 0,
+  "completed": 1,
+  "failed": 3
+ },
+ "latest": {
+  "completed": {
+   "className": "<가림>",
+   "id": 1,
+   "status": "COMPLETED",
+   "is_savepoint": false,
+   "savepointFormat": null,
+   "trigger_timestamp": 1798600333911,
+   "latest_ack_timestamp": 1798600334629,
+   "checkpointed_size": 3678,
+   "state_size": 3678,
+   "end_to_end_duration": 718,
+   "alignment_buffered": 0,
+   "processed_data": 0,
+   "persisted_data": 0,
+   "num_subtasks": 1,
+   "num_acknowledged_subtasks": 1,
+   "checkpoint_type": "CHECKPOINT",
+   "tasks": {},
+   "external_path": "file:/state/checkpoints/9ab710960e42c0dd7ea90df3314c1965/chk-1",
+   "discarded": false
+  },
+  "savepoint": null,
+  "failed": {
+   "className": "<가림>",
+   "id": 3,
+   "status": "FAILED",
+   "is_savepoint": false,
+   "savepointFormat": null,
+   "trigger_timestamp": 1798600337741,
+   "latest_ack_timestamp": -1,
+   "checkpointed_size": 0,
+   "state_size": 0,
+   "end_to_end_duration": 111,
+   "alignment_buffered": 0,
+   "processed_data": 0,
+   "persisted_data": 0,
+   "num_subtasks": 1,
+   "num_acknowledged_subtasks": 0,
+   "checkpoint_type": "CHECKPOINT",
+   "tasks": {},
+   "failure_timestamp": 1798600337852,
+   "failure_message": "Checkpoint Coordinator is suspending."
+  },
+  "restored": {
+   "id": 1,
+   "restore_timestamp": 1798600372681,
+   "is_savepoint": false,
+   "external_path": "file:/state/checkpoints/9ab710960e42c0dd7ea90df3314c1965/chk-1"
+  }
+ }
+}

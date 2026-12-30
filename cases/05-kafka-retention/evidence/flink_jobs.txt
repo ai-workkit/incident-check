@@ -1,0 +1,48 @@
+[
+ {
+  "jid": "7d7b3757ef99e9dbac3fc059f06f718a",
+  "name": "shipments-load",
+  "start-time": 1798600363052,
+  "end-time": -1,
+  "duration": 7583,
+  "state": "RUNNING",
+  "last-modification": 1798600363368,
+  "tasks": {
+   "running": 1,
+   "canceling": 0,
+   "canceled": 0,
+   "total": 1,
+   "created": 0,
+   "scheduled": 0,
+   "deploying": 0,
+   "reconciling": 0,
+   "finished": 0,
+   "initializing": 0,
+   "failed": 0
+  },
+  "pending-operators": 0
+ },
+ {
+  "jid": "fae51bbd02f1989f14b7e67cd0478a10",
+  "name": "shipments-load",
+  "start-time": 1798600328272,
+  "end-time": 1798600335575,
+  "duration": 7303,
+  "state": "CANCELED",
+  "last-modification": 1798600335575,
+  "tasks": {
+   "running": 0,
+   "canceling": 0,
+   "canceled": 1,
+   "total": 1,
+   "created": 0,
+   "scheduled": 0,
+   "deploying": 0,
+   "reconciling": 0,
+   "finished": 0,
+   "initializing": 0,
+   "failed": 0
+  },
+  "pending-operators": 0
+ }
+]

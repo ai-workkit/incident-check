@@ -15,6 +15,8 @@ KAFKA = "127.0.0.1:19092"
 FLINK = "http://127.0.0.1:8081"
 PG_ADMIN = "host=127.0.0.1 port=15432 dbname=postgres user=postgres"
 os.environ |= {
+    # S3Mock이 범위 요청의 응답에도 파일 전체의 체크섬을 붙여 pyarrow가 거절함. 재현 환경에서만 끔
+    "AWS_RESPONSE_CHECKSUM_VALIDATION": "when_required",
     "PYICEBERG_CATALOG__LAKE__TYPE": "rest",
     "PYICEBERG_CATALOG__LAKE__URI": "http://127.0.0.1:8181",
     "PYICEBERG_CATALOG__LAKE__S3__ENDPOINT": "http://127.0.0.1:9090",

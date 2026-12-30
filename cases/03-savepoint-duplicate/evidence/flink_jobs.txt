@@ -1,0 +1,48 @@
+[
+ {
+  "jid": "42f9d7785195dd99e7cd9af1c41fbc87",
+  "name": "sales-load",
+  "start-time": 1798600337394,
+  "end-time": 1798600347144,
+  "duration": 9750,
+  "state": "CANCELED",
+  "last-modification": 1798600347144,
+  "tasks": {
+   "running": 0,
+   "canceling": 0,
+   "canceled": 1,
+   "total": 1,
+   "created": 0,
+   "scheduled": 0,
+   "deploying": 0,
+   "reconciling": 0,
+   "finished": 0,
+   "initializing": 0,
+   "failed": 0
+  },
+  "pending-operators": 0
+ },
+ {
+  "jid": "c5d04e0ba7fb6c7f6dc6497c7356fe7a",
+  "name": "sales-load",
+  "start-time": 1798600325907,
+  "end-time": 1798600332184,
+  "duration": 6277,
+  "state": "CANCELED",
+  "last-modification": 1798600332184,
+  "tasks": {
+   "running": 0,
+   "canceling": 0,
+   "canceled": 1,
+   "total": 1,
+   "created": 0,
+   "scheduled": 0,
+   "deploying": 0,
+   "reconciling": 0,
+   "finished": 0,
+   "initializing": 0,
+   "failed": 0
+  },
+  "pending-operators": 0
+ }
+]

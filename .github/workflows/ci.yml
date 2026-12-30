@@ -29,5 +29,5 @@ jobs:
       - run: uv run mypy
       # ubuntu에 깔린 Postgres로 record와 재현 도구를 시험함. 모델은 부르지 않음
       - run: uv run pytest
-      - run: uv run incident-check validate cases --allow-pending
+      - run: uv run incident-check validate cases
       - run: uv build
