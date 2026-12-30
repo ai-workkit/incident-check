@@ -21,6 +21,23 @@ SECRET_KEY = re.compile(
     r"passw|pwd|secret|token|credential|authorization|api[_.-]?key|access[_.-]?key|private[_.-]?key",
     re.IGNORECASE,
 )
+# 값을 비밀로 보는 키 이름의 끝부분. `키=값`, XML 태그 이름, XML의 <name> 글에 같이 씀
+_KEY_WORD = (
+    r"(?:password|passwd|pwd|(?<=_)pass|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?"
+    r"|secret[_.-]?(?:access[_.-]?)?key)"
+)
+# XML 태그. JSON 글 속에서는 닫는 태그가 <\/이름>이고 태그 사이 줄바꿈이 글자 \n일 수 있음
+_NS = r"(?:[\w.-]{1,100}:)?"
+_TAG_END = r"(?=[\s/>\\])"
+_ATTRS = r"(?:\s[^<>]{0,1000})?>"
+_GAP = r"(?:\s|\\+[nrt])*"
+_SECRET_TAG = rf"{_NS}[\w.-]{{0,100}}?{_KEY_WORD}"
+_SECRET_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_SECRET_TAG}){_TAG_END}", re.I)
+_VALUE_EDGE = re.compile(rf"<(?P<close>\\*/)?(?P<name>{_NS}value){_TAG_END}", re.I)
+# 닫는 태그가 없을 때 쓰는 것. JSON 글 속의 글자 \n, \r도 줄바꿈으로 침
+_BLANK = re.compile(_GAP)
+_LINE_BREAK = re.compile(r"[\r\n]|\\[nr]")
+_CLOSING_ONLY = re.compile(r"(?:<\\*/[A-Za-z_][\w.:-]{0,200}\s*>\s*)+(?:[\"'}\],\\][\"'}\],\s\\]*)?")
 _KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 _KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")
 
@@ -117,6 +134,83 @@ def _url_end(text: str, start: int) -> tuple[int, int] | None:
     return start, at
 
 
+def _closing_only(text: str, start: int) -> bool:
+    found = _LINE_BREAK.search(text, start)
+    return bool(_CLOSING_ONLY.fullmatch(text, start, found.start() if found else len(text)))
+
+
+def _comment_only(line: str) -> bool:
+    return line.startswith("<!--") and line.endswith("-->")
+
+
+def _markup_only(line: str) -> bool:
+    """태그, 주석, CDATA 표시로 보이는 줄. 가운데 글은 보지 않아 넓게 잡힘."""
+    if line.startswith(MASK) or line.endswith(MASK) or not line.startswith("<"):
+        return False
+    return line.endswith((">", "<![CDATA[")) or (line.startswith("<!--") and "-->" not in line)
+
+
+def _goes_on(line: str) -> bool:
+    """값이 아직 뒤에 있다고 볼 줄. 한 줄에 다 있는 요소(닫는 태그가 있는 줄)는 값이 있는 줄."""
+    return _comment_only(line) or (_markup_only(line) and "</" not in line and "<\\/" not in line)
+
+
+def _unclosed_end(text: str, start: int) -> tuple[int, int] | None:
+    """닫는 태그가 없을 때 가릴 범위. 줄 안에서 값의 시작이나 끝을 추측하지 않고 통째로 가림.
+
+    여는 태그 줄에 글이 있으면 줄 끝까지. 그 줄이 비었거나 태그, 주석, CDATA 표시뿐이면
+    다음 비어 있지 않은 줄까지. 그 줄도 표시뿐이면 값이 있는 줄까지 이어 감.
+    다음 태그나 글 끝까지 가리면 `<token>`을 언급한 로그 글 뒤의 증거가 모두 사라져 줄 단위로 정함.
+    """
+    blank = _BLANK.match(text, start)
+    assert blank  # noqa: S101
+    first = blank.end()
+    crossed = _LINE_BREAK.search(blank[0])
+    if crossed and _closing_only(text, first):
+        return None
+    end = _line_end(text, first)
+    line = text[first:end].rstrip()
+    # 표시 줄이 이어져도 여는 태그마다 끝까지 훑지 않게 줄 수를 제한함
+    for _ in range(10):
+        if not _goes_on(line):
+            break
+        following = _BLANK.match(text, end)
+        assert following  # noqa: S101
+        position = following.end()
+        if position >= len(text) or _closing_only(text, position):
+            break
+        end = _line_end(text, position)
+        line = text[position:end].rstrip()
+    return first, end
+
+
+def _xml_end(text: str, start: int, edge: re.Pattern[str]) -> tuple[int, int] | None:
+    """여는 태그 뒤의 값. 다음 `edge` 태그가 같은 이름의 닫는 태그면 거기까지(여러 줄, CDATA 포함),
+    아니면 닫는 태그가 없는 것으로 보고 `_unclosed_end`를 따름.
+
+    `edge`는 여는 태그도 찾아서, 여는 태그가 많은 긴 글에서도 같은 자리를 거듭 훑지 않음.
+    """
+    opened = text.rfind("<", 0, start)
+    name = edge.match(text, opened)
+    assert name  # noqa: S101
+    found = edge.search(text, start)
+    if found and found["close"] and found["name"].casefold() == name["name"].casefold():
+        span: tuple[int, int] | None = (start, found.start())
+    else:
+        span = _unclosed_end(text, start)
+    if not span:
+        return None
+    value = text[span[0] : span[1]].strip()
+    if not value or value == MASK or not value.strip("*"):
+        return None
+    begin = text.index(value, span[0])
+    return begin, begin + len(value)
+
+
+def _has_body(match: re.Match[str]) -> bool:
+    return not match[0].endswith("/>")
+
+
 def _group(match: re.Match[str]) -> tuple[int, int]:
     return (match.end("keep") if "keep" in match.re.groupindex else match.start()), match.end()
 
@@ -129,12 +223,23 @@ _RULES: list[tuple[str, re.Pattern[str], _Finder | None, Callable[[re.Match[str]
     (name, re.compile(pattern, flags), finder, check)
     for name, pattern, flags, finder, check in (
         ("개인 키", r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----.*?(-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\Z)", re.S, None, _always),
+        # <password>값</password>. 태그 이름이 키
+        ("비밀 설정", rf"<{_SECRET_TAG}{_TAG_END}{_ATTRS}", re.I, partial(_xml_end, edge=_SECRET_EDGE), _has_body),
+        (
+            # Hadoop 설정의 <name>키</name><value>값</value>
+            "비밀 설정",
+            rf"<{_NS}(?P<tag>name|key){_ATTRS}{_GAP}[^<>\s]{{0,200}}?{_KEY_WORD}{_GAP}<\\*/{_NS}(?P=tag)\s*>{_GAP}"
+            rf"(?:<(?P<other>description|final){_ATTRS}[^<]{{0,1000}}<\\*/(?P=other)\s*>{_GAP}){{0,2}}"
+            rf"<{_NS}value{_ATTRS}",
+            re.I,
+            partial(_xml_end, edge=_VALUE_EDGE),
+            _has_body,
+        ),
         ("SQL 비밀번호", r"\bpassword\s+(?:[EeNnBbXx](?=')|[Uu]&(?='))?(?=\\*[\"']|\$(?:[^\W\d]\w*)?\$)", re.I, partial(_secret_end, sql=True), _always),
         (
             # JSON 글 속의 JSON처럼 따옴표 앞에 역슬래시가 붙은 모양도 찾음
             "비밀 설정",
-            r"(?:password|passwd|pwd|(?<=_)pass|secret|token|api[_.-]?key|access[_.-]?key(?:[_.-]id)?|secret[_.-]?(?:access[_.-]?)?key)"
-            r"(?:\\*[\"'])?\s*(?:=>|=|:)\s*",
+            _KEY_WORD + r"(?:\\*[\"'])?\s*(?:=>|=|:)\s*",
             re.I,
             _secret_end,
             _always,

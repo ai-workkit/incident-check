@@ -81,6 +81,19 @@ def test_no_fragment_of_value_remains(seed):
 
 
 @pytest.mark.parametrize("seed", range(4))
+def test_no_fragment_in_xml(seed):
+    source = random.Random(200 + seed)
+    for _ in range(400):
+        secret = value(source).strip()
+        for head, tail in (
+            ("<password>", "</password>"),
+            ("<name>a.secret.key</name><value>", "</value>"),
+        ):
+            assert redact(head + secret + tail) == head + MASK + tail, secret
+            assert redact(head + secret) == head + MASK, secret
+
+
+@pytest.mark.parametrize("seed", range(4))
 def test_no_fragment_in_nested_json(seed):
     """JSON 글 속의 JSON. 앞부분도 이스케이프되므로 값의 조각만 봄."""
     source = random.Random(100 + seed)

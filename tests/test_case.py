@@ -171,10 +171,141 @@ def test_escaped_and_cut_secrets(secret):
     assert not find_secrets(hidden)
 
 
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("<password>fake-pw</password>", "<password><가림></password>"),
+        ("<PassWord>fake pw</password>", "<PassWord><가림></password>"),
+        ("<db.password>fake-pw</db.password>", "<db.password><가림></db.password>"),
+        (
+            '<wsse:Password Type="x#PasswordText">fake-pw</wsse:Password>',
+            '<wsse:Password Type="x#PasswordText"><가림></wsse:Password>',
+        ),
+        ('<clientSecret\n  id="1">fake-pw</clientSecret>', '<clientSecret\n  id="1"><가림></clientSecret>'),
+        ("<password>\n  fake-pw\n  more-pw\n</password>", "<password>\n  <가림>\n</password>"),
+        ("<password><![CDATA[fake</b>\npw]]></password>", "<password><가림></password>"),
+        ("<password>fake<pw</password> ok", "<password><가림></password> ok"),
+        ("<token>\n <value>fake-pw</value>\n</token>", "<token>\n <가림>\n</token>"),
+        ("<password>fake pw\nnext line", "<password><가림>\nnext line"),
+        ("<password>fake pw\n<password>more pw</password>", "<password><가림>\n<password><가림></password>"),
+        (
+            "<name>fs.s3a.secret.key</name><value>fake-pw</value>",
+            "<name>fs.s3a.secret.key</name><value><가림></value>",
+        ),
+        (
+            "<property>\n <name>javax.jdo.option.ConnectionPassword</name>\n"
+            " <description>db</description>\n <value>fake-pw</value>\n</property>",
+            "<property>\n <name>javax.jdo.option.ConnectionPassword</name>\n"
+            " <description>db</description>\n <value><가림></value>\n</property>",
+        ),
+        (
+            "<name>a.password</name>\n<value>fake pw\n</property>",
+            "<name>a.password</name>\n<value><가림>\n</property>",
+        ),
+        # 닫는 태그가 없고 값이 다음 줄에 있음
+        ("<password>\n  fake-pw\n", "<password>\n  <가림>\n"),
+        ("<password>\r\n\r\n  fake pw\r\nnext line", "<password>\r\n\r\n  <가림>\r\nnext line"),
+        (
+            "<name>a.password</name><value>\n  fake-pw\n</property>",
+            "<name>a.password</name><value>\n  <가림>\n</property>",
+        ),
+        ("<password><![CDATA[\n  fake-pw\n", "<password><가림>\n"),
+        ('{"c": "<password>\\n  fake-pw', '{"c": "<password>\\n  <가림>'),
+        # 닫는 태그가 없으면 줄을 통째로 가림. 진짜 줄바꿈과 글자 \n
+        ("<token>\n <value>fake-pw", "<token>\n <가림>"),
+        ("<token>\\n <value>fake-pw", "<token>\\n <가림>"),
+        ("<password>\n<!-- 주석 --> fake-pw", "<password>\n<가림>"),
+        ("<password>\\n<!-- 주석 --> fake-pw", "<password>\\n<가림>"),
+        ("<password>\n  <user>fake-pw</user>\n", "<password>\n  <가림>\n"),
+        ("<password>\n<![CDATA[가짜</b>값", "<password>\n<가림>"),
+        ("<password>\\n<![CDATA[가짜</b>값", "<password>\\n<가림>"),
+        ("<password><!-- 가짜값 -->\n다음", "<password><가림>"),
+        ("<password><!-- 가짜값 -->\\n다음", "<password><가림>"),
+        ("<password><Ab9 x>\n다음", "<password><가림>"),
+        ("<password><Ab9 x>\\n다음", "<password><가림>"),
+        ("<password>\n<!-- c -->\n</property>", "<password>\n<가림>\n</property>"),
+        # 태그, 주석, CDATA 표시뿐인 줄이 이어짐
+        ("<password>\n<value>\n가짜값", "<password>\n<가림>"),
+        ("<password>\\n<value>\\n가짜값", "<password>\\n<가림>"),
+        ("<password>\n<![CDATA[\n가짜값", "<password>\n<가림>"),
+        ("<password>\\n<![CDATA[\\n가짜값", "<password>\\n<가림>"),
+        ("<password><!-- 주석 -->\n<value>\n가짜값", "<password><가림>"),
+        ("<password><!-- 주석 -->\\n<value>\\n가짜값", "<password><가림>"),
+        ("<password><a>\n<b>\n가짜값", "<password><가림>"),
+        ("<password><a>\\n<b>\\n가짜값", "<password><가림>"),
+        ("<password>\n<a>\n<value>가짜값</value>\n다음 줄", "<password>\n<가림>\n다음 줄"),
+        ("<password>\n<a>\n</a>\n다음 줄", "<password>\n<가림>\n</a>\n다음 줄"),
+        # 살아 있는 값 앞에 주석으로 막은 태그
+        ("<password><!-- <password>옛값</password> --> 새값</password>", "<password><가림>"),
+        ("<password><!-- <password>옛값</password> --> 새값", "<password><가림>"),
+        (
+            "<password>\n<!-- <password>옛값</password> --> 새값\n</password>",
+            "<password>\n<가림>\n</password>",
+        ),
+        ("<password>\\n<!-- <password>옛값</password> --> 새값", "<password>\\n<가림>"),
+        (
+            "<password>\n<!-- <password>옛값</password> -->\n새값\n</password>",
+            "<password>\n<가림>\n</password>",
+        ),
+        ("<password>\\n<!-- <password>옛값</password> -->\\n새값", "<password>\\n<가림>"),
+        # JSON 글 속의 XML
+        ('{"c": "<password>fake-pw</password>", "n": 1}', '{"c": "<password><가림></password>", "n": 1}'),
+        (
+            '{"c": "<password a=\\"1\\">fake-pw<\\/password>"}',
+            '{"c": "<password a=\\"1\\"><가림><\\/password>"}',
+        ),
+        (
+            '{"c": "<name>a.secret.key<\\/name>\\n  <value>fake-pw<\\/value>"}',
+            '{"c": "<name>a.secret.key<\\/name>\\n  <value><가림><\\/value>"}',
+        ),
+    ],
+)
+def test_xml_secrets(text, shown):
+    assert find_secrets(text)
+    assert redact(text) == shown
+    assert redact(shown) == shown and not find_secrets(shown)
+
+
+@pytest.mark.parametrize(
+    "plain",
+    [
+        "<user>kim</user><host>db</host>",
+        "<tokenEndpoint>http://auth/token</tokenEndpoint>",
+        "<passwordPolicy>strict</passwordPolicy>",
+        "<password/> ok",
+        '<password nil="true" /> ok',
+        "<password></password> ok",
+        "<password>\n  </property>\n",
+        "<name>a.password</name><value>\n</property>\n",
+        '{"c": "<password>\\n<\\/property>"}',
+        "<password>\n\n",
+        "<name>fs.defaultFS</name><value>s3a://lake</value>",
+        "<name>a.password.file</name><value>/etc/pw</value>",
+        "<name>a.password</name><value/> ok",
+        "<name>a.password</name></property><property><value>kept</value>",
+        'listening on Unix socket "<TMP>/.s.PGSQL.5432"',
+    ],
+)
+def test_xml_keeps_normal_text(plain):
+    assert redact(plain) == plain and not find_secrets(plain)
+
+
+def test_evidence_of_cases_is_unchanged_by_redaction():
+    for path in sorted((ROOT / "cases").glob("*/evidence/*.txt")):
+        text = path.read_text()
+        assert redact(text) == text, path
+
+
 LONG_UNITS = [
     "a", "a.", "eyJ-", "eyJaaaaaaaa.", "sk-", "a://", "://a:", 'password="', 'password\\"', "password ", "\\",
     'password=\\"x', "-----END ", "-----BEGIN ", "@a.", "x@a.", "1", "1 ", "4111 ", "010-", "1.", "bearer ",
     "password '", "'", "$a$", "/*", '"', "mysql ", "mysql -p", "--password ", "authorization: ", "_pass=",
+    "<", "<a:", "<password ", "<password>", "<password>\n", "<password></x>", "<password><![CDATA[", "<\\",
+    "<name>password</name>", "<name>password</name><value>", "<name>password", "<name>",
+    "<password>\n<a ", "<password><![CDATA[\n", "<password>\\n",
+    "<password>\n<a>", "<password>\n<!--", "<password>\n<!---->", "<password>\\n<a>",
+    "<password>\n<!---->\n", "<!---->\n<password>\n", "<password><a>\n", "<password>\n</a>",
+    "<password>\n<a>\n", "<password><a>\n<b>\n", "<b>\n<password>\n",
 ]  # fmt: skip
 
 
