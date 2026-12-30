@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -19,12 +20,16 @@ from incident_check import process
 from incident_check.agents import PROMPT, Agent, Context, clean_env
 from incident_check.case import Public, load_public
 from incident_check.errors import CheckError
+from incident_check.next_evidence import NEXT_EVIDENCE
 from incident_check.redact import redact
+from incident_check.serve import INSTRUCTIONS, TOOLS
 from incident_check.validate import validate
 
 MAX_REPEAT = 50
 MAX_TIMEOUT = 3600.0
 LOG_TAIL = 20_000
+MAX_RULES_BYTES = 32 * 1024  # Codex가 AGENTS.md에서 기본으로 읽는 크기
+WITHHELD = "규칙 파일을 쓴 실행은 AI 출력을 남기지 않음\n"
 
 
 @dataclass(frozen=True)
@@ -55,6 +60,37 @@ def stage(public: Public, target: Path) -> None:
     for item in public.evidence:
         assert item.text is not None  # noqa: S101
         (target / "evidence" / item.file).write_text(item.text, encoding="utf-8", newline="")
+
+
+def read_rules(path: Path) -> bytes:
+    """오류 글에 파일의 내용이 섞이지 않게 함."""
+    try:
+        data = path.read_bytes()
+        text = data.decode("utf-8")
+    except OSError as error:
+        raise CheckError(f"규칙 파일을 읽지 못함: {error.strerror}") from None
+    except UnicodeDecodeError:
+        raise CheckError("규칙 파일은 UTF-8 글이어야 함") from None
+    if not text.strip() or len(data) > MAX_RULES_BYTES:
+        raise CheckError(f"규칙 파일은 비어 있지 않고 {MAX_RULES_BYTES // 1024}KB 이하")
+    return data
+
+
+def prompt_digest() -> str:
+    """AI가 받는 기본 지시와 도구 설명의 해시. 다르면 두 결과를 견주지 않음."""
+    parts = [PROMPT, INSTRUCTIONS, [t.model_dump(mode="json") for t in TOOLS], NEXT_EVIDENCE]
+    text = json.dumps(parts, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _withhold(events: list[dict[str, Any]], public: Public) -> list[dict[str, Any]]:
+    """AI가 규칙의 글을 옮겨 적을 수 있는 자유 입력을 지움. 채점에는 쓰지 않는 값만 바뀜."""
+    known = {e.id for e in public.evidence}
+    for event in events:
+        if answer := event.get("answer"):
+            answer["reason"] = ""
+            answer["evidence"] = [e if e in known else "?" for e in answer["evidence"]]
+    return events
 
 
 def server_argv(case: Path, log: Path) -> list[str]:
@@ -90,7 +126,13 @@ def _read_log(log: Path) -> list[dict[str, Any]]:
 
 
 def run_trial(
-    agent: Agent, public: Public, case_dir: Path, out: Path, limits: Limits, model: str | None
+    agent: Agent,
+    public: Public,
+    case_dir: Path,
+    out: Path,
+    limits: Limits,
+    model: str | None,
+    rules: bytes | None = None,
 ) -> dict[str, Any]:
     out.mkdir(parents=True)
     temporary = [Path(tempfile.mkdtemp(prefix="ic-")).resolve() for _ in range(3)]
@@ -98,12 +140,21 @@ def run_trial(
     try:
         stage(public, served)
         log = control / "calls.jsonl"
-        context = Context(server_argv(served, log), workdir, control, model, limits.budget_usd)
+        rules_file = None
+        if rules is not None:
+            rules_file = control / "rules.md"
+            rules_file.write_bytes(rules)
+        context = Context(server_argv(served, log), workdir, control, model, limits.budget_usd, rules_file)
         argv = agent.command(context)
         env = agent.env(clean_env([case_dir.parent, case_dir, Path.cwd(), out], workdir))
         try:
             outcome = process.run(
-                argv, cwd=workdir, env=env, stdin=PROMPT, timeout=limits.timeout, scratch=control
+                argv,
+                cwd=workdir,
+                env=env,
+                stdin=agent.prompt(context),
+                timeout=limits.timeout,
+                scratch=control,
             )
         except OSError as error:
             raise CheckError(f"AI 명령을 실행하지 못함: {error.strerror}") from None
@@ -121,11 +172,15 @@ def run_trial(
                 failure, detail = "agent_error", f"종료 코드 {outcome.returncode}"
             elif failure is None and not any(e.get("event") == "list_tools" for e in events):
                 failure, detail = "tool_failure", "AI가 증거 서버에 연결하지 않음"
+        stdout, stderr = redact(outcome.stdout[-LOG_TAIL:]), redact(outcome.stderr[-LOG_TAIL:])
+        if rules is not None:
+            events = _withhold(events, public)
+            stdout = stderr = WITHHELD
         (out / "calls.jsonl").write_text(
             "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8"
         )
-        (out / "output.txt").write_text(redact(outcome.stdout[-LOG_TAIL:]), encoding="utf-8")
-        (out / "stderr.txt").write_text(redact(outcome.stderr[-LOG_TAIL:]), encoding="utf-8")
+        (out / "output.txt").write_text(stdout, encoding="utf-8")
+        (out / "stderr.txt").write_text(stderr, encoding="utf-8")
         record = {
             "failure": failure,
             "detail": detail,
@@ -148,8 +203,10 @@ def run(
     limits: Limits,
     model: str | None,
     say: Callable[[str], None],
+    rules_path: Path | None = None,
 ) -> Path:
     """검사를 통과한 사례만 돌림. 증거가 없는 사례는 건너뛰고 결과에 남김."""
+    rules = read_rules(rules_path) if rules_path else None
     ready: list[tuple[Path, Public]] = []
     skipped = []
     for directory in cases:
@@ -185,7 +242,10 @@ def run(
         "cases": {directory.name: public.digest() for directory, public in ready},
         "skipped_pending": skipped,
         "next_evidence": True,  # 답에 다음에 볼 증거를 적을 수 있었음
+        "prompt_sha256": prompt_digest(),
     }
+    if rules is not None:
+        info["rules_sha256"] = hashlib.sha256(rules).hexdigest()  # 글은 남기지 않음
 
     def save() -> None:
         (out / "run.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -201,9 +261,8 @@ def run(
                     save()
                     say(info["stopped"])
                     return out
-            record = run_trial(
-                agent, public, directory, out / "trials" / directory.name / str(number), limits, model
-            )
+            folder = out / "trials" / directory.name / str(number)
+            record = run_trial(agent, public, directory, folder, limits, model, rules)
             if agent.cost_limit:
                 # 비용을 알 수 없는 시도는 한도를 다 쓴 것으로 침
                 spent += record["cost_usd"] if record["cost_usd"] is not None else limits.budget_usd or 0

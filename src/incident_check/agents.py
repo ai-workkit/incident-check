@@ -44,6 +44,7 @@ class Context:
     control: Path  # MCP 설정을 두는 곳. AI의 작업 폴더 밖
     model: str | None
     budget_usd: float | None
+    rules: Path | None = None  # 지시에 더할 규칙 파일. control 안의 사본
 
 
 def _events(output: str) -> list[dict[str, Any]]:
@@ -91,7 +92,13 @@ class Claude:
             "--no-session-persistence",
             "--max-budget-usd", f"{context.budget_usd:g}",
         ]  # fmt: skip
+        if context.rules:
+            # 글이 프로세스 인자에 보이지 않게 파일로 넘김
+            argv += ["--append-system-prompt-file", str(context.rules)]
         return argv + (["--model", context.model] if context.model else [])
+
+    def prompt(self, context: Context) -> str:
+        return PROMPT
 
     def env(self, base: Mapping[str, str]) -> dict[str, str]:
         return dict(base) | {
@@ -147,7 +154,11 @@ class Codex:
     def command(self, context: Context) -> list[str]:
         # -c 값은 TOML로 읽힘. JSON 글자열과 글자열 목록은 TOML로도 같은 뜻임
         server = f"mcp_servers.{SERVER_NAME}"
-        self._home = str(self._isolated_home(context.control))
+        home = self._isolated_home(context.control)
+        if context.rules:
+            # 빈 CODEX_HOME의 AGENTS.md는 전역 지시로 읽힘. 사용자의 AGENTS.md는 그대로 빠짐
+            (home / "AGENTS.md").write_bytes(context.rules.read_bytes())
+        self._home = str(home)
         settings = {
             "web_search": "disabled",
             "approval_policy": "never",
@@ -171,6 +182,9 @@ class Codex:
         if context.model:
             argv += ["--model", context.model]
         return [*argv, "-"]
+
+    def prompt(self, context: Context) -> str:
+        return PROMPT
 
     @staticmethod
     def _isolated_home(control: Path) -> Path:
@@ -235,6 +249,12 @@ class Command:
         for key, value in replaced.items():
             argv = [a.replace(key, value) for a in argv]
         return argv
+
+    def prompt(self, context: Context) -> str:
+        """임의의 명령에는 지시를 더하는 옵션이 없어 표준 입력의 지시 뒤에 붙임."""
+        if not context.rules:
+            return PROMPT
+        return f"{PROMPT}\n\n{context.rules.read_text(encoding='utf-8')}"
 
     def env(self, base: Mapping[str, str]) -> dict[str, str]:
         return dict(base) | {"INCIDENT_CHECK_MCP_CONFIG": self._config}

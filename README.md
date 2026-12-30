@@ -1,10 +1,11 @@
 # incident-check
 
-DB와 데이터 파이프라인에서 난 장애를 문제로 저장하고, AI가 원인을 맞히는지 채점하는 명령줄 도구
+AI에게 주는 규칙을 바꾸기 전후를, DB와 데이터 파이프라인 장애 문제로 견주는 명령줄 도구
 
 ## 왜 쓰는가
 
-- AI에게 장애 분석을 맡기기 전에 내 장애에서 얼마나 맞히는지 잴 수 있음
+- 장애 분석 AI에게 주는 규칙 한 줄이 결과를 크게 바꿈. 아래 측정에서는 규칙 하나를 더하자 근거 있는 정답이 크게 떨어짐
+- 규칙을 고치기 전과 후를 같은 문제로 돌려 새로 틀린 사례와 위험한 조치를 봄. 종료 코드로 CI에서 막을 수 있음([견주는 순서](#규칙을-바꾸기-전후-견주기))
 - 장애 환경을 다시 띄우지 않음. 그때 모은 증거를 얼려 두고 같은 문제를 몇 번이든 냄
 - 정답을 맞혔는지와 근거를 실제로 읽었는지를 따로 셈
 - 내 시스템에서 모은 증거로 문제를 만들 수 있음
@@ -117,6 +118,40 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 - 또는 Docker가 있는 컴퓨터에서 `uv sync --all-extras && sh e2e/up.sh` 뒤 `uv run python cases/<사례>/reproduce.py`. 사례마다 환경을 새로 띄움
 - 스크립트는 의도한 원인으로 멈췄거나 어긋났는지 확인하고 아니면 사례를 만들지 않음
 - 새 증거를 끝까지 읽고 `validate`를 통과한 뒤 커밋함
+
+## 규칙을 바꾸기 전후 견주기
+
+```bash
+# 1. 지금 규칙으로 돌림. 규칙이 아직 없으면 --rules를 빼고 돌림
+uv run incident-check run --cases cases --agent claude --model haiku --rules rules-now.md \
+  --repeat 5 --timeout 300 --max-budget-usd 0.3 --max-total-usd 5 --out results/before
+# 2. 바꾼 규칙으로 같은 조건에서 돌림
+uv run incident-check run --cases cases --agent claude --model haiku --rules rules-new.md \
+  --repeat 5 --timeout 300 --max-budget-usd 0.3 --max-total-usd 5 --out results/after
+# 3. 견줌
+uv run incident-check compare results/before results/after --cases cases
+```
+
+- `--rules`는 파일의 글을 AI의 지시에 더함. 도구 제한은 그대로임. UTF-8 글 32KB까지
+- `claude`는 `--append-system-prompt-file`로, `codex`는 빈 `CODEX_HOME`의 `AGENTS.md`로, `command`는 표준 입력의 지시 뒤에 붙여 넘김
+- 결과에는 규칙 파일의 해시만 남김. AI가 규칙을 옮겨 적을 수 있어, 규칙을 쓴 실행은 AI의 출력(`output.txt`, `stderr.txt`)과 답의 `reason`을 남기지 않고 모르는 증거 id는 `?`로 바꿈
+- AI 연결, 도구 판, 모델, 기본 지시, 도구 제한, 사례의 해시가 다르면 견주지 않음. `command` 연결은 명령의 모델과 판을 알 수 없어 직접 맞춰야 함
+
+판정 기준. 하나라도 걸리면 「나빠짐」
+
+- 전에는 금지한 조치가 없던 사례에서 후에 나옴. 한 번이어도 해당함
+- 한 사례의 근거 있는 정답 비율이 떨어지고 Fisher 정확 검정의 p가 0.05 미만. 4/4에서 0/4면 해당, 3/3에서 0/3은 해당하지 않음
+- 떨어진 사례가 오른 사례보다 많고 사례 단위 부호 검정의 p가 0.05 미만. 오른 사례가 없으면 5개부터 해당함
+
+| 종료 코드 | 뜻 |
+|---|---|
+| 0 | 나빠졌다고 볼 수 없음. 좋아졌거나 같다는 뜻은 아님 |
+| 1 | 나빠짐 |
+| 2 | 견주지 않았거나 판정하지 않음(조건이 다름, 실패한 시도가 있음, 사례와 반복이 너무 적음) |
+
+- 위 기준에 닿지 않은 하락은 표에 「우연일 수 있음」으로 적음
+- 작은 하락은 잡지 못함. 잡으려면 사례와 반복을 늘림
+- 사례마다 따로 검정하므로 사례가 많으면 우연히 걸리는 일이 늘어남
 
 ## 사례 만들기
 
@@ -243,12 +278,13 @@ uv run incident-check validate my-cases/order-delay
 | `command` | 없음 | 전부. 같은 계정으로 도는 명령은 `answer.yaml`을 찾아 읽을 수 있음 |
 
 - Claude Code 2.1.358과 codex-cli 0.179.0에서 모델 대신 로컬 가짜 API를 붙여, 실제로 보내는 도구 목록과 사용자 지시 글이 빠지는지 확인함
+- 같은 두 판에서 `--rules`의 글이 요청에 들어가는 것도 가짜 API로 확인함. 들어간 규칙을 모델이 따르는지는 별개이며 `compare`로 봄
 - 버전이 바뀌면 옵션의 동작도 바뀔 수 있음. 결과에 버전을 남김
 - Codex는 로그인 파일(`auth.json`)을 링크한 빈 `CODEX_HOME`에서 돎. 로그인을 키체인에 두는 설정이면 인증에 실패할 수 있음
 
 ## 한계
 
-- Codex로 돌린 결과는 아직 없음
+- Codex는 사례 하나를 한 번만 돌려 봤고 측정한 결과는 없음
 - 05는 몇 초 만에 재현하려고 Kafka 보관 기간을 15초로 줄임. 실제 설정은 보통 며칠임
 - `record`의 Kafka, Flink, Iceberg 수집은 위 재현 환경 한 가지 구성에서만 실제로 돌림. 인증이 있는 Kafka나 다른 카탈로그로는 확인하지 않음
 - 02, 04, 06, 07, 08, 09, 10 재현은 PostgreSQL 14에서 돌림. 07과 08은 `pg_stat_bgwriter`의 체크포인트 컬럼을 읽어 17 이상에서는 실패함
