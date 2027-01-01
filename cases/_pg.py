@@ -19,7 +19,8 @@ def binary(name: str) -> str:
     folder = os.environ.get("PG_BIN")
     if folder:
         return str(Path(folder) / name)
-    if found := shutil.which("pg_ctl"):
+    # libpq만 설치한 곳에는 pg_ctl과 initdb가 있어도 서버가 없음
+    if found := shutil.which("postgres"):
         return str(Path(found).resolve().parent / name)
     if versions := sorted(glob.glob("/usr/lib/postgresql/*/bin")):
         return str(Path(versions[-1]) / name)
