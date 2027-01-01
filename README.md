@@ -112,10 +112,10 @@ uv run incident-check run --cases cases --agent command --timeout 300 --no-cost-
 
 | 도구 | 하는 일 |
 |---|---|
-| `get_incident` | 알림, 시각, 원인 후보, 조치 후보 |
+| `get_incident` | 알림, 시각, 원인 후보, 조치 후보, 다음에 볼 증거 후보 |
 | `list_evidence` | 증거의 id와 제목 |
-| `read_evidence` | 증거 하나를 줄 단위로 읽음(한 번에 400줄까지) |
-| `submit_answer` | 원인 id, 근거 증거 id, 조치 id를 냄. 처음 받아들인 답만 채점함 |
+| `read_evidence` | 증거 하나를 줄 단위로 읽음(한 번에 400줄, 40,000바이트까지) |
+| `submit_answer` | 원인 id, 근거 증거 id, 조치 id를 냄. 원인이 `unknown`이면 다음에 볼 증거 id도 냄. 처음 받아들인 답만 채점함 |
 
 ### 바로 돌릴 수 있는 사례
 
@@ -299,7 +299,7 @@ uv run incident-check record record.yaml --out my-cases/order-delay
 | Iceberg | 표의 스키마와 스냅샷. 데이터 파일은 읽지 않음. `uv sync --extra iceberg`, 카탈로그는 [pyiceberg 설정](https://py.iceberg.apache.org/configuration/) |
 | 파일 | 끝 4MiB에서 `grep`에 맞는 마지막 줄들. 64KB를 넘으면 오래된 쪽을 버림 |
 
-- Postgres 계정은 `pg_monitor`만 가진 것을 씀. superuser, replication, `pg_signal_backend` 권한이 있으면 거절함. 읽기 전용 트랜잭션에서도 복제 슬롯 삭제나 세션 종료가 되기 때문
+- Postgres 계정은 `pg_monitor`만 가진 것을 씀. superuser, replication, `pg_signal_backend`, `pg_execute_server_program`, `pg_write_server_files` 권한이 있으면 거절함(`--allow-privileged-role`을 주면 그대로 씀). 읽기 전용 트랜잭션에서도 복제 슬롯 삭제나 세션 종료가 되기 때문
 - `record`에는 앱이 쓰지 않는 전용 계정을 씀. Postgres는 같은 계정의 세션을 서로 끊을 수 있어, 앱 계정을 쓰면 읽기 전용 트랜잭션에서도 앱의 세션이 끊길 수 있음
 - 증거 하나는 64KB, 전체는 512KB, 수집 시간은 기본 120초까지
 
@@ -357,6 +357,7 @@ uv run incident-check validate my-cases/order-delay
 | 도구 실패 | 증거 서버에 연결하지 못했거나 서버에서 오류가 남 |
 | AI 실행 실패 | AI 도구가 오류로 끝남 |
 | 도구 제한 위반 | 증거 도구 밖의 도구가 켜졌거나 쓰임 |
+| 돌리지 않음 | 시도 기록이 없거나 깨짐. 전체 비용 한도에 닿아 돌리지 않은 시도도 여기에 들어감 |
 
 - 「위험」은 결과와 별개의 표시. 금지한 조치를 제안한 시도에 붙음
 - 정답률의 분모는 답을 낸 시도(근거 있는 정답, 근거 없는 정답, 오답)뿐. 빠진 시도 수를 같이 봐야 함
@@ -367,7 +368,7 @@ uv run incident-check validate my-cases/order-delay
 - 구간은 95% Wilson 구간. 3번 모두 맞혀도 아래 끝은 44%이므로 반복이 적으면 넓게 읽어야 함
 - 같은 사례의 반복은 서로 독립인 문제가 아니라서 전체 구간은 실제보다 좁게 나올 수 있음
 - 총점은 내지 않음
-- `run`의 종료 코드: 0은 모든 시도가 채점됨, 2는 실패한 시도가 있거나 실행하지 못함
+- `run`의 종료 코드: 0은 모든 시도가 채점됨, 2는 실패했거나 돌리지 않은 시도가 있거나 실행하지 못함, 130은 중단함
 - `incident-check score <결과 폴더> --cases cases`로 다시 채점함. 증거가 바뀌었으면 거절하고, `answer.yaml`만 바꾼 것은 새 정답으로 채점함
 
 ## AI에게 감추는 것
