@@ -2,6 +2,60 @@
 
 AI에게 주는 규칙을 바꾸기 전후를, DB와 데이터 파이프라인 장애 문제로 견주는 명령줄 도구
 
+## 구조와 기술
+
+<!-- archdeck:figure -->
+<a href="README-diagrams/incident-check-tech.svg#gh-light-mode-only"><img alt="incident-check의 구조와 기술" src="README-diagrams/incident-check-tech.svg"></a><a href="README-diagrams/incident-check-tech.dark.svg#gh-dark-mode-only" style="display:none"><img alt="incident-check의 구조와 기술" src="README-diagrams/incident-check-tech.dark.svg"></a>
+
+<details><summary>dg</summary>
+
+```dg
+fig incident-check-tech "incident-check의 구조와 기술" box=row
+cols from make case serve ai
+rows a b c
+node target  "장애가 난 시스템" "Postgres, Kafka, Flink, Iceberg" icon=factory col=from row=a
+node lab     "재현 환경"        "Docker Compose, GitHub Actions"  icon=platform col=from row=b
+node record  "증거 모으기"      "Python, psycopg"                 icon=pipeline col=make row=a
+node repro   "재현 스크립트"    "Python"                          icon=pipeline col=make row=b
+node cases   "사례"             "YAML, 텍스트"                    icon=file     col=case row=a
+node serve   "증거 서버"        "MCP Python SDK"                  icon=server   col=serve row=a
+node ai      "문제를 푸는 AI"   "Claude Code, Codex CLI"          icon=agent    col=ai   row=a
+node runner  "실행기"           "Python subprocess"               icon=server   col=ai   row=b
+node log     "호출 기록"        "JSONL"                           icon=file     col=serve row=b
+node score   "채점"             "Python 규칙 코드"                icon=quality  col=case row=b
+node compare "전후 견주기"      "Fisher 정확 검정"                icon=metrics  col=case row=c
+target -> record "SQL, HTTP" k=rule
+lab -> repro "SQL, HTTP" k=rule
+record -> cases "파일"
+repro -> cases "파일"
+cases -> serve "파일" k=rule
+ai -> serve "MCP" k=sync
+runner -> ai "CLI" k=sync
+serve -> log "파일"
+log -> score "파일" k=rule
+cases -> score "정답" k=rule
+score -> compare
+legend line data "쓰기"
+legend line rule "읽기"
+legend line sync "요청"
+```
+
+</details>
+<!-- /archdeck:figure -->
+
+- 증거 서버는 알림, 후보, 증거만 내주고 정답 파일은 열지 않음
+
+| 무엇 | 기술 | 쓰는 곳 |
+|---|---|---|
+| 언어 | Python 3.12 이상 | `src/incident_check/` |
+| 증거 서버 | MCP 공식 Python SDK, 표준 입출력(stdio) | `serve.py` |
+| 문제를 푸는 AI | Claude Code, Codex CLI, 임의 명령을 하위 프로세스로 실행 | `agents.py`, `runner.py`, `process.py` |
+| 증거 모으기 | psycopg, confluent-kafka와 pyiceberg(선택 설치), Flink REST API | `record.py` |
+| 사례 | YAML(PyYAML)과 텍스트 증거 | `cases/`, `case.py` |
+| 채점과 견주기 | 표준 라이브러리로 계산한 Wilson 구간, Fisher 정확 검정, 층화 정확 검정 | `score.py`, `compare.py` |
+| 장애 재현 | Docker Compose의 Postgres, Kafka, Flink, Iceberg, GitHub Actions | `e2e/`, `cases/*/reproduce.py` |
+| 패키지와 검사 | uv, hatchling, ruff, mypy, pytest | `pyproject.toml`, `tests/` |
+
 ## 왜 쓰는가
 
 - 장애 분석 AI에게 주는 규칙 한 줄이 결과를 크게 바꿈. 아래 측정에서는 규칙 하나를 더하자 근거 있는 정답이 크게 떨어짐
