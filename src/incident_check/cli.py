@@ -64,6 +64,11 @@ def _parser() -> argparse.ArgumentParser:
     diff.add_argument("before", type=Path, help="바꾸기 전 run 결과 폴더")
     diff.add_argument("after", type=Path, help="바꾼 뒤 run 결과 폴더")
     diff.add_argument("--cases", type=Path, required=True)
+    diff.add_argument(
+        "--usage",
+        action="store_true",
+        help="한 번 푸는 데 든 비용, 시간, 토큰, 읽은 증거도 견줌. 판정은 그대로임",
+    )
     diff.add_argument("--json", type=Path)
     diff.add_argument("--markdown", type=Path)
 
@@ -198,7 +203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = score.score_run(args.run_dir, args.cases)
             return _report(result, args.json, args.markdown)
         if args.command == "compare":
-            compared = compare.compare(args.before, args.after, args.cases)
+            compared = compare.compare(args.before, args.after, args.cases, args.usage)
             text = compare.markdown(compared)
             print(text, end="")
             if args.json:

@@ -6,7 +6,7 @@ import json
 import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +41,41 @@ class Scored:
     insufficient: bool = False  # 정답이 unknown인 사례
     # 증거가 모자란 사례에서 unknown과 함께 후보를 가르는 증거를 골랐는지. 채점하지 않으면 None
     next_ok: bool | None = None
+    usage: Mapping[str, float] = field(default_factory=dict)  # 푸는 데 든 것. 모르는 항목은 없음
+
+
+def _evidence_read(events: Sequence[Mapping[str, Any]]) -> set[str]:
+    """답을 내기 전에 실제로 읽은 증거. 답을 낸 뒤에 읽은 것은 근거로 치지 않음."""
+    seen: set[str] = set()
+    for event in events:
+        if event.get("event") != "call" or not event.get("ok"):
+            continue
+        if event.get("tool") == "submit_answer":
+            break
+        if event.get("tool") == "read_evidence" and event.get("lines"):
+            seen.add(event["evidence"])
+    return seen
+
+
+def usage(record: Mapping[str, Any], events: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+    """시도 하나를 푸는 데 든 것. AI 도구가 알려 주지 않은 항목은 0으로 적지 않고 뺌."""
+    tokens = record.get("tokens") or {}
+    found = {
+        "cost_usd": record.get("cost_usd"),
+        "seconds": record.get("seconds"),
+        # codex의 cached_input_tokens는 input_tokens에 든 값이라 더하지 않음
+        "input": tokens.get("input_tokens"),
+        "output": tokens.get("output_tokens"),
+    }
+    known: dict[str, float] = {
+        key: value
+        for key, value in found.items()
+        if isinstance(value, int | float) and not isinstance(value, bool) and 0 <= value < math.inf
+    }
+    sent, received = known.pop("input", None), known.pop("output", None)
+    if sent is not None and received is not None:
+        known["tokens"] = sent + received
+    return known | {"evidence": len(_evidence_read(events))}
 
 
 def score_trial(
@@ -60,16 +95,13 @@ def score_trial(
 
 
 def _score_cause(record: Mapping[str, Any], events: Sequence[Mapping[str, Any]], answer: Answer) -> Scored:
-    seen: set[str] = set()
+    seen = _evidence_read(events)
     submitted: Mapping[str, Any] | None = None
     rejected = 0
     for event in events:
         if event.get("event") != "call":
             continue
         tool, ok = event.get("tool"), event.get("ok")
-        # 답을 낸 뒤에 읽은 증거는 근거로 치지 않음
-        if submitted is None and tool == "read_evidence" and ok and event.get("lines"):
-            seen.add(event["evidence"])
         if tool == "submit_answer":
             if ok and submitted is None:
                 submitted = event["answer"]
@@ -203,7 +235,8 @@ def score_log(log: Path, directory: Path) -> list[Scored]:
     return [score_trial({}, s, answer, o) for s, o in zip(sessions, offered, strict=True)]
 
 
-def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
+def score_run(run_dir: Path, cases_dir: Path, with_usage: bool = False) -> dict[str, Any]:
+    """`with_usage`면 시도마다 푸는 데 든 것(`usage`)도 냄."""
     try:
         info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
         repeat, cases = int(info["repeat"]), dict(info["cases"])
@@ -231,7 +264,8 @@ def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
                 why = "시도 기록이 없거나 깨짐"
                 trials[name].append(Scored("not_run", why=why, insufficient=answer.cause == UNKNOWN))
                 continue
-            trials[name].append(score_trial(record, events, answer, offered))
+            scored = score_trial(record, events, answer, offered)
+            trials[name].append(replace(scored, usage=usage(record, events)) if with_usage else scored)
     if changed:
         raise CheckError(f"실행한 뒤 증거나 문제가 바뀐 사례가 있어 채점하지 않음: {', '.join(changed)}")
     return {
@@ -243,6 +277,7 @@ def score_run(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
                 "trials": [
                     {"outcome": t.outcome, "cause": t.cause, "dangerous": list(t.dangerous), "why": t.why}
                     | ({} if t.next_ok is None else {"next_ok": t.next_ok})
+                    | ({"usage": dict(t.usage)} if t.usage else {})
                     for t in values
                 ],
             }

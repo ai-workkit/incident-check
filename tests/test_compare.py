@@ -340,3 +340,97 @@ def test_statistics():
     assert compare.stratified([(3, 3, 0, 3)] * 2) == 1 / 400
     assert compare.stratified([(5, 5, 5, 5), (0, 5, 0, 5)]) == 1.0
     assert compare.stratified([]) == 1.0
+
+
+def set_usage(out, number, **values):
+    path = out / f"trials/sample-case/{number}/trial.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | values), encoding="utf-8")
+
+
+def test_usage_shows_more_reading_with_same_verdict(case_dir, tmp_path, fake_argv, capsys):
+    # 정답은 그대로인데 증거를 더 읽고 비용이 더 드는 규칙. 판정과 종료 코드는 바뀌지 않음
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"), 4)
+    b = make_run(case_dir, tmp_path / "b", fake_argv("thorough"), 4)
+    for number in range(1, 5):
+        tokens = {"input_tokens": 900, "cached_input_tokens": 800, "output_tokens": 100}
+        set_usage(a, number, seconds=10, cost_usd=0.01, tokens=tokens)
+        set_usage(b, number, seconds=5, cost_usd=0.03, tokens={"input_tokens": 1900, "output_tokens": 100})
+    argv = ["compare", str(a), str(b), "--cases", str(case_dir.parent)]
+    assert main(argv) == 0
+    plain = capsys.readouterr().out
+    report = tmp_path / "compare.json"
+    assert main([*argv, "--usage", "--json", str(report)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith(plain)  # 켜지 않은 보고서는 그대로이고 뒤에만 붙음
+    # 거절된 읽기와 같은 증거를 다시 읽은 것은 세지 않음
+    assert "| 읽은 증거 | 1.0개 | 2.0개 | +100% | 1 / 0 | 4/4, 4/4 |" in text
+    assert "| 비용 | $0.0100 | $0.0300 | +200% | 1 / 0 | 4/4, 4/4 |" in text
+    assert "| 시간 | 10.0초 | 5.0초 | -50% | 0 / 1 | 4/4, 4/4 |" in text
+    assert "| 토큰(입력과 출력) | 1,000 | 2,000 | +100% | 1 / 0 | 4/4, 4/4 |" in text
+    usage = json.loads(report.read_text())["usage"]
+    assert usage["evidence"]["more"] == ["sample-case"] and usage["seconds"]["less"] == ["sample-case"]
+
+
+def test_usage_is_off_by_default(case_dir, tmp_path, fake_argv):
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"))
+    result = compare.compare(a, a, case_dir.parent)
+    assert "usage" not in result and "한 번 푸는 데" not in compare.markdown(result)
+    assert "usage" not in json.dumps(score.score_run(a, case_dir.parent))
+
+
+@pytest.mark.parametrize("value", [None, True, "0.1", float("nan"), float("inf"), -1])
+def test_unknown_cost_is_not_zero(case_dir, tmp_path, fake_argv, value):
+    # command 연결은 비용과 토큰을 알려 주지 않음. 0으로 적거나 표에 넣지 않음
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"))
+    set_usage(a, 1, cost_usd=value)
+    result = compare.compare(a, a, case_dir.parent, usage=True)
+    assert result["usage"]["cost_usd"] is None and result["usage"]["tokens"] is None
+    text = compare.markdown(result)
+    assert "- 재지 못함: 비용, 토큰(입력과 출력)" in text and "| 비용 |" not in text
+
+
+def test_usage_leaves_out_failed_and_unmeasured_trials(case_dir, tmp_path, fake_argv):
+    # 시간 초과처럼 실패한 시도를 평균에 넣으면 규칙이 아니라 한도를 견주게 됨
+    a = make_run(case_dir, tmp_path / "a", fake_argv("grounded"), 3)
+    b = make_run(case_dir, tmp_path / "b", fake_argv("grounded"), 3)
+    for number in range(1, 4):
+        set_usage(a, number, seconds=10, cost_usd=0.01)
+        set_usage(b, number, seconds=10, cost_usd=0.01)
+    set_usage(b, 1, failure="timeout", seconds=600)
+    set_usage(b, 2, cost_usd=None)
+    result = compare.compare(a, b, case_dir.parent, usage=True)
+    assert result["usage"]["seconds"]["after"] == 10
+    assert result["usage"]["seconds"]["measured"] == {"before": [3, 3], "after": [2, 2]}
+    assert result["usage"]["cost_usd"]["measured"] == {"before": [3, 3], "after": [1, 2]}
+    assert "실패했거나 돌리지 않은 시도 1개는 뺌" in compare.markdown(result)
+
+
+def test_usage_weighs_cases_equally():
+    # 오래 걸리는 사례의 시도가 많이 남은 쪽이 비싸 보이지 않게 사례마다 평균을 먼저 냄
+    def trials(values):
+        return {"trials": [{"outcome": "grounded", "usage": {"seconds": v}} for v in values]}
+
+    before = {"long": trials([100, 100, 100]), "short": trials([10])}
+    after = {"long": trials([100]), "short": trials([10, 10, 10])}
+    row = compare.usage_changes(before, after)["seconds"]
+    assert (row["before"], row["after"], row["more"], row["less"]) == (55, 55, [], [])
+
+
+def test_usage_skips_case_measured_on_one_side():
+    def trials(usage):
+        return {"trials": [{"outcome": "grounded", "usage": usage}]}
+
+    before = {"a": trials({"seconds": 10}), "b": trials({"seconds": 90})}
+    after = {"a": trials({"seconds": 20}), "b": trials({})}
+    row = compare.usage_changes(before, after)["seconds"]
+    assert (row["before"], row["after"], row["more"]) == (10, 20, ["a"])
+    assert row["measured"] == {"before": [1, 2], "after": [1, 2]}
+
+
+def test_reading_after_the_answer_is_not_counted():
+    def read(identifier, **more):
+        return {"event": "call", "tool": "read_evidence", "ok": True, "evidence": identifier} | more
+
+    events = [read("e01", lines=3), read("e02", lines=0),
+              {"event": "call", "tool": "submit_answer", "ok": True}, read("e03", lines=3)]  # fmt: skip
+    assert score.usage({}, events) == {"evidence": 1}

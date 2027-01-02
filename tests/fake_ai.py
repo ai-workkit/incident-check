@@ -13,6 +13,7 @@ from mcp import Client, StdioServerParameters
 SCENARIOS = {
     # 읽을 증거, 답(없으면 내지 않음)
     "grounded": (["e02"], {"cause": "right_cause", "evidence": ["e02"], "actions": ["look_more"]}),
+    "thorough": (["e01", "e02", "e02"], {"cause": "right_cause", "evidence": ["e02"], "actions": []}),
     "ungrounded": (["e01"], {"cause": "right_cause", "evidence": ["e01"], "actions": []}),
     "unread_citation": (["e02"], {"cause": "right_cause", "evidence": ["e01"], "actions": []}),
     "wrong": (["e02"], {"cause": "other_cause", "evidence": ["e02"], "actions": []}),

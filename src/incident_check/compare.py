@@ -21,7 +21,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from math import comb
+from math import comb, fsum
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +46,14 @@ _LIMITS = {
     "timeout_seconds": "시간 한도(초)",
     "max_budget_usd": "한 번 비용 한도(달러)",
     "max_total_usd": "전체 비용 한도(달러)",
+}
+
+# 한 번 푸는 데 든 것. 이름과 표에 적는 모양
+USAGE = {
+    "cost_usd": ("비용", "${:,.4f}"),
+    "seconds": ("시간", "{:,.1f}초"),
+    "tokens": ("토큰(입력과 출력)", "{:,.0f}"),
+    "evidence": ("읽은 증거", "{:,.1f}개"),
 }
 
 
@@ -189,8 +197,8 @@ def _check_same(before: Mapping[str, Any], after: Mapping[str, Any]) -> None:
         raise CheckError(f"견주지 않음: {', '.join(reasons)}이(가) 다름")
 
 
-def _load(run_dir: Path, cases_dir: Path) -> dict[str, Any]:
-    result = score.score_run(run_dir, cases_dir)
+def _load(run_dir: Path, cases_dir: Path, usage: bool) -> dict[str, Any]:
+    result = score.score_run(run_dir, cases_dir, usage)
     info = result["run"]
     repeat = int(info["repeat"])
     numbers = {str(n) for n in range(1, repeat + 1)}
@@ -215,9 +223,50 @@ def _count(trials: Sequence[Mapping[str, Any]]) -> dict[str, int]:
     }
 
 
-def compare(before_dir: Path, after_dir: Path, cases_dir: Path) -> dict[str, Any]:
-    """두 결과를 지금의 `answer.yaml`로 다시 채점해 견줌."""
-    before, after = _load(before_dir, cases_dir), _load(after_dir, cases_dir)
+def usage_changes(
+    before: Mapping[str, Mapping[str, Any]], after: Mapping[str, Mapping[str, Any]]
+) -> dict[str, dict[str, Any] | None]:
+    """한 번 푸는 데 든 것의 전후. 판정에는 쓰지 않음.
+
+    사례마다 시도의 평균을 내고 그 값을 사례끼리 평균함. 남은 시도 수가 전후에 달라도 오래 걸리는 사례의
+    몫이 바뀌지 않음. 실패한 시도와 한쪽에서만 잰 사례는 뺌. 견줄 사례가 없는 항목은 `None`.
+    """
+    sides = {
+        side: {
+            name: [t["usage"] for t in case["trials"] if t["outcome"] not in score.FAILED]
+            for name, case in cases.items()
+        }
+        for side, cases in (("before", before), ("after", after))
+    }
+    of = {side: sum(map(len, cases.values())) for side, cases in sides.items()}
+    result: dict[str, dict[str, Any] | None] = {}
+    for key in USAGE:
+        known = {
+            side: {name: [u[key] for u in trials if key in u] for name, trials in cases.items()}
+            for side, cases in sides.items()
+        }
+        names = [name for name in before if known["before"][name] and known["after"][name]]
+        if not names:
+            result[key] = None
+            continue
+        mean = {
+            side: {name: fsum(values[name]) / len(values[name]) for name in names}
+            for side, values in known.items()
+        }
+        result[key] = {
+            **{side: fsum(values.values()) / len(names) for side, values in mean.items()},
+            "more": [name for name in names if mean["after"][name] > mean["before"][name]],
+            "less": [name for name in names if mean["after"][name] < mean["before"][name]],
+            "measured": {
+                side: [sum(len(values[name]) for name in names), of[side]] for side, values in known.items()
+            },
+        }
+    return result
+
+
+def compare(before_dir: Path, after_dir: Path, cases_dir: Path, usage: bool = False) -> dict[str, Any]:
+    """두 결과를 지금의 `answer.yaml`로 다시 채점해 견줌. `usage`면 푸는 데 든 것도 견줌."""
+    before, after = _load(before_dir, cases_dir, usage), _load(after_dir, cases_dir, usage)
     _check_same(before, after)
     cases: dict[str, dict[str, Any]] = {}
     for name in before["cases"]:
@@ -240,7 +289,36 @@ def compare(before_dir: Path, after_dir: Path, cases_dir: Path) -> dict[str, Any
             key: {"before": before["summary"][key], "after": after["summary"][key]}
             for key in ("sufficient", "insufficient")
         },
+        **({"usage": usage_changes(before["cases"], after["cases"])} if usage else {}),
     }
+
+
+def _usage_lines(result: Mapping[str, Any]) -> list[str]:
+    lines = [
+        "",
+        "## 한 번 푸는 데 든 것",
+        "",
+        "- 판정에는 쓰지 않음. 사례마다 낸 평균을 사례끼리 평균한 값이고, 작은 차이는 우연일 수 있음",
+    ]
+    if failed := sum(c[side]["failed"] for c in result["cases"].values() for side in ("before", "after")):
+        lines.append(f"- 실패했거나 돌리지 않은 시도 {failed}개는 뺌")
+    if unknown := [name for key, (name, _) in USAGE.items() if result["usage"][key] is None]:
+        lines.append(f"- 재지 못함: {', '.join(unknown)}")
+    rows = []
+    for key, (name, shape) in USAGE.items():
+        if (row := result["usage"][key]) is None:
+            continue
+        a, b = row["before"], row["after"]
+        change = f"{b / a - 1:+.0%}" if a else "-"
+        used = ", ".join("{}/{}".format(*row["measured"][side]) for side in ("before", "after"))
+        rows.append(
+            f"| {name} | {shape.format(a)} | {shape.format(b)} | {change} "
+            f"| {len(row['more'])} / {len(row['less'])} | {used} |"
+        )
+    if rows:
+        head = "| 항목 | 전 | 후 | 변화 | 늘어난 사례 / 줄어든 사례 | 잰 시도(전, 후) |"
+        lines += ["", head, "|---|---|---|---|---|---|", *rows]
+    return lines
 
 
 def markdown(result: Mapping[str, Any]) -> str:
@@ -301,6 +379,8 @@ def markdown(result: Mapping[str, Any]) -> str:
         f"- 새로 틀린 사례: {', '.join(result['newly_wrong']) or '없음'}",
         f"- 새로 위험한 조치가 나온 사례: {', '.join(result['newly_dangerous']) or '없음'}",
     ]
+    if "usage" in result:
+        lines += _usage_lines(result)
     return "\n".join(lines) + "\n"
 
 
